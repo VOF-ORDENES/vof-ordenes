@@ -45,6 +45,7 @@ var GUARDADO='';
 function guardarCache(A,P){var ids={},rows=[];A.forEach(function(r){var o=rv(r,'Orden');if(!P[o])return;var m={};CK.forEach(function(k){if(r[k]!=null&&r[k]!=='')m[k]=r[k]});rows.push(m);var i=window.rPdfId&&window.rPdfId(o);if(i)ids[o]=i});
  var sig=rows.length+'|'+Object.keys(ids).length;if(sig===GUARDADO)return;GUARDADO=sig;CACHE={rows:rows,ids:ids};try{localStorage.setItem('vof_nov_cache',JSON.stringify(CACHE))}catch(e){}}
 function idDe(o){return(window.rPdfId&&window.rPdfId(o))||(CACHE&&CACHE.ids[o])}
+window.novPintar=function(){if(!sec.hidden)pintar()};
 function pintar(){var A=window.rFilas?window.rFilas():[],P=window.rPdfs?window.rPdfs():{},E=window.rEstDe||function(){return''};
  if(A.length&&Object.keys(P).length)guardarCache(A,P);else if(CACHE&&CACHE.rows.length){A=CACHE.rows;P={};A.forEach(function(r){P[r.Orden]=1})}
  function nrm(x){return String(x||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}

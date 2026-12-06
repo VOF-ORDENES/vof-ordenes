@@ -61,6 +61,7 @@ function doPost(e) {
       case 'db_lista': r = dbLista(q.coleccion); break;
       case 'db_set':   r = dbSet(q.ruta, q.datos); break;
       case 'db_del':   r = dbSet(q.ruta, null); break;
+      case 'db_ver':   r = { ok: true, v: PropertiesService.getScriptProperties().getProperty('DB_VER') || '0' }; break;   // cambia con cada guardado: las pantallas se enteran al instante
       case 'ia':       r = ia(q.texto, q.imagenes || []); break;
       case 'pdf_publico':  r = pdfPublico(q.id); break;
       case 'pdfs_publicar': r = pdfsPublicar(q.ids || []); break;
@@ -344,6 +345,7 @@ function dbSet(ruta, datos) {
     try { d = JSON.parse(f.getBlob().getDataAsString() || '{}'); } catch (e) { d = {}; }
     if (datos === null) delete d[ruta]; else d[ruta] = datos;
     f.setContent(JSON.stringify(d));
+    PropertiesService.getScriptProperties().setProperty('DB_VER', String(Date.now()));
   } finally { lock.releaseLock(); }
   return { ok: true };
 }
