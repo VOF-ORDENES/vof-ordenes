@@ -81,15 +81,15 @@ function reOS(o){var k=K[o],x=ORDM[o];return!!(k&&k.lib&&x&&!x.lib&&x.fecha&&k.l
 /* PENDIENTE → EN REVISIÓN → AUDITADA. Si se libera: LIBERADA (vuelve a la lista) hasta que se audite otra vez; el fondo azul se queda siempre. */
 function fueLib(o){var k=K[o]||{},x=ORDM[o];return!!(k.lib||(k.libs&&k.libs.length)||(x&&(x.lib||reNic(x))))}
 window.kFueLib=fueLib;window.kSync=function(){return bajarTodo()};
-/* EN VIVO: lo que marca un analista le sale a los demás en segundos. Se pregunta al puente cada 3 s si hubo cambios
+/* EN VIVO: lo que marca un analista le sale a los demás en segundos. Se pregunta al puente cada 1 s si hubo cambios
    (db_ver, muy liviano) y solo entonces se baja todo. Si el puente todavía no tiene db_ver, se baja todo cada 10 s. */
 (function(){var ver=null,sinVer=false,n=0,ocupado=false;
  async function tic(){if(ocupado||document.hidden||!db()||!window.vofPuente)return;ocupado=true;
   try{if(!sinVer){var j=await window.vofPuente('db_ver',{});if(j.v!==ver){var pri=ver===null;ver=j.v;if(!pri){await bajarTodo();if(window.novPintar)window.novPintar()}}}
-   else if(++n%4===0){await bajarTodo();if(window.novPintar)window.novPintar()}}
+   else if(++n%8===0){await bajarTodo();if(window.novPintar)window.novPintar()}}
   catch(e){if(/desconocida/i.test(e&&e.message||''))sinVer=true}
   ocupado=false}
- setInterval(tic,2500);document.addEventListener('visibilitychange',function(){if(!document.hidden){ver=ver===null?null:'?';tic()}})})();
+ setInterval(tic,1000);document.addEventListener('visibilitychange',function(){if(!document.hidden){ver=ver===null?null:'?';tic()}})})();
 window.kVerificar=function(o){var k=kk(o);k.fin={res:'VERIFICADA',por:ana()||'Equipo',t:Date.now(),rapida:1};guardar(o);return true};
 function est(o){var k=K[o],x=ORDM[o];if(!k){if(x&&(x.lib||reNic(x)))return'LIBERADA';return'PENDIENTE'}
  var lt=k.lib?k.lib.t:0;if(k.fin&&k.fin.t>lt)return'AUDITADA';
@@ -104,7 +104,7 @@ function guardar(o){o=o||CUR.o;var k=kk(o);k.ana=ana()||k.ana;k.t=Date.now();gua
 function db(){return X.db&&X.db()}
 var tG={};
 function subir(o){var d=db();if(!d)return;clearTimeout(tG[o]);tG[o]=setTimeout(function(){var k=K[o];if(!k)return;
- d.doc('vchk/'+o).set(JSON.parse(JSON.stringify(k))).then(function(){$('kInfo').dataset.err=''},function(e){toast('No se pudo guardar en la nube ('+((e&&e.message)||'sin detalle')+'); quedó en este navegador y se reintenta.',true);setTimeout(function(){subir(o)},15000)})},900)}
+ d.doc('vchk/'+o).set(JSON.parse(JSON.stringify(k))).then(function(){$('kInfo').dataset.err=''},function(e){toast('No se pudo guardar en la nube ('+((e&&e.message)||'sin detalle')+'); quedó en este navegador y se reintenta.',true);setTimeout(function(){subir(o)},15000)})},150)}
 async function bajarTodo(){var d=db();if(!d)return;
  try{var r=await Promise.race([d.collection('vchk').get(),new Promise(function(ok){setTimeout(function(){ok(null)},20000)})]);if(!r)return;
   r.docs.forEach(function(x){var v=x.data()||{};if(v.resp&&!v.fotos)return;               /* formato viejo de pasos: se ignora */
