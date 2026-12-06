@@ -7,8 +7,8 @@ var DR_FOT='18b0gbG_MGH0YKDzOBpgmHR210RjlmZDV'; /* G:\Mi unidad\VOF CAMP\VALIDAC
 var sec=document.createElement('section');sec.id='tFot';sec.hidden=true;var ref=$('tCri');ref.parentNode.insertBefore(sec,ref);
 sec.innerHTML='<div class="nvh"><b>Fotos: medidor y bolsa</b><span class="mu" id="fInfo">Buscando el resultado del robot de fotos…</span><span style="flex:1"></span>'+
  '<label>Ver <select id="fF"><option value="REVISAR">Para revisar</option><option value="OK">OK</option><option value="">Todas</option><option value="LIB">Liberadas</option><option value="MAN">Marcadas a mano</option></select></label>'+
- '<label>Medidor <select id="fM"><option value="">Todos</option><option value="SÍ">SÍ</option><option value="NO SE VE">NO SE VE</option><option value="DIFERENTE">DIFERENTE</option></select></label>'+
- '<label>Bolsa <select id="fB"><option value="">Todas</option><option value="SÍ">SÍ</option><option value="NO SE VE">NO SE VE</option><option value="DIFERENTE">DIFERENTE</option></select></label>'+
+ '<label>Medidor <select id="fM"><option value="">Todos</option></select></label>'+
+ '<label>Bolsa <select id="fB"><option value="">Todas</option></select></label>'+
  '<input type="search" id="fQ" placeholder="Buscar orden o técnico" style="min-width:200px">'+
  '<button class="b s" type="button" id="fAct">⟳ Actualizar</button><button class="b s" type="button" id="fX">⬇ Exportar Excel</button></div>'+
  '<div class="nvk" id="fK"></div>'+
@@ -31,10 +31,15 @@ function res(r){var m=FM[rv(r,'Orden')];return m?(m.v==='SE VE'?'OK':'REVISAR'):
 function cel(v){return v==='SÍ'||v==='SÍ (IA)'||v==='SÍ (borrosa)'||v==='OK'?'<span class="fok">'+esc(v)+'</span>':v==='NO SE VE'||v==='REVISAR'||v==='FALTA BOLSA'||v==='EN FOTO, NO EN ACTA'||v==='SIN SERIAL EN ACTA'?'<span class="fno">'+esc(v)+'</span>':v==='DIFERENTE'?'<span class="fdi">'+esc(v)+'</span>':'<span class="fna">'+esc(v)+'</span>'}
 var FR={d:'',h:''};window.fotRango=function(d,h){FR={d:(d||'').replace(/-/g,''),h:(h||d||'').replace(/-/g,'')};pintar()};
 function fk(r){var m=/(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(rv(r,'Fecha acta'));return m?m[3]+('0'+m[2]).slice(-2)+('0'+m[1]).slice(-2):''}
-function est(v,f){return !f||(f==='SÍ'?v.indexOf('SÍ')===0:v===f)}
+function est(v,f){return !f||(f==='SÍ*'?v.indexOf('SÍ')===0:v===f)}
+/* los filtros de Medidor y Bolsa se llenan solos con TODAS las notas que hay (con cuántas tiene cada una) */
+function opciones(id,col,todos){var el=$(id),cur=el.value,C={},si=0;A.forEach(function(r){var v=rv(r,col);if(!v)return;C[v]=(C[v]||0)+1;if(v.indexOf('SÍ')===0)si++});
+ var ks=Object.keys(C).sort(function(a,b){return C[b]-C[a]});
+ el.innerHTML='<option value="">'+todos+'</option>'+(si?'<option value="SÍ*">SÍ (todos los SÍ) · '+si+'</option>':'')+ks.map(function(k){return'<option value="'+esc(k)+'">'+esc(k)+' · '+C[k]+'</option>'}).join('');
+ el.value=cur;if(el.value!==cur)el.value=''}
 function filtradas(){var k_, f=$('fF').value,q=$('fQ').value.trim().toUpperCase(),fm=$('fM').value,fb=$('fB').value;
  return A.filter(function(r){k_=fk(r);if(FR.d&&k_&&(k_<FR.d||k_>FR.h))return false;if(!est(rv(r,'Medidor en foto'),fm)||!est(rv(r,'Bolsa en foto'),fb))return false;return(!f||(f==='LIB'?!!rv(r,'Liberada'):f==='MAN'?!!FM[rv(r,'Orden')]:res(r)===f))&&(!q||(rv(r,'Orden')+' '+rv(r,'Técnico')).toUpperCase().indexOf(q)>=0)})}
-function pintar(){var T=filtradas(),ok=A.filter(function(r){return res(r)==='OK'}).length,mal=A.length-ok;
+function pintar(){opciones('fM','Medidor en foto','Todos');opciones('fB','Bolsa en foto','Todas');var T=filtradas(),ok=A.filter(function(r){return res(r)==='OK'}).length,mal=A.length-ok;
  $('fK').innerHTML='<div><span>Revisadas</span><b>'+A.length+'</b></div><div><span>OK</span><b style="color:#1e9e55">'+ok+'</b></div><div><span>Para revisar</span><b style="color:#d9363e">'+mal+'</b></div>'+(RES['Actas sin instalación de medidor (no aplica)']?'<div><span>Sin instalación (no aplica)</span><b>'+esc(RES['Actas sin instalación de medidor (no aplica)'])+'</b></div>':'');
  $('fT').innerHTML='<thead><tr>'+COLS.map(function(c){return'<th>'+esc(c)+'</th>'}).join('')+'<th>PDF</th><th>Manual</th></tr></thead><tbody>'+
   T.slice(0,800).map(function(r){var o=rv(r,'Orden'),m=FM[o];return'<tr'+(rv(r,'Liberada')?' class="flib" title="Orden LIBERADA '+esc(rv(r,'Liberada'))+'"':'')+'>'+COLS.map(function(c){var v=c==='Resultado'?res(r):rv(r,c);var nl=c==='Medidor en foto'?rv(r,'Medidor leído'):c==='Bolsa en foto'?rv(r,'Bolsa leída'):'';
