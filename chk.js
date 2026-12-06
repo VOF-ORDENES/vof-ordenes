@@ -91,6 +91,7 @@ window.kFueLib=fueLib;window.kSync=function(){return bajarTodo()};
   ocupado=false}
  setInterval(tic,1000);document.addEventListener('visibilitychange',function(){if(!document.hidden){ver=ver===null?null:'?';tic()}})})();
 window.kVerificar=function(o){var k=kk(o);k.fin={res:'VERIFICADA',por:ana()||'Equipo',t:Date.now(),rapida:1};guardar(o);return true};
+window.kDesverificar=function(o){var k=kk(o);delete k.fin;k.desver={por:ana()||'Equipo',t:Date.now()};guardar(o);return true};
 function est(o){var k=K[o],x=ORDM[o];if(!k){if(x&&(x.lib||reNic(x)))return'LIBERADA';return'PENDIENTE'}
  var lt=k.lib?k.lib.t:0;if(k.fin&&k.fin.t>lt)return'AUDITADA';
  if(k.lib)return'LIBERADA';
