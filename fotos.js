@@ -15,7 +15,7 @@ var st=document.createElement('style');st.textContent='#fT th{position:sticky;to
 var COLS=['Orden','Fecha acta','Técnico','Medidor acta','Medidor en foto','Bolsa acta','Bolsa en foto','Resultado','Revisado'];
 var A=[],RES={},meta={id:'',mod:''},busy=false,arr=false,CF={};try{CF=JSON.parse(localStorage.getItem('vof_fotos_cache')||'{}')}catch(e){CF={}}
 function rv(r,k){var v=r[k];return v==null?'':String(v).trim()}
-function cel(v){return v==='SÍ'||v==='SÍ (IA)'||v==='OK'?'<span class="fok">'+esc(v)+'</span>':v==='NO SE VE'||v==='REVISAR'||v==='FALTA BOLSA'||v==='EN FOTO, NO EN ACTA'||v==='SIN SERIAL EN ACTA'?'<span class="fno">'+esc(v)+'</span>':'<span class="fna">'+esc(v)+'</span>'}
+function cel(v){return v==='SÍ'||v==='SÍ (IA)'||v==='SÍ (borrosa)'||v==='OK'?'<span class="fok">'+esc(v)+'</span>':v==='NO SE VE'||v==='REVISAR'||v==='FALTA BOLSA'||v==='EN FOTO, NO EN ACTA'||v==='SIN SERIAL EN ACTA'?'<span class="fno">'+esc(v)+'</span>':'<span class="fna">'+esc(v)+'</span>'}
 var FR={d:'',h:''};window.fotRango=function(d,h){FR={d:(d||'').replace(/-/g,''),h:(h||d||'').replace(/-/g,'')};pintar()};
 function fk(r){var m=/(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(rv(r,'Fecha acta'));return m?m[3]+('0'+m[2]).slice(-2)+('0'+m[1]).slice(-2):''}
 function filtradas(){var k_, f=$('fF').value,q=$('fQ').value.trim().toUpperCase();
