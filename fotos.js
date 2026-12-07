@@ -13,7 +13,7 @@ sec.innerHTML='<div class="nvh"><b>Fotos: medidor y bolsa</b><span class="mu" id
  '<button class="b s" type="button" id="fAct">⟳ Actualizar</button><button class="b s" type="button" id="fX">⬇ Exportar Excel</button></div>'+
  '<div class="nvk" id="fK"></div>'+
  '<div class="card"><div class="gw" style="max-height:70vh"><table class="nvt" id="fT"></table></div></div>';
-var st=document.createElement('style');st.textContent='#fT th{position:sticky;top:0;background:var(--bg,#14171a);z-index:1}.fok{color:#1e9e55;font-weight:700}.fno{color:#d9363e;font-weight:700}.fna{color:var(--mu)}.fdi{color:#e8820c;font-weight:700}.fnum{display:block;font-weight:600}#fT tr.flib td{background:color-mix(in srgb,#5aa9ff 22%,transparent)}.fmt{display:block;font-size:11px;color:var(--mu)}#fT select.fman{min-width:110px}';document.head.appendChild(st);
+var st=document.createElement('style');st.textContent='#fT th{position:sticky;top:0;background:var(--bg,#14171a);z-index:1}.fok{color:#1e9e55;font-weight:700}.fcl{border-bottom:2px dotted #c4683c}.fno{color:#d9363e;font-weight:700}.fna{color:var(--mu)}.fdi{color:#e8820c;font-weight:700}.fnum{display:block;font-weight:600}#fT tr.flib td{background:color-mix(in srgb,#5aa9ff 22%,transparent)}.fmt{display:block;font-size:11px;color:var(--mu)}#fT select.fman{min-width:110px}';document.head.appendChild(st);
 var COLS=['Orden','Fecha acta','Técnico','Medidor acta','Medidor en foto','Bolsa acta','Bolsa en foto','Resultado','Revisado'];
 var A=[],RES={},meta={id:'',mod:''},busy=false,arr=false,CF={};try{CF=JSON.parse(localStorage.getItem('vof_fotos_cache')||'{}')}catch(e){CF={}}
 function rv(r,k){var v=r[k];return v==null?'':String(v).trim()}
@@ -28,7 +28,8 @@ function fmPon(o,v){var x={v:v,t:Date.now()};if(v)FM[o]=x;else delete FM[o];fmSa
  if(db){try{(v?db.doc('fman/'+o).set(x):db.doc('fman/'+o).delete()).then(function(){toast(v?'Orden '+o+' marcada a mano: el robot ya no la revisa':'Orden '+o+' vuelve al robot')},function(){toast('No se pudo guardar en la página; quedó en este navegador.',true)})}catch(e){}}
  pintar()}
 function res(r){var m=FM[rv(r,'Orden')];return m?(m.v==='SE VE'?'OK':'REVISAR'):rv(r,'Resultado')}
-function cel(v){return v==='SÍ'||v==='SÍ (IA)'||v==='SÍ (borrosa)'||v==='OK'?'<span class="fok">'+esc(v)+'</span>':v==='NO SE VE'||v==='REVISAR'||v==='FALTA BOLSA'||v==='EN FOTO, NO EN ACTA'||v==='SIN SERIAL EN ACTA'?'<span class="fno">'+esc(v)+'</span>':v==='DIFERENTE'?'<span class="fdi">'+esc(v)+'</span>':'<span class="fna">'+esc(v)+'</span>'}
+function cel(v0){var v=String(v0||''),b=v.replace(/ \((CLAUDE|VISUAL)\)$/,'');if(b!==v)return cel(b).replace(esc(b)+'</span>',esc(v)+'</span>').replace('<span class="','<span title="Revisada a ojo por Claude (foto original en grande)" class="fcl ');
+ return v==='SÍ'||v==='SÍ (IA)'||v==='SÍ (borrosa)'||v==='OK'?'<span class="fok">'+esc(v)+'</span>':v==='NO SE VE'||v==='REVISAR'||v==='FALTA BOLSA'||v==='EN FOTO, NO EN ACTA'||v==='SIN SERIAL EN ACTA'?'<span class="fno">'+esc(v)+'</span>':v==='DIFERENTE'?'<span class="fdi">'+esc(v)+'</span>':'<span class="fna">'+esc(v)+'</span>'}
 var FR={d:'',h:''};window.fotRango=function(d,h){FR={d:(d||'').replace(/-/g,''),h:(h||d||'').replace(/-/g,'')};pintar()};
 function fk(r){var m=/(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(rv(r,'Fecha acta'));return m?m[3]+('0'+m[2]).slice(-2)+('0'+m[1]).slice(-2):''}
 function est(v,f){return !f||(f==='SÍ*'?v.indexOf('SÍ')===0:v===f)}
