@@ -9,13 +9,13 @@ function rv(r,k){var v=r[k];return v==null?'':String(v).trim()}
 function si(v){return /^S[IÍ]/i.test(v)}
 /* CADENA DE CUSTODIA de las órdenes viejas (revisadas una vez en RESULTADO/cadena_custodia.json); las nuevas
    ya traen la novedad del robot en NOVEDAD IRREGULARIDAD */
-var CUST={},ACO={};
+var CUST={},ACO={},MARCA={};
 function jsonRes(nom,fn){(function cc(n){if(!X.drLista||!X.DR||!X.mcp||!X.mcp()){if(n<30)setTimeout(function(){cc(n+1)},2000);return}
  X.drLista(X.DR.res).then(function(l){var f=(l||[]).filter(function(t){return (t.title||'').toLowerCase()===nom})[0];if(!f)return;
   return X.drBytes(f.id,[123]).then(function(u){fn(JSON.parse(new TextDecoder().decode(u))||{});if(!sec.hidden)pintar()})}).catch(function(){if(n<30)setTimeout(function(){cc(n+1)},5000)})})(0)}
 jsonRes('cadena_custodia.json',function(j){CUST=j});
 /* ACOMETIDAS (robot 5): foto de escalera o carro canasta + comentario; 'a'=1 si la acometida la aportó el usuario o es URE */
-function acoCargar(){jsonRes('acometida_fotos.json',function(j){ACO=j})}acoCargar();setInterval(function(){if(!document.hidden)acoCargar()},600000);
+function acoCargar(){jsonRes('acometida_fotos.json',function(j){ACO=j});jsonRes('marca_agua.json',function(j){MARCA=j})}acoCargar();setInterval(function(){if(!document.hidden)acoCargar()},600000);
 function acoOk(r){var a=ACO[rv(r,'Orden')];return !!(a&&(a.a||a.m))}   /* el acta trae cable/anclaje o la acometida es aportada/URE */
 function fmLista(r){var ok=acoOk(r);return rv(r,'Detalle').split(/\s*[|;\n]\s*/).filter(function(x){return /\bR01 Falta|\bA06\b/.test(x)&&!(ok&&/ACOMETIDA|A06/i.test(x))})}
 function vacio(v){return !v||/^(NO|N\/A|NA|-|0|OK|CUMPLE|SIN NOVEDAD)$/i.test(v)}
@@ -27,6 +27,7 @@ function novs(r){var n=[];
  if(si(rv(r,'Cobro mal')))n.push(['cob','Cobro mal']);
  var ac_=ACO[rv(r,'Orden')];if(fmLista(r).length||(!/\bR01 Falta|\bA06\b/.test(rv(r,'Detalle'))&&/\b(R01|A06)\b/.test(r._crit||'')&&!(/\bA06\b/.test(r._crit||'')&&!/\bR01\b/.test(r._crit||'')&&acoOk(r))))n.push(['cob','Falta material instalado']);
  if(ac_&&/^NO JUSTIFICA/.test(ac_.r||''))n.push(['otr',ac_.r]);
+ var ma_=MARCA[rv(r,'Orden')];if(ma_&&ma_.r)n.push(['otr',ma_.r]);
  if(/\bP01\b/.test(r._crit||'')||/\bP01 Pendiente/.test(rv(r,'Detalle')))n.push(['otr','Pendiente por normalizar']);
  var mo=rv(r,'Mano de obra cobrada mal');if(!vacio(mo))n.push(['cob','Mano de obra mal cobrada']);
  var ma=rv(r,'Materiales cobrados mal');if(!vacio(ma))n.push(['cob','Materiales mal cobrados']);
