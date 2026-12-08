@@ -60,7 +60,7 @@ function guardarPub(){try{localStorage.setItem('vof_pdf_pub',JSON.stringify(PUB)
 async function publicar(os){if(PUBQ||!window.vofPuente)return;var ids=os.map(function(o){return idDe(o)}).filter(function(id){return id&&!PUB[id]});if(!ids.length)return;
  PUBQ=true;try{for(var i=0;i<ids.length;i+=100){var j=await window.vofPuente('pdfs_publicar',{ids:ids.slice(i,i+100)});(j.ids||[]).forEach(function(id){PUB[id]=1});guardarPub()}}catch(e){}PUBQ=false}
 async function abrirPdf(o,b){var id=idDe(o);if(!id){X.toast('No encontré el acta de la orden '+o,true);return}
- var url='https://drive.google.com/file/d/'+id+'/preview';
+ var url='https://drive.google.com/file/d/'+id+'/view';
  if(PUB[id]){window.open(url,'_blank');return}
  var w=window.open('','_blank');if(w)w.document.write('<p style="font:16px sans-serif;padding:20px">Abriendo el acta '+o+'…</p>');
  try{await window.vofPuente('pdf_publico',{id:id});PUB[id]=1;guardarPub();if(w)w.location.href=url;else window.open(url,'_blank')}
