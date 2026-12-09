@@ -14,7 +14,7 @@ sec.innerHTML='<div class="nvh"><b>Fotos: medidor y bolsa</b><span class="mu" id
  '<div class="nvk" id="fK"></div>'+
  '<div class="card"><div class="gw" style="max-height:70vh"><table class="nvt" id="fT"></table></div></div>';
 var st=document.createElement('style');st.textContent='#fT th{position:sticky;top:0;background:var(--bg,#14171a);z-index:1}.fok{color:#1e9e55;font-weight:700}.fcl{border-bottom:2px dotted #c4683c}.fno{color:#d9363e;font-weight:700}.fna{color:var(--mu)}.fdi{color:#e8820c;font-weight:700}.fnum{display:block;font-weight:600}#fT tr.flib td{background:color-mix(in srgb,#5aa9ff 22%,transparent)}.fmt{display:block;font-size:11px;color:var(--mu)}#fT select.fman{min-width:110px}';document.head.appendChild(st);
-var COLS=['Orden','Fecha acta','Técnico','Medidor acta','Medidor en foto','Bolsa acta','Bolsa en foto','Resultado','Revisado'];
+var COLS=['Orden','Fecha acta','Técnico','Medidor acta','Medidor en foto','Medidor encontrado acta','Encontrado en foto','Bolsa acta','Bolsa en foto','Resultado','Resultado encontrado','Otro medidor en foto','Revisado'];
 var A=[],RES={},meta={id:'',mod:''},busy=false,arr=false,CF={};try{CF=JSON.parse(localStorage.getItem('vof_fotos_cache')||'{}')}catch(e){CF={}}
 function rv(r,k){var v=r[k];return v==null?'':String(v).trim()}
 /* MANUAL: lo que alguien marcó a mano (Se ve / No se ve). Queda en la base de la página (fman/<orden>) y el robot ya no la revisa */
@@ -43,8 +43,8 @@ function filtradas(){var k_, f=$('fF').value,q=$('fQ').value.trim().toUpperCase(
 function pintar(){opciones('fM','Medidor en foto','Todos');opciones('fB','Bolsa en foto','Todas');var T=filtradas(),ok=A.filter(function(r){return res(r)==='OK'}).length,mal=A.length-ok;
  $('fK').innerHTML='<div><span>Revisadas</span><b>'+A.length+'</b></div><div><span>OK</span><b style="color:#1e9e55">'+ok+'</b></div><div><span>Para revisar</span><b style="color:#d9363e">'+mal+'</b></div>'+(RES['Actas sin instalación de medidor (no aplica)']?'<div><span>Sin instalación (no aplica)</span><b>'+esc(RES['Actas sin instalación de medidor (no aplica)'])+'</b></div>':'');
  $('fT').innerHTML='<thead><tr>'+COLS.map(function(c){return'<th>'+esc(c)+'</th>'}).join('')+'<th>PDF</th><th>Manual</th></tr></thead><tbody>'+
-  T.slice(0,800).map(function(r){var o=rv(r,'Orden'),m=FM[o];return'<tr'+(rv(r,'Liberada')?' class="flib" title="Orden LIBERADA '+esc(rv(r,'Liberada'))+'"':'')+'>'+COLS.map(function(c){var v=c==='Resultado'?res(r):rv(r,c);var nl=c==='Medidor en foto'?rv(r,'Medidor leído'):c==='Bolsa en foto'?rv(r,'Bolsa leída'):'';
-   return'<td>'+(nl?'<span class="fnum">'+esc(nl)+'</span>':'')+(/en foto|Resultado/.test(c)?cel(v):c==='Orden'?'<b>'+esc(v)+'</b>'+(rv(r,'Liberada')?'<span class="fmt">LIBERADA '+esc(rv(r,'Liberada').replace(/^SÍ\s*/,''))+'</span>':''):esc(v))+(c==='Resultado'&&m?'<span class="fmt">a mano</span>':'')+'</td>'}).join('')+
+  T.slice(0,800).map(function(r){var o=rv(r,'Orden'),m=FM[o];return'<tr'+(rv(r,'Liberada')?' class="flib" title="Orden LIBERADA '+esc(rv(r,'Liberada'))+'"':'')+'>'+COLS.map(function(c){var v=c==='Resultado'?res(r):rv(r,c);var nl=c==='Medidor en foto'?rv(r,'Medidor leído'):c==='Encontrado en foto'?rv(r,'Encontrado leído'):c==='Bolsa en foto'?rv(r,'Bolsa leída'):'';
+   return'<td>'+(nl?'<span class="fnum">'+esc(nl)+'</span>':'')+(c==='Otro medidor en foto'?(v?'<span class="fdi">'+esc(v)+'</span>':''):/en foto|Resultado/.test(c)?cel(v):c==='Orden'?'<b>'+esc(v)+'</b>'+(rv(r,'Liberada')?'<span class="fmt">LIBERADA '+esc(rv(r,'Liberada').replace(/^SÍ\s*/,''))+'</span>':''):esc(v))+(c==='Resultado'&&m?'<span class="fmt">a mano</span>':'')+'</td>'}).join('')+
   '<td><button class="b s fpdf" type="button" data-o="'+esc(o)+'">PDF</button></td>'+
   '<td><select class="fman" data-o="'+esc(o)+'"><option value="">— Robot —</option><option value="SE VE"'+(m&&m.v==='SE VE'?' selected':'')+'>Se ve</option><option value="NO SE VE"'+(m&&m.v==='NO SE VE'?' selected':'')+'>No se ve</option></select></td></tr>'}).join('')+'</tbody>'}
 async function cargar(manual){if(busy||!X.mcp())return;busy=true;
@@ -78,7 +78,7 @@ $('fF').onchange=$('fM').onchange=$('fB').onchange=$('fQ').oninput=pintar;$('fAc
 sec.addEventListener('change',function(e){var s_=e.target.closest('.fman');if(s_)fmPon(s_.getAttribute('data-o'),s_.value)});
 sec.addEventListener('click',function(e){var b=e.target.closest('.fpdf');if(b&&window.novPdf)window.novPdf(b.getAttribute('data-o'))});
 $('fX').onclick=function(){var T=filtradas();if(!T.length){toast('No hay filas para exportar');return}
- var CX=['Orden','Fecha acta','Técnico','Medidor acta','Medidor leído','Medidor en foto','Bolsa acta','Bolsa leída','Bolsa en foto','Resultado','Manual','Liberada','Revisado'];
+ var CX=['Orden','Fecha acta','Técnico','Medidor acta','Medidor leído','Medidor en foto','Medidor encontrado acta','Encontrado leído','Encontrado en foto','Bolsa acta','Bolsa leída','Bolsa en foto','Resultado','Resultado encontrado','Otro medidor en foto','Manual','Liberada','Revisado'];
  var ws=XLSX.utils.aoa_to_sheet([CX].concat(T.map(function(r){var m=FM[rv(r,'Orden')];return CX.map(function(c){return c==='Resultado'?res(r):c==='Manual'?(m?m.v:''):rv(r,c)})})));ws['!cols']=CX.map(function(){return{wch:18}});
  var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Fotos');XLSX.writeFile(wb,'fotos_'+new Date().toISOString().slice(0,10)+'.xlsx')};
 })();
