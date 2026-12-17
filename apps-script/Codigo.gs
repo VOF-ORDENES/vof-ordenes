@@ -107,8 +107,8 @@ function pdfsPublicar(ids) {
 
 /* ===== Actualizar manual: lanza la "Corrida completa" del robot en GitHub (siempre CORRIGIENDO cobros en SIPREM) =====
    Necesita la propiedad GITHUB_TOKEN: un token "fine-grained" de GitHub con permiso Actions: Read and write
-   solo sobre el repositorio yaoyao2907/vof-robot. */
-var GH_REPO = 'yaoyao2907/vof-robot', GH_FLUJO = 'corrida.yml';
+   solo sobre el repositorio VOF-ORDENES/vof-robot. */
+var GH_REPO = 'VOF-ORDENES/vof-robot', GH_FLUJO = 'corrida.yml';
 function gh(metodo, ruta, cuerpo) {
   var t = PropertiesService.getScriptProperties().getProperty('GITHUB_TOKEN');
   if (!t) throw new Error('Falta la propiedad GITHUB_TOKEN en el Apps Script.');
