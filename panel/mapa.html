@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rutas de Inspectores</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+</head><body>
+<style>
+/* Layout: panel de inspectores a la izquierda, mapa del Atlántico a la derecha; en celular el mapa va arriba. */
+:root{--bg:#f3f5f4;--panel:#ffffff;--fg:#14211d;--mu:#5d6d67;--ln:#d5dcd9;--map:#e9eeec;--grid:#d0d8d5;--dot:#7d8d87;--lbl:#6b7b75;--acc:#0b7a6a;--ok:#1d9a4c;--bad:#c2432f;--ff:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;--fm:'JetBrains Mono',ui-monospace,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101715;--panel:#18211e;--fg:#e6efeb;--mu:#93a39d;--ln:#2c3a35;--map:#0d1412;--grid:#1f2c27;--dot:#6a7a74;--lbl:#8a9a94;--acc:#3fc2ac;--ok:#4cc27a;--bad:#ef7a66;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101715;--panel:#18211e;--fg:#e6efeb;--mu:#93a39d;--ln:#2c3a35;--map:#0d1412;--grid:#1f2c27;--dot:#6a7a74;--lbl:#8a9a94;--acc:#3fc2ac;--ok:#4cc27a;--bad:#ef7a66;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font:14px/1.45 var(--ff);padding-block:14px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:20px;margin:0;letter-spacing:-.01em}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-bottom:12px}
+.top .sub{color:var(--mu);font-size:12.5px;min-width:0}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto}
+select,button,input{font:inherit;color:var(--fg)}
+select,input[type=date]{background:var(--panel);border:1px solid var(--ln);border-radius:6px;padding:6px 9px}
+button{background:var(--panel);border:1px solid var(--ln);border-radius:6px;padding:6px 10px;cursor:pointer}
+button:hover{border-color:var(--acc)}button:focus-visible,select:focus-visible,.row:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.wrap{display:grid;grid-template-columns:310px minmax(0,1fr);gap:12px;align-items:start}
+@media (max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.mapbox{order:-1}}
+.side{background:var(--panel);border:1px solid var(--ln);border-radius:8px;padding:10px;min-width:0}
+.side h2{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mu);margin:2px 4px 8px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.side h2 span button{padding:2px 7px;font-size:11px}
+.list{display:grid;gap:2px;max-height:68vh;overflow:auto}
+.row{display:grid;grid-template-columns:18px 12px minmax(0,1fr);gap:8px;align-items:start;padding:7px 6px;border-radius:6px;cursor:pointer}
+.row:hover{background:var(--bg)}.row.off{opacity:.45}
+.row i{width:12px;height:12px;border-radius:50%;margin-top:3px;background:var(--c)}
+.row input{margin:2px 0 0;accent-color:var(--acc)}
+.row b{font-weight:600;display:block;overflow-wrap:anywhere}
+.row small{color:var(--mu);font-family:var(--fm);font-size:11.5px;display:block}
+.row.none{cursor:default}.row.none:hover{background:transparent}
+.mapbox{background:var(--map);border:1px solid var(--ln);border-radius:8px;position:relative;overflow:hidden;min-width:0;height:min(74vh,760px);min-height:380px}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+.zoom{position:absolute;right:10px;top:10px;display:grid;gap:4px}
+.zoom button{width:32px;height:32px;padding:0;font-size:17px;line-height:1}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--ln);border-radius:6px;padding:6px 9px;font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,.18);max-width:240px;z-index:3}
+.tip b{display:block}.tip span{color:var(--mu);font-family:var(--fm);font-size:11px;display:block}
+.leg{position:absolute;left:10px;bottom:10px;background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--ln);border-radius:6px;padding:6px 9px;font-size:11.5px;color:var(--mu);display:flex;gap:12px;flex-wrap:wrap;max-width:calc(100% - 20px)}
+.leg em{font-style:normal;display:inline-flex;align-items:center;gap:5px}
+.leg .s{width:11px;height:11px;border-radius:50%;background:var(--fg)}.leg .e{width:10px;height:10px;background:var(--fg)}
+.attr{position:absolute;right:6px;bottom:3px;font-size:10px;color:#444;background:rgba(255,255,255,.7);padding:0 4px;border-radius:3px;z-index:2}
+.note{font-size:11.5px;color:var(--mu);margin:10px 4px 2px}
+.empty[hidden],[hidden]{display:none!important}
+.empty{pointer-events:none;position:absolute;inset:0;display:grid;place-items:center;color:var(--mu);text-align:center;padding:20px}
+.tbl{margin-top:12px;background:var(--panel);border:1px solid var(--ln);border-radius:8px;padding:10px}
+.tbl h2{font-size:13px;margin:2px 4px 8px;display:flex;gap:10px;align-items:baseline}.tbl h2 span{color:var(--mu);font-weight:400;font-size:12px}
+.tw{max-height:44vh;overflow:auto;border:1px solid var(--ln);border-radius:6px}
+.tbl table{border-collapse:collapse;width:100%;font-size:12.5px;min-width:820px}
+.tbl th{position:sticky;top:0;background:var(--bg);text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);padding:7px 9px;border-bottom:1px solid var(--ln);white-space:nowrap}
+.tbl td{padding:6px 9px;border-bottom:1px solid var(--ln);white-space:nowrap}
+.tbl tbody tr{cursor:pointer}.tbl tbody tr:hover,.tbl tbody tr.on{background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.tbl td i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:7px}
+.tbl td.n{font-weight:700;color:var(--mu)}.tbl td.h{font-family:var(--fm);font-weight:600}.tbl td.m{font-family:var(--fm);font-size:11.5px}.tbl td em{color:var(--mu);font-style:normal}
+.tbl a{color:var(--acc);margin-left:6px}.tbl td.none{text-align:center;color:var(--mu);padding:18px}
+body.emb{padding-block:0 4px}body.emb h1{display:none}body.emb .top{margin-bottom:8px}body.emb .mapbox{height:calc(100vh - 62px);min-height:360px}body.emb .list{max-height:calc(100vh - 150px)}
+@media (max-width:860px){body.emb .mapbox{height:60vh}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap">
+
+<div class="top">
+ <div><h1>Rutas de Inspectores</h1><div class="sub" id="sub">Cargando inspecciones…</div></div>
+ <div class="ctl">
+  <button id="prev" type="button" aria-label="Día anterior">‹</button>
+  <select id="day" aria-label="Día de las inspecciones"></select>
+  <select id="insp" aria-label="Inspector"></select>
+  <button id="next" type="button" aria-label="Día siguiente">›</button>
+  <button id="fit" type="button">Todo el Atlántico</button>
+  <button id="fitr" type="button">Ajustar a rutas</button>
+ </div>
+</div>
+<div class="wrap">
+ <aside class="side">
+  <h2>Inspectores <span><button id="all" type="button">Todos</button> <button id="none" type="button">Ninguno</button></span></h2>
+  <div class="list" id="list"></div>
+  <p class="note" id="note"></p>
+ </aside>
+ <div class="mapbox" id="mapbox">
+  <canvas id="cv" aria-label="Mapa del Atlántico con las rutas de cada inspector"></canvas>
+  <div class="zoom"><button id="zi" type="button" aria-label="Acercar">+</button><button id="zo" type="button" aria-label="Alejar">−</button></div>
+  <div class="leg"><em><i class="s"></i>1.ª inspección</em><em><i class="e"></i>última</em><em>→ sentido del recorrido</em></div>
+  <div class="attr">© OpenStreetMap contributors</div>
+  <div class="tip" id="tip" hidden></div>
+  <div class="empty" id="empty" hidden></div>
+ </div>
+</div>
+<section class="tbl"><h2 id="tbh"></h2><div class="tw"><table><thead><tr><th>#</th><th>Hora</th><th>Inspector</th><th>NIC</th><th>Campaña</th><th>Barrio · Municipio</th><th>Georreferencia</th><th>Desde la anterior</th></tr></thead><tbody id="tb"></tbody></table></div><p class="note">Clic en una fila para ir a ese punto en el mapa. La hora viene del reporte unificado (disponible desde el 12/11/2026). Los días anteriores salen «sin hora» y el orden es el del reporte.</p></section>
+
+<script>
+const META={"IN": ["Alfredo Nicolas Polo Gomez", "Alfredo Polo", "Cleiwer Enrique Lamadrid Gonzalez", "Devany Arturo Schonewolff Palencia", "Edward Enrique Chávez De Los Reyes", "Eider De Jesus Coronado Foltalvo", "Henry Raul Rodriguez I", "Hernan David Ruiz Mendoza", "Jair Arias Sandoval", "Jesus Miguel Severiche Ruiz", "Jonalbis Lopez Charris", "Roberto Carlos Ariza Barros", "Sergio Manuel Camargo Cabana", "Waldir Omar Millan Villa"], "DY": ["2026-09-01", "2026-09-02", "2026-09-03", "2026-09-04", "2026-09-05", "2026-09-07", "2026-09-08", "2026-09-09", "2026-09-10", "2026-09-11", "2026-09-12", "2026-09-14", "2026-09-15", "2026-09-16", "2026-09-17", "2026-09-18", "2026-09-19", "2026-09-21", "2026-09-22", "2026-09-23", "2026-09-24", "2026-09-25", "2026-09-26", "2026-09-28", "2026-09-29", "2026-09-30", "2026-10-01", "2026-10-02", "2026-10-03", "2026-10-05", "2026-10-06", "2026-10-07", "2026-10-08", "2026-10-09", "2026-10-10", "2026-10-13", "2026-10-14", "2026-10-15", "2026-10-16", "2026-10-17", "2026-10-19", "2026-10-20", "2026-10-21", "2026-10-22", "2026-10-23", "2026-10-24", "2026-10-26", "2026-10-27", "2026-10-28", "2026-10-29", "2026-10-30", "2026-10-31", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14", "2026-11-15", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-21", "2026-11-22", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-28", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04"], "MU": ["", "Baranoa", "Barranquill", "Barranquilla", "Candelaria", "Cas Gallego", "Cas La Puntica", "Cgto Aguada De Pablo", "Cgto Arroyo De Piedra", "Cgto Arroyo Negro", "Cgto Campeche", "Cgto Cascajal", "Cgto El Vaiven", "Cgto Isabel Lopez", "Cgto La Pena", "Cgto Los Pendales", "Cgto Palmar De Candelaria", "Cgto Paluato", "Cgto Rotinet", "Cgto Sabanilla (monte Carmelo)", "Cgto Salgar", "Cgto Santa Cruz", "Cgto Santa Veronica", "Galapa", "Juan De Acosta", "Luruaco", "Malambo", "Manati", "Palmar De Varela", "Piojo", "Playa Abello", "Polonuevo", "Ponedera", "Puerto Colombia", "Repelon", "Sabanagrande", "Sabanalarga", "Salinas Del Rey", "Santa Lucia", "Santo Tomas", "Soledad", "Tubara", "Usiacuri", "Vda Palmarito", "Siete De Abril"], "BA": ["", "20 De Julio", "7 De Diciembre", "Abajo", "Alameda Del Rio", "Alfonso Lopez", "Alianza Ssr", "Altamira", "Alto De La Villa", "Alto De Prado", "Alto De Puerto", "Alto Depradomar", "Alto Prado", "Altos De Belmar", "Altos De Cupino", "Altos De Pradomar", "Altos De Riomar", "Altos De Santa Veronica", "Altos Del Limon", "Altos Del Parque", "Altos Del Prado", "Amarando", "America", "Arenosa", "Arriba", "Arroyo De Piedra", "Arroyo De Piedra Rural", "Arroyo Negro", "Avenida Bogota", "Avenida El Campo", "Avianca", "Bajo De Campo Mar", "Bajo Ostion", "Bajos Valle", "Barahona", "Baranoa Rural", "Barrio Abajo", "Bella Arena", "Bellavista", "Bello Mar", "Betania", "Bocatocino", "Bolivar", "Bombonera", "Boston", "Boyaca", "Buenos Aires", "Bulevar", "Bulevar De La 7", "Burrusco", "Caldas", "California", "Calle 34 Esquin", "Calle Barrizal", "Calle Cartagena", "Calle De Jesus", "Calle De La Iglesia", "Calle Grande", "Calle Iglesia", "Calle Independencia", "Calle La Cienaga", "Calle La Felicidad", "Calle Media Tapa", "Calle Nueva", "Camaguey", "Camilo Torres", "Camino Real", "Campeche Rural", "Campo Alegre", "Candelaria - El Progreso", "Candelaria - Los Almendros", "Cano Dulce", "Caracoli", "Carrizal", "Casa Grande", "Cascajal", "Cascajalito", "Centro", "Centro 1", "Centro 2", "Cerezal", "Cevillar", "Cgto Cascajal - Cascajal", "Cgto El Vaiven - Jorge Eliecer Gaitan", "Cgto Isabel Lopez - Abajo", "Cgto Isabel Lopez - Calle Grande", "Cgto Isabel Lopez - El Carmen", "Cgto Molinero - Abajo", "Ciudad Bonita", "Ciudad Caribe 2", "Ciudad Jardin", "Ciudadela 20 De Julio", "Ciudadela Distr", "Ciudadela Distrital", "Ciudadela Metro", "Ciudadela Santa Sofia", "Colombia", "Concord", "Condado Padilla", "Cordialidad", "Costa Azul", "Costa Hermosa", "Cruz De Mayo", "Cruz Del Jubileo", "Delicias", "Diecinueve De Mayo", "Doce De Octubre", "Dos De Marzo 2 Etapa", "El Ancla", "El Bolsillo", "El Bosque", "El Campesino", "El Campo", "El Carmen", "El Concord", "El Doral", "El Hojal", "El Libertador", "El Limón", "El Mohan", "El Parque", "El Poblado", "El Porvenir", "El Posito", "El Pradito", "El Progreso", "El Provenir", "El Puente", "El Romance", "El Rosario", "El Santuario", "El Sauce", "El Silencio", "El Tesoro", "El Vaiven Rural", "Espana", "España", "Fatima", "Felipe Rivera", "Gaitan", "Galapa - Los Carruajes", "Galapa Rural", "Gallego", "Gerlein", "Getsemani", "Gongora", "Granadillo", "Grande", "Guayabal", "Hipodromo", "Inv. Fe En Dios", "John F Kennedy", "Jorge Eliecer Gaitan", "Jose A Galan", "Juan De Acosta - El Bolsillo", "Juan De Acosta - El Porvenir", "Juan De Acosta Rural", "Juan Mina", "Julio Florez", "Kennedy", "Kennedy Abajo", "La Arboleda 2 Etapa", "La Arena", "La Aurora", "La Bomba", "La Candelaria", "La Candelaria 2", "La Cangrejera", "La Ceiba", "La Central", "La Central Etapa Dos", "La Central Etapa Uno", "La Chinita", "La Concepcion", "La Cordialidad", "La Esperanza", "La Fe", "La Floresta", "La Florida", "La Granada", "La Inmaculada", "La Isla", "La Loma", "La Maria 2", "La Milagrosa", "La Paz", "La Playa Rural", "La Plaza", "La Popa", "La Poza", "La Pradera", "La Principal", "La Puntica", "La Relojera", "La Rivera", "La Rosita", "La Sierrita", "La Tranca", "La Union", "La Victoria", "Las Americas", "Las Claritas", "Las Delicias", "Las Flores", "Las Margaritas", "Las Mercedes", "Las Mora", "Las Moras 2", "Las Nieves", "Las Palmas", "Las Palmeras", "Limoncito", "Lipaya", "Loma Fresca Norte", "Loma Fresca Sur", "Los Almendros", "Los Almendros 1 Etapa", "Los Almendros 5 Etapa", "Los Alpes", "Los Angeles", "Los Carruajes", "Los Cedros", "Los Cedros 2 Etapa", "Los Cocos", "Los Girasoles", "Los Manguitos", "Los Olivos", "Los Pendales Rural", "Los Pozos", "Los Robles 1 Etapa", "Los Robles 10 Etapa", "Los Robles 2 Etapa", "Los Robles 3 Etapa", "Los Robles 5 Etapa", "Los Robles 6 Etapa", "Los Robles 7 Etapa", "Los Robles 8 Etapa", "Los Robles 9 Etapa", "Los Trupillos", "Lucero", "Luis Carlos Galan", "Luruaco Rural", "Luruaquito", "Malambo Rural", "Manati Rural", "Manga 3 De Mayo", "Manga De Pital", "Manzanares", "Maranatha", "Marcos Lopera", "Media Tapa", "Mercado", "Miraflores", "Miramar", "Montecarlo", "Montecristo", "Montelibano", "Montes", "Moras Occidente", "Narvaez", "Norte Zona 2", "Nueva Esperanza", "Nueva Jerusalem", "Nuevo Horizonte", "O0", "Olaya Herrera", "Once De Noviembre", "Palenque", "Palmar De Varela Rural", "Palo Quebrado", "Palonegro", "Paluato", "Paraiso", "Pimsa", "Pinango", "Pinique", "Pinuelita", "Pital Del Carlin", "Pital Del Carlin Rural", "Playa Abello", "Polonuevo Rural", "Porvenir", "Pradomar", "Primavera", "Primero De Enero", "Primero De Mayo", "Pueblito Nuevo", "Puerto Colombia", "Puerto Colombia Rural", "Puerto Salgar", "Puerto Velero", "Pumarejo", "Punta Brava", "Recreo", "Repelon Rural", "Rincon", "Robles", "Rosa Maria", "Sabanagrande - Recreo", "Sabanagrande - Villa Celina", "Sabanagrande Rural", "Sabanalarga - Centro", "Sabanalarga - Las Mercedes", "Sabanalarga - Los Manguitos", "Sabanalarga - Los Robles", "Sabanalarga - San Carlos", "Sabanalarga - Sbn Los Claveles", "Sabanalarga - Tolima", "Sabanalarga - Villa Concepcion", "Sabanalarga - Voz Del Pueblo", "Sabanilla", "Sabanita - Cementerio", "Sacarlo", "Salgar Rural", "Salgarito", "Salinas Del Rey", "Salon Azul", "San Benito", "San Carlos", "San Francisco", "San Jorge", "San Jose", "San Jose De Puerto Alegre", "San Josn", "San Juan", "San Juan Bosco", "San Lorenzo", "San Luis", "San Martin", "San Mateo", "San Miguel", "San Nicolas", "San Roque", "Santa Ana", "Santa Helena", "Santa Maria", "Santa María", "Santa Rita", "Santa Teresa", "Santa Veronica Rural", "Santander", "Santo", "Santo Domingo", "Santo Domingo De Guzman", "Santo Tomas - San Jose", "Santo Tomas - Villanueva", "Santo Tomas Rural", "Sbn Frias", "Sbn San Jose", "Sbn Santa Rosa", "Sector Feru", "Sector La Escuela", "Sector Puerto Amor", "Sevillas Del Caribe", "Siete De Abril", "Siete De Agosto", "Silencio", "Simon Bolivar", "Simón Bolivar", "Sitio Hermoso", "Soluciones Minimas (v.hermosa)", "Tamarindo", "Tayrona", "Terminal De Transporte", "Tolima", "Topacio", "Treinta Y Uno De Enero", "Tubara Rural", "Tucan", "Universal", "Urb Boca Raton", "Urb Caribe Verde", "Urb Cerromar", "Urb El Gladiador", "Urb Las Melchoritas", "Urb Malambito", "Urb Manga De Pital Etapa Uno", "Urb San Fernando 1 Etapa", "Urb San Jose", "Urb San Martin 3", "Urb Torcoroma", "Urb Villa Andrea", "Urb Villa Carolina", "Urb Villa Eleyla", "Urb Villa Lourdes", "Urb Villas De Baranoa", "Urb. Alto De Los Almendros", "Urb. Country Mar", "Urb. El Manantial 1 Etapa", "Urb. La Felicidad", "Urb. Los Campanos", "Urb. Nueva Esperanza", "Urb. Villa Carolina", "Urb. Villa Ledis", "Urb.casa Grande", "Urb.la Arenosa", "Vaiven", "Vda Altamira", "Vda Peronilla", "Veinte De Julio", "Vereda Bajo La Habana", "Vereda El Rodeo", "Vereda Puente Amarillo", "Vereda San Pablo", "Victoria Vieja", "Victoria Vieja (c.hermosa)", "Villa Angelita", "Villa Carmen 1", "Villa Carolina", "Villa Carpa", "Villa Celina", "Villa Clarentina", "Villa Concepcion", "Villa Concord 2", "Villa Country", "Villa De Santa Veronica", "Villa Esperanza", "Villa Estadio", "Villa Estadio 2 Etapa", "Villa Esther", "Villa Gladys", "Villa Josefa", "Villa Las Moras 2 Etapa", "Villa Ledis", "Villa Marcela 1 Etapa", "Villa Maria", "Villa Norte", "Villa Olimpica", "Villa Palmarito", "Villa Palmarito Rural", "Villa Rica", "Villa Rica 1", "Villa Rosales", "Villa Rosario", "Villa San Carlos", "Villa Santos", "Villa Soledad", "Villanueva", "Villas De Baran", "Vista Hermosa", "Zona Franca", "Cl 51B Cr 8Sur - 3 Dpl Bc6901", "Cl 51B Cr 8Sur - 14 Dpl Bc6906", "Cl 51B Cr 8Sur - 11 Piso 1 Apto 2 Bc6904", "Cl 51B Cr 8Sur - 11 Dpl Bc6903", "Cl 51B Cr 8Sur - 36 Piso 1 Apto 02 Bc6912", "Cl 51B Cr 8Sur - 22 Dpl Bc6909", "Cl 51B Cr 9Sur - 22 Dpl Bc6924", "Cl 51B Cr 9Sur - 22 Apto 202 Bc6923", "Cl 51B Cr 9Sur - 22 Apto 201 Bc6922", "Cl 51B Cr 9Sur - 10 Dpl Bc6915"], "CA": ["ACTUALIZACION DE CENSO", "CAMP001", "CAMP002", "FOCALIZADO", "PCI"]};
+const SHT={14:new Set(["596_961", "598_961", "596_962", "597_963", "597_961", "598_963", "598_962", "598_960", "596_963", "597_964", "597_962", "596_964", "597_960", "598_964"]),15:new Set(["1195_1925", "1195_1921", "1194_1922", "1194_1924", "1193_1923", "1192_1924", "1195_1923", "1195_1924", "1196_1922", "1193_1924", "1196_1924", "1196_1923", "1195_1927", "1195_1926", "1194_1925", "1195_1922", "1197_1922", "1194_1926", "1197_1925", "1197_1923", "1194_1923", "1197_1924", "1195_1928", "1196_1925", "1193_1928", "1197_1921", "1197_1926", "1194_1927", "1192_1926", "1196_1921", "1193_1926", "1192_1925", "1196_1926", "1193_1927", "1196_1928", "1195_1929", "1192_1927"]),16:new Set(["2384_3849", "2384_3852", "2384_3853", "2385_3847", "2385_3848", "2385_3851", "2385_3852", "2385_3853", "2385_3854", "2386_3847", "2386_3848", "2386_3849", "2386_3850", "2386_3851", "2386_3852", "2386_3853", "2386_3854", "2386_3855", "2386_3856", "2387_3846", "2387_3847", "2387_3849", "2387_3850", "2387_3852", "2387_3854", "2387_3855", "2388_3845", "2388_3846", "2388_3847", "2388_3848", "2388_3851", "2388_3852", "2388_3853", "2389_3844", "2389_3845", "2389_3846", "2389_3847", "2389_3849", "2389_3850", "2389_3851", "2389_3853", "2389_3855", "2389_3856", "2389_3859", "2390_3843", "2390_3844", "2390_3846", "2390_3847", "2390_3848", "2390_3849", "2390_3850", "2390_3852", "2390_3853", "2390_3856", "2390_3857", "2390_3859", "2391_3843", "2391_3844", "2391_3845", "2391_3846", "2391_3847", "2391_3848", "2391_3849", "2391_3850", "2391_3852", "2391_3853", "2391_3854", "2391_3856", "2392_3843", "2392_3844", "2392_3845", "2392_3846", "2392_3847", "2392_3848", "2392_3849", "2392_3853", "2392_3856", "2393_3842", "2393_3843", "2393_3844", "2393_3845", "2393_3846", "2393_3847", "2393_3848", "2393_3849", "2393_3850", "2393_3851", "2394_3843", "2394_3844", "2394_3845", "2394_3846", "2394_3847", "2394_3848", "2394_3849", "2394_3850", "2394_3852", "2394_3853", "2395_3848", "2395_3849", "2395_3850", "2395_3852"]),17:new Set(["4768_7698", "4768_7699", "4768_7706", "4769_7705", "4769_7706", "4770_7705", "4770_7706", "4771_7703", "4771_7705", "4771_7706", "4771_7708", "4772_7694", "4772_7695", "4772_7696", "4772_7703", "4772_7705", "4772_7706", "4772_7707", "4772_7711", "4772_7712", "4773_7694", "4773_7695", "4773_7699", "4773_7700", "4773_7705", "4773_7711", "4773_7712", "4774_7693", "4774_7694", "4774_7705", "4775_7693", "4775_7694", "4775_7709", "4775_7710", "4776_7693", "4776_7695", "4776_7696", "4776_7704", "4777_7690", "4777_7691", "4777_7693", "4777_7694", "4777_7695", "4777_7696", "4777_7707", "4778_7690", "4778_7691", "4778_7693", "4778_7694", "4778_7702", "4778_7703", "4778_7710", "4779_7689", "4779_7690", "4779_7693", "4779_7694", "4779_7695", "4779_7699", "4779_7700", "4779_7713", "4780_7687", "4780_7688", "4780_7689", "4780_7699", "4780_7700", "4780_7713", "4780_7714", "4780_7719", "4781_7686", "4781_7687", "4781_7688", "4781_7693", "4781_7694", "4781_7697", "4781_7698", "4781_7704", "4781_7705", "4781_7706", "4781_7713", "4782_7686", "4782_7687", "4782_7692", "4782_7693", "4782_7694", "4782_7696", "4782_7697", "4782_7698", "4782_7700", "4782_7701", "4782_7704", "4782_7705", "4782_7706", "4782_7708", "4782_7709", "4783_7686", "4783_7688", "4783_7690", "4783_7692", "4783_7693", "4783_7694", "4783_7705", "4784_7686", "4784_7687", "4784_7691", "4784_7692", "4784_7693", "4784_7698", "4784_7699", "4784_7713", "4785_7686", "4785_7687", "4785_7689", "4785_7690", "4785_7691", "4785_7692", "4785_7694", "4785_7695", "4785_7697", "4785_7698", "4785_7699", "4785_7706", "4785_7707", "4786_7686", "4786_7687", "4786_7688", "4786_7689", "4786_7690", "4786_7691", "4786_7692", "4786_7693", "4786_7694", "4786_7695", "4786_7697", "4786_7698", "4786_7699", "4786_7701", "4786_7702", "4786_7703", "4787_7687", "4787_7688", "4787_7689", "4787_7690", "4787_7691", "4787_7692", "4787_7693", "4787_7694", "4787_7695", "4787_7696", "4787_7699", "4788_7687", "4788_7688", "4788_7689", "4788_7690", "4788_7691", "4788_7692", "4788_7693", "4788_7694", "4788_7695", "4788_7696", "4788_7697", "4788_7698", "4788_7699", "4788_7706", "4788_7707", "4789_7689", "4789_7690", "4789_7691", "4789_7692", "4789_7693", "4789_7694", "4789_7695", "4789_7696", "4789_7697", "4789_7698", "4789_7699", "4789_7700", "4789_7701", "4789_7704", "4790_7697", "4790_7698", "4790_7699", "4790_7700", "4790_7704", "4790_7705", "4791_7696"]),18:new Set(["9574_15384", "9579_15395", "9578_15383", "9563_15375", "9575_15383", "9567_15385", "9577_15388", "9576_15376", "9563_15410", "9568_15384", "9564_15395", "9564_15411", "9569_15384", "9570_15396", "9577_15380", "9570_15397", "9577_15382", "9574_15377", "9577_15378", "9577_15390", "9577_15381", "9544_15412", "9575_15381", "9576_15380", "9563_15394", "9567_15386", "9579_15398", "9569_15383", "9559_15380", "9574_15381", "9574_15374", "9548_15388", "9554_15392", "9578_15382", "9574_15383", "9546_15423", "9547_15411", "9579_15396", "9574_15376", "9576_15382", "9576_15390", "9563_15411", "9579_15399", "9579_15400", "9564_15410", "9564_15375", "9550_15387", "9572_15378", "9575_15377", "9576_15377", "9563_15374", "9572_15377", "9576_15378", "9552_15391", "9575_15378", "9578_15384", "9561_15377", "9575_15382", "9560_15438", "9578_15390", "9561_15378", "9547_15410", "9565_15410", "9574_15385", "9576_15381", "9568_15386", "9575_15380", "9545_15423", "9575_15379", "9571_15397", "9548_15410", "9578_15393", "9577_15383", "9573_15381", "9565_15395", "9576_15383", "9576_15379", "9571_15396", "9571_15394", "9564_15396", "9564_15373", "9573_15374", "9572_15382", "9577_15389", "9575_15376", "9569_15373", "9556_15421", "9575_15388", "9575_15384", "9572_15389", "9573_15377", "9571_15380", "9574_15375", "9576_15384", "9559_15400", "9567_15377", "9553_15392", "9570_15380", "9563_15395", "9580_15400", "9578_15381", "9578_15387", "9577_15384", "9568_15385", "9565_15394", "9564_15387", "9579_15383", "9573_15378", "9578_15398", "9574_15378", "9559_15399", "9574_15382", "9549_15387", "9575_15389", "9572_15375", "9551_15388", "9568_15426", "9544_15392", "9563_15409", "9576_15388", "9566_15410", "9545_15422", "9578_15396", "9565_15400", "9557_15406", "9574_15380", "9573_15376", "9573_15382", "9577_15377", "9572_15380", "9567_15384", "9578_15389", "9569_15375", "9575_15375", "9577_15379", "9544_15391", "9571_15378", "9570_15383", "9559_15388", "9546_15424", "9578_15391", "9562_15375", "9552_15386", "9572_15372", "9558_15400"])},TI={};
+const ldS=(z,x,y)=>{const k=z+'/'+x+'_'+y,im=new Image();im.onload=()=>draw();im.onerror=()=>{im.bad=1};im.src='https://tile.openstreetmap.org/'+z+'/'+x+'/'+y+'.png';TI[k]=im;return im};
+const IN=META.IN,DY=META.DY,MU=META.MU,BA=META.BA,CA=META.CA;
+const $=i=>document.getElementById(i);
+const PAL=['#e6194b','#3cb44b','#4363d8','#f58231','#911eb4','#0aa6b8','#d2308c','#7a9a01','#9a6324','#2f4f8f','#e0a800','#008080','#8e44ad','#c0392b'];
+const COL=IN.map((_,i)=>PAL[i%PAL.length]);let LIVE=0,BOOT=0;
+let R=[],byDay=new Map(),state={day:'',sel:new Set(),hover:-1,routes:[],foc:-1,hi:-1};
+let cv=$('cv'),cx=cv.getContext('2d'),W=0,H=0,DPR=1;
+const cs=()=>getComputedStyle(document.documentElement);
+const css=n=>cs().getPropertyValue(n).trim();
+const mer=la=>Math.log(Math.tan(Math.PI/4+la*Math.PI/360))*180/Math.PI;
+const unmer=y=>(2*Math.atan(Math.exp(y*Math.PI/180))-Math.PI/2)*180/Math.PI;
+const proj=(la,lo)=>[lo+180,-mer(la)];
+/* fondo: mosaicos de calles (CARTO/OSM) guardados junto a la página */
+const BASE={10:[297,480,3,3],11:[595,960,5,5],12:[1191,1921,8,9],13:[2383,3842,14,18]},IMG={};
+Object.keys(BASE).forEach(z=>{const im=new Image();im.onload=()=>{IMG[z]=im;draw()};im.src='base'+z+(z==13?'.webp':'.jpg')});
+const isDark=()=>{const t=document.documentElement.getAttribute('data-theme');return t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches)};
+let view={cx:0,cy:0,s:1};
+const fmtS=s=>s<0?'':fmtH(s)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtH=s=>s<0?'':String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s%3600/60)).padStart(2,'0');
+const km=(a,b)=>{const t=Math.PI/180,dl=(b[2]-a[2])*t,dn=(b[3]-a[3])*t,x=Math.sin(dl/2)**2+Math.cos(a[2]*t)*Math.cos(b[2]*t)*Math.sin(dn/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+const fmtD=d=>d.slice(8)+'/'+d.slice(5,7)+'/'+d.slice(0,4);
+function toScr(p){return[(p[0]-view.cx)*view.s+W/2,(p[1]-view.cy)*view.s+H/2]}
+function fitBox(pts,pad){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;pts.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});
+ const w=Math.max(x1-x0,.004),h=Math.max(y1-y0,.004);view.s=Math.min((W-2*pad)/w,(H-2*pad)/h);view.cx=(x0+x1)/2;view.cy=(y0+y1)/2;view.ok=1;draw()}
+let ALLP=[],MUC=[];
+function prep(rows){
+ R=rows;
+ R.forEach((r,i)=>{r.i=i;r[1]=DY[r[1]];r.p=proj(r[2],r[3]);if(!byDay.has(r[1]))byDay.set(r[1],[]);byDay.get(r[1]).push(r)});
+ ALLP=R.map(r=>r.p);
+ const g={};R.forEach(r=>{(g[r[6]]=g[r[6]]||[]).push(r)});
+ MUC=Object.keys(g).filter(k=>g[k].length>=25).map(k=>{const a=g[k].map(r=>r.p[0]).sort((x,y)=>x-y),b=g[k].map(r=>r.p[1]).sort((x,y)=>x-y);return{n:MU[k],x:a[a.length>>1],y:b[b.length>>1],c:g[k].length}});
+}
+function build(){
+ const rs=new Map();(byDay.get(state.day)||[]).forEach(r=>{if(!rs.has(r[0]))rs.set(r[0],[]);rs.get(r[0]).push(r)});
+ state.routes=[...rs.entries()].map(([ii,a])=>{
+  const con=a.filter(r=>r[4]>=0),sin=a.filter(r=>r[4]<0);
+  const pts=con.length?con.slice().sort((x,y)=>x[4]-y[4]||x.i-y.i).concat(sin):a.slice().sort((x,y)=>x.i-y.i);
+  let d=0;for(let k=1;k<pts.length;k++)d+=km(pts[k-1],pts[k]);
+  return{ii,pts,km:d,modo:con.length===a.length?'hora':con.length?'mixto':'reporte'}}).sort((x,y)=>y.pts.length-x.pts.length);
+}
+function draw(){
+ if(!W||!view.ok)return;cx.setTransform(DPR,0,0,DPR,0,0);const bg=css('--map'),fg=css('--fg'),panel=css('--panel');
+ cx.fillStyle=bg;cx.fillRect(0,0,W,H);
+ /* fondo de calles */
+ {const want=Math.ceil(Math.log2(view.s*DPR*360/256*.7)),zs=[10,11,12,13];let z=Math.max(10,Math.min(13,want));
+  if(!IMG[z]){const c=zs.filter(k=>IMG[k]).sort((p,q)=>Math.abs(p-z)-Math.abs(q-z))[0];z=c}
+  if(z){const [x0,y0,w,h]=BASE[z],u=360/2**z,p0=toScr([x0*u,y0*u-180]),sz=u*view.s;
+   cx.save();if(isDark()&&'filter' in cx)cx.filter='invert(1) hue-rotate(180deg) brightness(.92) contrast(.9)';[10,12].forEach(k=>{if(k<z&&IMG[k]){const [a0,b0,aw,ah]=BASE[k],uu=360/2**k,q=toScr([a0*uu,b0*uu-180]);cx.drawImage(IMG[k],q[0],q[1],aw*uu*view.s,ah*uu*view.s)}});cx.restore();
+   cx.save();if(isDark()&&'filter' in cx)cx.filter='invert(1) hue-rotate(180deg) brightness(.92) contrast(.9)';cx.imageSmoothingQuality='high';cx.drawImage(IMG[z],p0[0],p0[1],w*sz,h*sz);cx.restore();
+   [14,15,16,17,18].forEach(zz=>{if(want<zz||zz<want-2)return;const u=360/2**zz,xa=Math.floor((view.cx-W/2/view.s)/u),xb=Math.floor((view.cx+W/2/view.s)/u),ya=Math.floor((view.cy-H/2/view.s+180)/u),yb=Math.floor((view.cy+H/2/view.s+180)/u);cx.save();if(isDark()&&'filter' in cx)cx.filter='invert(1) hue-rotate(180deg) brightness(.92) contrast(.9)';
+    for(let x=xa;x<=xb;x++)for(let y=ya;y<=yb;y++){const bk=(x>>3)+'_'+(y>>3);if(!SHT[zz].has(bk))continue;const ky=zz+'/'+x+'_'+y,im=TI[ky]||ldS(zz,x,y);if(im.complete&&im.naturalWidth){const q=toScr([x*u,y*u-180]);cx.drawImage(im,q[0],q[1],u*view.s+.6,u*view.s+.6)}}cx.restore()})}}
+ const grLa=unmer(-view.cy);
+ /* rutas */
+ const sel=state.routes.filter(r=>state.sel.has(r.ii)),hv=state.hover;
+ sel.forEach(r=>{
+  const c=COL[r.ii],dim=hv>=0&&hv!==r.ii,sc=r.pts.map(p=>toScr(p.p));
+  cx.globalAlpha=dim?.15:1;cx.lineJoin='round';cx.lineCap='round';cx.strokeStyle='rgba(255,255,255,.85)';cx.lineWidth=(hv===r.ii?3.2:2.6)+3;cx.beginPath();sc.forEach((s,k)=>k?cx.lineTo(s[0],s[1]):cx.moveTo(s[0],s[1]));cx.stroke();cx.strokeStyle=c;cx.lineWidth=hv===r.ii?3.2:2.6;cx.beginPath();sc.forEach((s,k)=>k?cx.lineTo(s[0],s[1]):cx.moveTo(s[0],s[1]));cx.stroke();
+  /* flechas de sentido */
+  cx.fillStyle=c;for(let k=1;k<sc.length;k++){const a=sc[k-1],b=sc[k],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);if(L<34)continue;const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,u=[dx/L,dy/L];
+   cx.beginPath();cx.moveTo(mx+u[0]*6,my+u[1]*6);cx.lineTo(mx-u[0]*4-u[1]*4,my-u[1]*4+u[0]*4);cx.lineTo(mx-u[0]*4+u[1]*4,my-u[1]*4-u[0]*4);cx.closePath();cx.fill()}
+  /* puntos intermedios */
+  const showN=view.s>5000||sel.length===1;
+  let lastL=null;for(let k=1;k<sc.length-1;k++){cx.fillStyle=panel;cx.beginPath();cx.arc(sc[k][0],sc[k][1],4.2,0,7);cx.fill();cx.fillStyle=c;cx.beginPath();cx.arc(sc[k][0],sc[k][1],2.8,0,7);cx.fill();
+   if(showN&&view.s>2500&&(!lastL||Math.hypot(sc[k][0]-lastL[0],sc[k][1]-lastL[1])>22)){lastL=sc[k];cx.fillStyle=fg;cx.font='600 10px '+css('--fm');cx.textBaseline='bottom';cx.lineWidth=3;cx.strokeStyle='rgba(255,255,255,.9)';cx.strokeText(k+1,sc[k][0]+5,sc[k][1]-3);cx.fillText(k+1,sc[k][0]+5,sc[k][1]-3)}}
+  cx.textBaseline='middle';
+  const n=sc.length;
+  if(n>1){const e=sc[n-1];cx.fillStyle=c;cx.strokeStyle=panel;cx.lineWidth=2;cx.beginPath();cx.rect(e[0]-8,e[1]-8,16,16);cx.fill();cx.stroke();cx.fillStyle='#fff';cx.font='600 10px '+css('--ff');cx.textAlign='center';cx.fillText(n,e[0],e[1]+.5);cx.textAlign='left'}
+  const s0=sc[0];cx.fillStyle=c;cx.strokeStyle=panel;cx.lineWidth=2.5;cx.beginPath();cx.arc(s0[0],s0[1],10,0,7);cx.fill();cx.stroke();cx.fillStyle='#fff';cx.font='700 11px '+css('--ff');cx.textAlign='center';cx.fillText('1',s0[0],s0[1]+.5);cx.textAlign='left';
+  cx.globalAlpha=1});
+ cx.textAlign='left';
+ /* punto resaltado (fila de la tabla o clic) */
+ [state.foc,state.hi].forEach((ix,n)=>{if(ix==null||ix<0||!R[ix])return;const q=toScr(R[ix].p);cx.beginPath();cx.arc(q[0],q[1],n?15:17,0,7);cx.strokeStyle='#fff';cx.lineWidth=7;cx.stroke();cx.strokeStyle=n?css('--acc'):'#e11d48';cx.lineWidth=3.5;cx.stroke()});
+ /* escala en km */
+ const kmPerPx=111.32*Math.cos(grLa*Math.PI/180)/view.s,target=kmPerPx*110,nice=[.1,.2,.5,1,2,5,10,20,50].find(v=>v>=target)||50,wpx=nice/kmPerPx;
+ cx.fillStyle=css('--panel');cx.globalAlpha=.85;cx.fillRect(W-24-wpx-6,H-50,wpx+22+6,44);cx.globalAlpha=1;cx.strokeStyle=fg;cx.lineWidth=2;cx.beginPath();cx.moveTo(W-16-wpx,H-26);cx.lineTo(W-16,H-26);cx.moveTo(W-16-wpx,H-30);cx.lineTo(W-16-wpx,H-22);cx.moveTo(W-16,H-30);cx.lineTo(W-16,H-22);cx.stroke();
+ cx.fillStyle=fg;cx.font='11px '+css('--fm');cx.textAlign='right';cx.textBaseline='bottom';cx.fillText(nice+' km',W-16,H-32);cx.textAlign='left';
+}
+function size(){const b=$('mapbox');DPR=Math.min(window.devicePixelRatio||1,2);W=b.clientWidth;H=b.clientHeight;cv.width=W*DPR;cv.height=H*DPR;draw()}
+function renderList(){
+ const L=$('list');
+ const items=state.routes;
+ L.innerHTML=items.length?items.map(r=>{const a=r.pts[0],z=r.pts[r.pts.length-1],h0=fmtH(a[4]),h1=fmtH(z[4]);
+  return`<div class="row${state.sel.has(r.ii)?'':' off'}" data-i="${r.ii}" tabindex="0"><input type="checkbox" ${state.sel.has(r.ii)?'checked':''} aria-label="Mostrar ${IN[r.ii]}"><i style="--c:${COL[r.ii]}"></i><div style="min-width:0"><b>${IN[r.ii]}</b><small>${r.pts.length} inspecc. · ${r.km.toFixed(1)} km${r.modo==='hora'&&h0?'<br>'+h0+' → '+h1:r.modo==='reporte'?'<br>orden del reporte (sin hora)':r.modo==='mixto'?'<br>orden aproximado (algunas sin hora)':''}</small></div></div>`}).join(''):'<div class="row none"><span></span><span></span><div class="mu">Nadie digitó inspecciones con ubicación este día.</div></div>';
+ const sn=state.routes.length,tot=state.routes.reduce((s,r)=>s+r.pts.length,0);
+ $('note').textContent=sn?`${sn} inspectores · ${tot} inspecciones el ${fmtD(state.day)}. ${state.routes.every(r=>r.modo==='hora')?'Las rutas van ordenadas por la hora de ejecución: el 1 es la primera del día y la línea sigue ese orden.':'Las inspecciones con hora van ordenadas por hora (1 = la más temprana); las que no tienen hora van al final, en el orden del reporte.'}`:'';
+ renderTable();$('empty').hidden=sn>0;$('empty').textContent=sn?'':'Ningún inspector digitó inspecciones este día.';
+}
+function fillInsp(){const o=['<option value="">Todos los inspectores</option>'].concat(state.routes.map(r=>`<option value="${r.ii}">${IN[r.ii]} (${r.pts.length})</option>`));$('insp').innerHTML=o.join('');$('insp').value=state.sel.size===1?String([...state.sel][0]):''}
+function setDay(d,fit){state.day=d;state.foc=-1;$('day').value=d;build();const keep=$('insp').value;state.sel=new Set(state.routes.map(r=>r.ii));if(keep!==''&&state.sel.has(+keep))state.sel=new Set([+keep]);fillInsp();renderList();if(fit!==false)fitRoutes();else draw();history.replaceState(null,'','#'+d)}
+function fitRoutes(){const pts=[];state.routes.forEach(r=>{if(state.sel.has(r.ii))r.pts.forEach(p=>pts.push(p.p))});if(pts.length)fitBox(pts,50);else fitBox(ALLP,30)}
+$('list').addEventListener('click',e=>{const row=e.target.closest('.row[data-i]');if(!row)return;const i=+row.dataset.i;state.sel.has(i)?state.sel.delete(i):state.sel.add(i);row.classList.toggle('off',!state.sel.has(i));row.querySelector('input').checked=state.sel.has(i);$('insp').value=state.sel.size===1?String([...state.sel][0]):'';renderTable();draw()});
+$('list').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const row=e.target.closest('.row[data-i]');if(row){e.preventDefault();row.click()}}});
+$('list').addEventListener('mouseover',e=>{const row=e.target.closest('.row[data-i]');const i=row?+row.dataset.i:-1;if(i!==state.hover){state.hover=i;draw()}});
+$('list').addEventListener('mouseleave',()=>{state.hover=-1;draw()});
+$('all').onclick=()=>{state.sel=new Set(state.routes.map(r=>r.ii));$('insp').value='';renderList();draw()};
+$('none').onclick=()=>{state.sel=new Set();renderList();draw()};
+$('fit').onclick=()=>fitBox(ALLP,30);$('fitr').onclick=fitRoutes;
+$('day').onchange=e=>setDay(e.target.value);
+$('insp').onchange=e=>{const v=e.target.value;state.sel=v===''?new Set(state.routes.map(r=>r.ii)):new Set([+v]);renderList();fitRoutes()};
+const days=()=>[...byDay.keys()].sort();
+$('prev').onclick=()=>{const d=days(),i=d.indexOf(state.day);if(i>0)setDay(d[i-1])};
+$('next').onclick=()=>{const d=days(),i=d.indexOf(state.day);if(i<d.length-1)setDay(d[i+1])};
+function zoomAt(f,sx,sy){const bx=(sx-W/2)/view.s+view.cx,by=(sy-H/2)/view.s+view.cy;view.s=Math.max(300,Math.min(view.s*f,190000));view.cx=bx-(sx-W/2)/view.s;view.cy=by-(sy-H/2)/view.s;draw()}
+$('zi').onclick=()=>zoomAt(1.6,W/2,H/2);$('zo').onclick=()=>zoomAt(1/1.6,W/2,H/2);
+cv.addEventListener('wheel',e=>{e.preventDefault();let dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?400:1);dy=Math.max(-150,Math.min(150,dy));const r=cv.getBoundingClientRect();zoomAt(Math.exp(-dy*(e.ctrlKey?.012:.003)),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+cv.addEventListener('dblclick',e=>{const r=cv.getBoundingClientRect();zoomAt(2,e.clientX-r.left,e.clientY-r.top)});
+let drag=null,pinch=null;const ptr=new Map();
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size===2){const [p,q]=[...ptr.values()];pinch=Math.hypot(p[0]-q[0],p[1]-q[1]);drag=null}else drag={x:e.clientX,y:e.clientY,cx:view.cx,cy:view.cy,m:false}});
+cv.addEventListener('pointermove',e=>{
+ if(ptr.has(e.pointerId))ptr.set(e.pointerId,[e.clientX,e.clientY]);
+ if(ptr.size===2&&pinch){const [p,q]=[...ptr.values()],d=Math.hypot(p[0]-q[0],p[1]-q[1]),r=cv.getBoundingClientRect();zoomAt(d/pinch,(p[0]+q[0])/2-r.left,(p[1]+q[1])/2-r.top);pinch=d;$('tip').hidden=true;return}
+ if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>3)drag.m=true;if(drag.m){view.cx=drag.cx-dx/view.s;view.cy=drag.cy-dy/view.s;$('tip').hidden=true;draw();return}}
+ const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;let best=null,bd=13;
+ state.routes.forEach(rt=>{if(!state.sel.has(rt.ii))return;rt.pts.forEach((p,k)=>{const s=toScr(p.p),d=Math.hypot(s[0]-mx,s[1]-my);if(d<bd){bd=d;best={rt,p,k}}})});
+ const tip=$('tip');if(!best){tip.hidden=true;if(state.hi!==-1&&e.pointerType==='mouse'){state.hi=-1;draw()}return}
+ const p=best.p;if(state.hi!==p.i){state.hi=p.i;draw()}
+ tip.hidden=false;tip.innerHTML=`<b>${esc(IN[best.rt.ii])}</b><span><strong>#${best.k+1}</strong> de ${best.rt.pts.length} · ${p[4]>=0?'🕒 '+fmtS(p[4]):'sin hora registrada'}</span><span>NIC ${esc(p[5])} · ${esc(CA[p[8]])}</span><span>${esc(BA[p[7]]||'—')}, ${esc(MU[p[6]])}</span><span>📍 ${p[2].toFixed(6)}, ${p[3].toFixed(6)}</span>`;
+ const bx=$('mapbox').getBoundingClientRect();let tx=e.clientX-bx.left+14,ty=e.clientY-bx.top+14;if(tx+tip.offsetWidth>bx.width-6)tx=e.clientX-bx.left-tip.offsetWidth-14;if(ty+tip.offsetHeight>bx.height-6)ty=e.clientY-bx.top-tip.offsetHeight-14;tip.style.left=tx+'px';tip.style.top=ty+'px'});
+const pend=e=>{ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(!ptr.size)drag=null};
+cv.addEventListener('pointerup',pend);cv.addEventListener('pointercancel',pend);cv.addEventListener('pointerleave',()=>{$('tip').hidden=true;if(state.hi!==-1){state.hi=-1;draw()}});
+/* tabla de inspecciones digitadas */
+function renderTable(){
+ const rows=[];state.routes.forEach(r=>{if(!state.sel.has(r.ii))return;r.pts.forEach((p,k)=>rows.push({r,p,k}))});
+ const many=state.sel.size>1;
+ $('tbh').innerHTML=`Inspecciones realizadas, por hora · ${state.day?fmtD(state.day):''} <span>${rows.length} ${many?'de '+state.sel.size+' inspectores':''}</span>`;
+ $('tb').innerHTML=rows.length?rows.map(({r,p,k})=>{const prev=k?km(r.pts[k-1],p):null,dist=prev==null?'—':prev<1?Math.round(prev*1000)+' m':prev.toFixed(1)+' km';
+  return`<tr data-i="${p.i}"${state.foc===p.i?' class="on"':''}><td class="n">${k+1}</td><td class="h">${p[4]>=0?fmtS(p[4]):'<em>sin hora</em>'}</td><td><i style="--c:${COL[r.ii]}"></i>${esc(IN[r.ii])}</td><td class="m">${esc(p[5])}</td><td>${esc(CA[p[8]])}</td><td>${esc([BA[p[7]],MU[p[6]]].filter(Boolean).join(' · ')||'—')}</td><td class="m">${p[2].toFixed(6)}, ${p[3].toFixed(6)} <a href="https://www.google.com/maps?q=${p[2]},${p[3]}" target="_blank" rel="noopener" title="Abrir en Google Maps">Ver</a></td><td class="m">${dist}</td></tr>`}).join(''):'<tr><td colspan="8" class="none">Sin inspecciones para mostrar.</td></tr>';
+}
+function focusPt(i){state.foc=i;const q=R[i];if(!q)return;view.s=Math.max(view.s,14000);view.cx=q.p[0];view.cy=q.p[1];draw();renderTable();try{$('mapbox').scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
+$('tb').addEventListener('click',e=>{if(e.target.closest('a'))return;const tr=e.target.closest('tr[data-i]');if(tr)focusPt(+tr.dataset.i)});
+$('tb').addEventListener('mouseover',e=>{const tr=e.target.closest('tr[data-i]'),i=tr?+tr.dataset.i:-1;if(i!==state.hi){state.hi=i;draw()}});
+$('tb').addEventListener('mouseleave',()=>{state.hi=-1;draw()});
+new ResizeObserver(size).observe($('mapbox'));
+try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',draw);new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(e){}
+if(/[?&]embed/.test(location.search))document.body.classList.add('emb');
+function boot(rows,keepDay){
+
+ const prevDay=state.day,prevSel=keepDay?new Set(state.sel):null;prep(rows);size();
+ const ds=days();$('day').innerHTML=ds.slice().reverse().map(d=>`<option value="${d}">${fmtD(d)} (${byDay.get(d).length})</option>`).join('');
+ $('sub').textContent=`${R.length.toLocaleString('es-CO')} inspecciones con ubicación · ${IN.length} inspectores · ${fmtD(ds[0])} a ${fmtD(ds[ds.length-1])}`;
+ const h=location.hash.slice(1);let d0=ds.includes(h)?h:ds[ds.length-1];
+ /* hoy puede tener pocas: se abre en el último día con varios inspectores */
+ if(!ds.includes(h)){for(let k=ds.length-1;k>=0;k--){if(new Set(byDay.get(ds[k]).map(r=>r[0])).size>=6&&byDay.get(ds[k]).length>=60){d0=ds[k];break}}}
+ if(keepDay&&ds.includes(prevDay))d0=prevDay;if(!BOOT){fitBox(ALLP,30);BOOT=1}setDay(d0,!keepDay);if(keepDay&&prevSel&&prevSel.size&&prevSel.size<state.routes.length){const ok=new Set(state.routes.map(r=>r.ii));state.sel=new Set([...prevSel].filter(x=>ok.has(x)));if(state.sel.size){$('insp').value=state.sel.size===1?String([...state.sel][0]):'';renderList();draw()}}
+}
+fetch('data.json').then(r=>r.json()).then(rows=>{if(LIVE)return;boot(rows,false)}).catch(e=>{console.error(e);$('sub').textContent='No se pudieron cargar las inspecciones.'});
+window.addEventListener('message',e=>{const d=e.data;if(!d||!d.vofMapa||!Array.isArray(d.rows)||!d.rows.length)return;
+ try{[['IN','IN'],['DY','DY'],['MU','MU'],['BA','BA'],['CA','CA']].forEach(([a,b])=>{const t=META[a];t.length=0;d[b].forEach(x=>t.push(x))});
+  COL.length=0;IN.forEach((_,i)=>COL.push(PAL[i%PAL.length]));byDay=new Map();R=[];LIVE=1;boot(d.rows,BOOT===1)}catch(err){console.error(err)}});
+</script>
+
+</body></html>
