@@ -55,6 +55,7 @@ var ORD=[],K={},CUR=null,FILT={dia:'',est:'',tec:'',mo:'',q:'',ser:'',asig:'mios
 try{K=JSON.parse(localStorage.getItem('vof_chk2')||'{}')||{}}catch(e){K={}}
 var ANA0='';try{ANA0=localStorage.getItem('vof_analista')||''}catch(e){}
 try{ANAS=JSON.parse(localStorage.getItem('vof_analistas')||'[]')||[]}catch(e){ANAS=[]}
+window.vofAnas=function(){return ANAS};   /* la pestaña Novedades filtra por analista con esta lista */
 function ana(){return($('kAna').value||'').trim()}
 function pintarAnas(){var v=ana()||ANA0,h='<option value="">— escoge tu nombre —</option>'+ANAS.map(function(a){return'<option'+(a.n===v?' selected':'')+'>'+esc(a.n)+'</option>'}).join('');
  if(v&&!ANAS.some(function(a){return a.n===v}))h+='<option selected>'+esc(v)+'</option>';$('kAna').innerHTML=h}
@@ -633,11 +634,12 @@ async function cargarCfg(){var d=db();if(!d)return;
   if(r[1].exists)ANAS=((r[1].data()||{}).l||[]).filter(function(a){return a&&a.n});
   else if(ANA0&&!ANAS.length){ANAS=[{n:ANA0,tecs:[]}];guardarAnas()}
   try{localStorage.setItem('vof_analistas',JSON.stringify(ANAS))}catch(e){}
+  try{window.dispatchEvent(new Event('vof-analistas'))}catch(e){}
   pintarAnas();lista();if(CUR&&!LBabierto())pintar();cfgPintar();if(!rsec.hidden)rvPintar()}catch(e){}}
 function guardarItems(){try{localStorage.setItem('vof_items',JSON.stringify(ITEMS))}catch(e){}var d=db();
  if(d)d.doc('cfg/checklist').set({items:ITEMS,t:Date.now(),por:ana()}).catch(function(){toast('No se pudo guardar el checklist en la nube',true)});
  lista();if(CUR&&!LBabierto())pintar();cfgPintar()}
-function guardarAnas(){try{localStorage.setItem('vof_analistas',JSON.stringify(ANAS))}catch(e){}var d=db();
+function guardarAnas(){try{localStorage.setItem('vof_analistas',JSON.stringify(ANAS))}catch(e){}try{window.dispatchEvent(new Event('vof-analistas'))}catch(e){}var d=db();
  if(d)d.doc('cfg/analistas').set({l:ANAS,t:Date.now()}).catch(function(){toast('No se pudo guardar la lista de analistas en la nube',true)});
  pintarAnas();lista();cfgPintar()}
 function slug(t){var s=(X.nrm?X.nrm(t):t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,30)||'item',b=s,n=2;
