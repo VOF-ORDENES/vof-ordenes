@@ -136,7 +136,10 @@ function proxTick(){var el=$('nvProx');if(!el)return;var e=PROX_E;clearTimeout(P
  var r=Math.max(0,Math.round((prox-ahora)/1000));el.innerHTML='Próx. actualización: <b>'+(r?Math.floor(r/60)+':'+('0'+r%60).slice(-2)+' min':'en breve…')+'</b>';
  if(!r&&!e._pedido){e._pedido=1;setTimeout(actRevisar,60000)}}
 setInterval(function(){if(!(PROX_E&&PROX_E.corriendo))actRevisar()},5*60000);
-async function actRevisar(){if(!window.vofPuente)return;var e;try{e=await window.vofPuente('act_estado',{})}catch(err){$('nvUlt').textContent='Actualizar: '+(err.message||'no se pudo consultar');return}
+async function actRevisar(){
+ /* panel del servidor: solo consulta; la hora sale del servidor y no se le pregunta a GitHub */
+ if(window.vofSrvModo){try{var rp=await fetch('/publico/portada.json',{cache:'no-store'});var pj=rp.ok?await rp.json():{};$('nvUlt').textContent='Última actualización: '+(pj.actualizado||'—')}catch(err){}return}
+ if(!window.vofPuente)return;var e;try{e=await window.vofPuente('act_estado',{})}catch(err){$('nvUlt').textContent='Actualizar: '+(err.message||'no se pudo consultar');return}
  $('nvUlt').textContent='Última actualización: '+fh(e.ultimaOk);PROX_E=e;proxTick();$('nvRun').hidden=!e.corriendo;if(e.corriendo)$('nvRunT').textContent=(e.pct||0)+'% · '+(e.paso||'corriendo');
  var w=$('nvBarW');if(e.corriendo){ACT_VISTO=true;w.hidden=false;$('nvBar').style.width=e.pct+'%';$('nvBarT').textContent=e.pct+'% · '+(e.paso||'corriendo');$('nvAct').disabled=true;$('nvAct').textContent='Actualizando…';clearTimeout(ACT_T);ACT_T=setTimeout(actRevisar,10000)}
  else{$('nvAct').disabled=false;$('nvAct').textContent='⟳ Actualizar';if(ACT_VISTO){ACT_VISTO=false;$('nvBar').style.width='100%';$('nvBarT').textContent=e.conclusion==='success'?'100% · listo, cargando lo nuevo…':'Terminó con error: revisa en GitHub';if(e.conclusion==='success'&&window.rIniciar){window.rIniciar();setTimeout(pintar,15000)}setTimeout(function(){w.hidden=true},8000)}}}

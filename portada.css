@@ -166,3 +166,4 @@ html.vof-srv #rAbr,html.vof-srv #vAbr,html.vof-srv #bDrv,html.vof-srv #bDir,html
 
 /* servidor: el panel queda tapado (no se ve ni un dato) mientras está la portada */
 html.vof-tapa body>*:not(#portada){visibility:hidden!important}
+html.vof-srv #nvProx,html.vof-srv #nvRun{display:none!important}
