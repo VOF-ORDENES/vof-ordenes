@@ -30,8 +30,11 @@ var LISTO=(async function(){
 /* ---- Servidor propio (Contabo): copia de RESULTADO, CAMBIOS, VIDEOS y FOTOS que dejan los robots.
    Mucho más rápido que el puente. Si no hay clave del servidor, la carpeta no está o el servidor no responde,
    se usa el puente como siempre (las actas PDF siempre van por Drive). ---- */
-var SRV='https://vof-ordenes.duckdns.org',SRV_CLAVE='',SRV_PROPIA=false;try{SRV_CLAVE=localStorage.getItem('vof_srv_clave')||''}catch(e){}
-SRV_PROPIA=!!SRV_CLAVE;if(!SRV_CLAVE)SRV_CLAVE=CLAVE;   /* sin clave propia del servidor se prueba con la del equipo: una sola contraseña */
+var SRV_MODO=/(^|\.)duckdns\.org$/.test(location.hostname);   /* el panel abierto desde el servidor propio */
+if(SRV_MODO)document.documentElement.classList.add('vof-srv');
+var SRV=SRV_MODO?location.origin:'https://vof-ordenes.duckdns.org',SRV_CLAVE='',SRV_PROPIA=false;
+try{if(!SRV_MODO)SRV_CLAVE=localStorage.getItem('vof_srv_clave')||''}catch(e){}
+SRV_PROPIA=!!SRV_CLAVE;if(!SRV_CLAVE)SRV_CLAVE=CLAVE;window.vofSrvModo=SRV_MODO;   /* sin clave propia del servidor se prueba con la del equipo: una sola contraseña */
 var SRV_DIR={'1jU_HN4gxf3tzOAeyxKnxpwQ6xah7T8PF':'RESULTADO','19opjY75bx_G5XCfeF72Vyd3dLfKgttIJ':'CAMBIOS REALIZADOS',
  '1EuXjhfuWCKHaDk1sWxoQWWlHvi5RqyFQ':'VIDEOS','18b0gbG_MGH0YKDzOBpgmHR210RjlmZDV':'VALIDACION DE FOTOS'};
 var SRV_ID={},SRV_OFF=0,SRV_EST=SRV_CLAVE?'':'sin';   /* SRV_ID: nombre de carpeta -> id de Drive (para volver al puente) */
@@ -128,10 +131,11 @@ async function entrar(){var i=document.getElementById('ghClave'),v=(i.value||'')
  var b=document.getElementById('ghEnt');b.disabled=true;b.textContent='Entrando…';
  try{await puente('ping');try{localStorage.setItem('vof_clave_equipo',v)}catch(e){}location.reload()}
  catch(e){b.disabled=false;b.textContent='Entrar';aviso(e.codigo==='clave'?'Esa clave no es correcta.':(e.message||'No se pudo conectar.'))}}
-window.vofEntrar=async function(v){v=String(v||'').trim();if(!v)throw new Error('Escribe la clave.');
+window.vofEntrar=async function(v,sinRecargar){v=String(v||'').trim();if(!v)throw new Error('Escribe la clave.');
  var antes=CLAVE;CLAVE=v;
  try{await puente('ping')}catch(e){CLAVE=antes;throw new Error(e.codigo==='clave'?'Esa clave no es correcta.':(e.message||'No se pudo conectar.'))}
- try{localStorage.setItem('vof_clave_equipo',v)}catch(e){}location.reload()};
+ try{localStorage.setItem('vof_clave_equipo',v)}catch(e){}if(!sinRecargar)location.reload();return true};
+window.vofLogueado=function(){return LISTO.then(function(){return ESTADO.ok})};
 function aviso(t){var d=document.getElementById('ghAviso');if(d){d.querySelector('span').textContent=t;d.hidden=!t}}
 
 document.addEventListener('DOMContentLoaded',async function(){
@@ -149,10 +153,12 @@ document.addEventListener('DOMContentLoaded',async function(){
  m.onclick=function(e){if(e.target===m)m.hidden=true};
  document.getElementById('ghCer').onclick=function(){m.hidden=true};
  document.getElementById('ghGua').onclick=guardarClaves;
- if(ESTADO.ok){document.getElementById('ghCla').onclick=modalClaves;document.getElementById('ghIni').onclick=function(){if(window.vofPortada)window.vofPortada.mostrar({logueado:true})};document.getElementById('ghSrv').onclick=claveSrv;
+ if(ESTADO.ok){var irPanel=false;try{irPanel=sessionStorage.getItem('vof_ir_panel')==='1';sessionStorage.removeItem('vof_ir_panel')}catch(e){}
+  if(SRV_MODO&&!irPanel&&window.vofPortada)window.vofPortada.mostrar({logueado:true});
+  document.getElementById('ghCla').onclick=modalClaves;document.getElementById('ghIni').onclick=function(){if(window.vofPortada)window.vofPortada.mostrar({logueado:true})};document.getElementById('ghSrv').onclick=claveSrv;
   if(SRV_CLAVE)srvGet('ping.json').catch(function(){});
   document.getElementById('ghSal').onclick=function(){try{localStorage.removeItem('vof_clave_equipo')}catch(e){}location.reload()};pinta()}
- else{if(URL_P&&window.vofPortada)window.vofPortada.mostrar({error:CLAVE?ESTADO.err:''});
+ else{if(URL_P&&window.vofPortada)window.vofPortada.mostrar({error:CLAVE&&!SRV_MODO?ESTADO.err:''});
   document.getElementById('ghEnt').onclick=entrar;document.getElementById('ghClave').onkeydown=function(e){if(e.key==='Enter')entrar()};
   aviso(!URL_P?'Falta poner la dirección del Apps Script en config.js (pasos en el README).':ESTADO.err||'Escribe la clave del equipo para ver la información.')}
 });

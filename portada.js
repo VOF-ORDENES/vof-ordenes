@@ -11,30 +11,45 @@ var MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','di
 var datos={portada:null,planes:null},logueado=false,root=null,tab='inicio';
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function odo(n,dig,cls){var s=String(Math.max(0,Math.floor(Number(n)||0))).padStart(dig,'0'),h='',lead=true;
- for(var i=0;i<s.length;i++){var last=i===s.length-1;if(s[i]!=='0'||last)lead=false;h+='<i class="'+(last?'r':lead?'z':'')+'">'+s[i]+'</i>'}
- return '<div class="pod '+(cls||'')+'" role="img" aria-label="'+Number(n||0).toLocaleString('es-CO')+'">'+h+'</div>'}
+function tira(){var h='';for(var k=0;k<10;k++)h+='<span>'+k+'</span>';return h}
+function odo(n,dig,cls,clave){var s=String(Math.max(0,Math.floor(Number(n)||0))).padStart(dig,'0'),h='',lead=true;
+ for(var i=0;i<s.length;i++){var last=i===s.length-1;if(s[i]!=='0'||last)lead=false;
+  h+='<i class="'+(last?'r':lead?'z':'')+'"><b style="transform:translateY(-'+(Number(s[i])*10)+'%)">'+tira()+'</b></i>'}
+ return '<div class="pod '+(cls||'')+'" data-odo="'+(clave||'')+'" data-dig="'+dig+'" role="img" aria-label="'+Number(n||0).toLocaleString('es-CO')+'">'+h+'</div>'}
+/* mueve los rodillos al número nuevo (solo cambian los que cambian) */
+function ponOdo(el,n){var dig=Number(el.dataset.dig)||5,s=String(Math.max(0,Math.floor(Number(n)||0))).padStart(dig,'0'),is=el.querySelectorAll('i'),lead=true;
+ if(is.length!==s.length){el.outerHTML=odo(n,dig,el.className.replace('pod','').trim(),el.dataset.odo);return}
+ for(var i=0;i<s.length;i++){var last=i===s.length-1;if(s[i]!=='0'||last)lead=false;is[i].className=last?'r':lead?'z':'';
+  is[i].firstChild.style.transform='translateY(-'+(Number(s[i])*10)+'%)'}
+ el.setAttribute('aria-label',Number(n||0).toLocaleString('es-CO'))}
 function fcorta(iso){if(!iso)return'';var d=new Date(iso+(String(iso).length===10?'T12:00:00':''));if(isNaN(d))return esc(iso);return d.getDate()+' '+MESES[d.getMonth()]}
 function n(x){return x==null?'—':Number(x).toLocaleString('es-CO')}
 
+var sondeo=null;
+async function refrescar(){try{var r=await fetch(SRV+'portada.json',{cache:'no-store'});if(!r.ok)return;var p=await r.json(),antes=datos.portada||{};datos.portada=p;
+ if(!root)return;var cambio=false;
+ root.querySelectorAll('[data-odo]').forEach(function(el){var k=el.dataset.odo;if(k&&p[k]!==undefined){if(p[k]!==antes[k])cambio=true;ponOdo(el,p[k])}});
+ root.querySelectorAll('[data-num]').forEach(function(el){el.textContent=n(p[el.dataset.num])});
+ var v=root.querySelector('.pvivo');if(v)v.hidden=!p.en_vivo;
+ if(cambio){var m=root.querySelector('.pmed');if(m){m.classList.remove('pflash');void m.offsetWidth;m.classList.add('pflash')}}}catch(e){}}
 async function cargar(){
  try{var r=await fetch(SRV+'portada.json',{cache:'no-store'});if(r.ok)datos.portada=await r.json()}catch(e){}
  if(logueado&&window.vofPuente){try{var j=await window.vofPuente('db_get',{ruta:'cfg/planes'});datos.planes=(j.datos&&j.datos.items)||[]}catch(e){}}
  if(datos.planes==null){try{var r2=await fetch(SRV+'planes.json',{cache:'no-store'});if(r2.ok)datos.planes=((await r2.json()).items)||[]}catch(e){}}
  if(datos.planes==null)datos.planes=[];
- pintar()}
+ pintar();if(!sondeo)sondeo=setInterval(refrescar,15000)}
 
 function medidor(){var p=datos.portada||{};
  return '<div class="pmed pg"><span class="ptor" style="left:22px;top:22px"></span><span class="ptor" style="right:22px;top:22px"></span>'+
   '<span class="ptor" style="left:22px;bottom:22px"></span><span class="ptor" style="right:22px;bottom:22px"></span>'+
   '<div class="pmarca">Cambios en SIPREM</div><div class="pven">'+
-  '<div class="pfila"><div class="pt">Manos de obra<em>pasadas a SI o a NO</em></div>'+odo(p.manos_obra,5)+'</div>'+
-  '<div class="pfila"><div class="pt">Materiales<em>cobrables corregidos</em></div>'+odo(p.materiales,5)+'</div></div>'+
-  '<div class="ppie"><span>'+n(p.ordenes)+' órdenes corregidas</span><span>'+(p.desde?'desde el '+fcorta(p.desde):'')+'</span></div></div>'}
+  '<div class="pfila"><div class="pt">Manos de obra<em>pasadas a SI o a NO</em></div>'+odo(p.manos_obra,5,'','manos_obra')+'</div>'+
+  '<div class="pfila"><div class="pt">Materiales<em>cobrables corregidos</em></div>'+odo(p.materiales,5,'','materiales')+'</div></div>'+
+  '<div class="ppie"><span><span class="pvivo" hidden>● En vivo</span><span data-num="ordenes">'+n(p.ordenes)+'</span> órdenes corregidas</span><span>'+(p.desde?'desde el '+fcorta(p.desde):'')+'</span></div></div>'}
 
 function vInicio(){return '<div class="pini"><div class="ptx"><h1>Las órdenes del día, revisadas mientras duermes.</h1>'+
  '<p class="plead">Un robot en nuestro servidor entra a SIPREM, lee las actas y las fotos, y corrige los cobros. En la mañana el equipo solo mira lo que quedó por revisar.</p>'+
- '<button type="button" class="pbtn" data-entrar>'+(logueado?'Ir al panel':'Entrar al panel')+'</button></div>'+medidor()+'</div>'}
+ '<button type="button" class="pbtn" data-entrar>'+(logueado?'Ir al panel':'Ingresar al panel')+'</button></div>'+medidor()+'</div>'}
 
 function vHace(){var pasos=[
  ['Baja de SIPREM','La mano de obra, los materiales y el acta en PDF de cada orden de campaña y PQR.'],
@@ -48,10 +63,10 @@ function vHace(){var pasos=[
 
 function vLogros(){var p=datos.portada||{};
  return '<div class="psec"><h2>Logros</h2><p class="psub">'+(p.actualizado?'Actualizado el '+esc(p.actualizado)+(/\.$/.test(p.actualizado)?' ':'. '):'')+'Se suman solos en cada corrida del robot.</p>'+
- '<div class="plog"><div class="pg"><span>Cobros cambiados en SIPREM</span>'+odo(p.total,5,'pbig')+'<small>'+(p.desde?'desde el '+fcorta(p.desde):'')+'</small></div>'+
- '<div class="pg"><span>Manos de obra</span>'+odo(p.manos_obra,5)+'<small>pasadas a SI o a NO según el acta</small></div>'+
- '<div class="pg"><span>Materiales</span>'+odo(p.materiales,5)+'<small>cobrables corregidos</small></div>'+
- '<div class="pg"><span>Órdenes corregidas</span>'+odo(p.ordenes,5)+'<small>órdenes distintas con al menos un cambio</small></div></div></div>'}
+ '<div class="plog"><div class="pg"><span>Cobros cambiados en SIPREM</span>'+odo(p.total,5,'pbig','total')+'<small>'+(p.desde?'desde el '+fcorta(p.desde):'')+'</small></div>'+
+ '<div class="pg"><span>Manos de obra</span>'+odo(p.manos_obra,5,'','manos_obra')+'<small>pasadas a SI o a NO según el acta</small></div>'+
+ '<div class="pg"><span>Materiales</span>'+odo(p.materiales,5,'','materiales')+'<small>cobrables corregidos</small></div>'+
+ '<div class="pg"><span>Órdenes corregidas</span>'+odo(p.ordenes,5,'','ordenes')+'<small>órdenes distintas con al menos un cambio</small></div></div></div>'}
 
 function vPlanes(){var l=(datos.planes||[]).slice().sort(function(a,b){var o={en_curso:0,por_hacer:1,hecho:2};return (o[a.estado]-o[b.estado])||String(a.fecha||'9').localeCompare(String(b.fecha||'9'))});
  var h='<div class="psec"><div class="phead"><div><h2>Planes de mejora</h2><p class="psub">Lo que viene para VOF.'+(logueado?' Toca un plan para editarlo.':'')+'</p></div>'+
@@ -67,11 +82,16 @@ function pintar(){if(!root)return;
  var c=root.querySelector('.pcont');c.innerHTML=tab==='hace'?vHace():tab==='logros'?vLogros():tab==='planes'?vPlanes():vInicio()}
 
 /* ---- entrar ---- */
-function modalEntrar(){if(logueado){cerrar();return}
- var m=root.querySelector('.pmodal');m.hidden=false;var i=m.querySelector('input');i.value='';m.querySelector('.perr').textContent='';setTimeout(function(){i.focus()},30)}
-async function entrar(){var m=root.querySelector('.pmodal'),i=m.querySelector('input'),b=m.querySelector('.pgo'),v=(i.value||'').trim();if(!v)return;
- b.disabled=true;b.textContent='Entrando…';
- try{await window.vofEntrar(v)}catch(e){b.disabled=false;b.textContent='Entrar';m.querySelector('.perr').textContent=e&&e.message||'No se pudo entrar.'}}
+function irAlPanel(){try{sessionStorage.setItem('vof_ir_panel','1')}catch(e){}
+ if(logueado){root.classList.add('psale');setTimeout(cerrar,420)}else location.reload()}
+function modalEntrar(){if(logueado){irAlPanel();return}
+ var m=root.querySelector('.pmodal');m.hidden=false;m.classList.remove('pok');var i=m.querySelector('input');i.value='';m.querySelector('.perr').textContent='';setTimeout(function(){i.focus()},60)}
+async function entrar(){var m=root.querySelector('.pmodal'),w=m.querySelector('.pmw'),i=m.querySelector('input'),b=m.querySelector('.pgo'),v=(i.value||'').trim();
+ if(!v){w.classList.remove('pmal');void w.offsetWidth;w.classList.add('pmal');return}
+ b.disabled=true;b.textContent='Verificando…';
+ try{await window.vofEntrar(v,true);m.querySelector('.perr').textContent='';m.classList.add('pok');b.textContent='Listo';try{sessionStorage.setItem('vof_ir_panel','1')}catch(e){}setTimeout(function(){location.reload()},700)}
+ catch(e){b.disabled=false;b.textContent='Entrar';m.querySelector('.perr').textContent=e&&e.message||'No se pudo entrar.';
+  w.classList.remove('pmal');void w.offsetWidth;w.classList.add('pmal');i.select()}}
 
 /* ---- editar planes (ya dentro; guardar pide la clave de administrador una vez por sesión) ---- */
 function form(x){x=x||{estado:'por_hacer'};var f=root.querySelector('.pform');f.hidden=false;
@@ -108,10 +128,10 @@ function armar(){if(root)return;
  root.innerHTML='<div class="pwall"></div><div class="pin">'+
  '<div class="phd"><div class="plogo">VOF<small>Grupo SYM</small></div>'+
  '<nav class="ptabs pg" role="tablist"><button type="button" role="tab" data-t="inicio">Inicio</button><button type="button" role="tab" data-t="hace">Lo que hace</button><button type="button" role="tab" data-t="logros">Logros</button><button type="button" role="tab" data-t="planes">Planes de mejora</button></nav>'+
- '<button type="button" class="pent pg" data-entrar>'+(logueado?'Ir al panel':'Entrar')+'</button></div>'+
+ '<button type="button" class="pent pg" data-entrar>'+(logueado?'Ir al panel':'Ingresar')+'</button></div>'+
  '<div class="pcont"></div></div>'+
- '<div class="pmodal" hidden><div class="pmw pg"><div class="pmk">VOF</div><h2>Entrar a VOF</h2><p>Escribe la clave del equipo</p>'+
- '<div class="pcampo"><input type="password" autocomplete="current-password" aria-label="Clave del equipo"><button type="button" class="pver" aria-label="Mostrar clave">Ver</button></div>'+
+ '<div class="pmodal" hidden><div class="pmw pg"><div class="pmk"><span class="pcand"></span><svg viewBox="0 0 24 24" class="pchk" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2>Entrar al panel</h2><p>Escribe la clave de grupo</p>'+
+ '<div class="pcampo"><input type="password" autocomplete="current-password" aria-label="Clave de grupo"><button type="button" class="pver" aria-label="Mostrar clave">Ver</button></div>'+
  '<button type="button" class="pgo">Entrar</button><p class="perr" role="alert"></p><button type="button" class="pcer">Volver</button></div></div>'+
  '<div class="pform" hidden></div>';
  document.body.appendChild(root);
@@ -127,7 +147,7 @@ function armar(){if(root)return;
  m.querySelector('.pver').onclick=function(){var i=m.querySelector('input');i.type=i.type==='password'?'text':'password';this.textContent=i.type==='password'?'Ver':'Ocultar'};
  m.onclick=function(e){if(e.target===m)m.hidden=true};
  pintar();cargar()}
-function cerrar(){if(root){root.remove();root=null}document.documentElement.classList.remove('vof-port')}
+function cerrar(){if(sondeo){clearInterval(sondeo);sondeo=null}if(root){root.remove();root=null}document.documentElement.classList.remove('vof-port')}
 
 window.vofPortada={
  mostrar:function(opc){logueado=!!(opc&&opc.logueado);tab=(opc&&opc.tab)||'inicio';document.documentElement.classList.add('vof-port');armar();
