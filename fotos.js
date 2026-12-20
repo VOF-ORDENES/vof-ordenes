@@ -14,7 +14,7 @@ sec.innerHTML='<div class="nvh"><b>Fotos: medidor y bolsa</b><span class="mu" id
  '<div class="nvk" id="fK"></div>'+
  '<div class="card"><div class="gw" style="max-height:70vh"><table class="nvt" id="fT"></table></div></div>';
 var st=document.createElement('style');st.textContent='#fT th{position:sticky;top:0;background:var(--bg,#14171a);z-index:1}.fok{color:#1e9e55;font-weight:700}.fcl{border-bottom:2px dotted #c4683c}.fno{color:#d9363e;font-weight:700}.fna{color:var(--mu)}.fdi{color:#e8820c;font-weight:700}.fnum{display:block;font-weight:600}#fT tr.flib td{background:color-mix(in srgb,#5aa9ff 22%,transparent)}.fmt{display:block;font-size:11px;color:var(--mu)}#fT select.fman{min-width:110px}';document.head.appendChild(st);
-var COLS=['Orden','Fecha acta','Técnico','Medidor acta','Medidor en foto','Bolsa acta','Bolsa en foto','Resultado 1 (barras)','Resultado 2 (PaddleOCR)','Resultado 3 (visión)','Veredicto','Revisado'];
+var COLS=['Orden','Fecha acta','Técnico','Medidor acta','Medidor en foto','Bolsa acta','Bolsa en foto','Resultado 1 (barras)','Resultado 2 (PaddleOCR)','Resultado 3 (visión)','Resultado 4 (Qwen)','Veredicto','Revisado'];
 /* 09/12: cada orden pasa por 3 métodos (códigos de barras, PaddleOCR, visión); VEREDICTO = CONFORME si 2 o 3 de 3 dicen conforme, VALIDAR si 2 o 3 dicen que está mal */
 function ver(r){var m=FM[rv(r,'Orden')];if(m)return m.v==='SE VE'?'CONFORME (MANUAL)':'VALIDAR (MANUAL)';return rv(r,'Veredicto')||(rv(r,'Resultado')==='OK'?'CONFORME':'VALIDAR')}
 function rmet(v){var c=/^CONFORME/.test(v)?'#15803d':/^(NO CONFORME|VALIDAR)/.test(v)?'#dc2626':'#8a8a8a';return'<span style="color:'+c+';font-weight:'+(/^(CONFORME|VALIDAR)/.test(v)?700:500)+'">'+esc(v)+'</span>'}
@@ -83,7 +83,7 @@ $('fF').onchange=$('fM').onchange=$('fB').onchange=$('fQ').oninput=pintar;$('fAc
 sec.addEventListener('change',function(e){var s_=e.target.closest('.fman');if(s_)fmPon(s_.getAttribute('data-o'),s_.value)});
 sec.addEventListener('click',function(e){var b=e.target.closest('.fpdf');if(b&&window.novPdf)window.novPdf(b.getAttribute('data-o'))});
 $('fX').onclick=function(){var T=filtradas();if(!T.length){toast('No hay filas para exportar');return}
- var CX=['Orden','Fecha acta','Técnico','Medidor acta','Medidor leído','Medidor en foto','Bolsa acta','Bolsa leída','Bolsa en foto','Resultado 1 (barras)','Resultado 2 (PaddleOCR)','Resultado 3 (visión)','Veredicto','Manual','Liberada','Revisado'];
+ var CX=['Orden','Fecha acta','Técnico','Medidor acta','Medidor leído','Medidor en foto','Bolsa acta','Bolsa leída','Bolsa en foto','Resultado 1 (barras)','Resultado 2 (PaddleOCR)','Resultado 3 (visión)','Resultado 4 (Qwen)','Veredicto','Manual','Liberada','Revisado'];
  var ws=XLSX.utils.aoa_to_sheet([CX].concat(T.map(function(r){var m=FM[rv(r,'Orden')];return CX.map(function(c){return c==='Veredicto'?ver(r)+(resx(r)?' · '+resx(r):''):c==='Manual'?(m?m.v:''):rv(r,c)})})));ws['!cols']=CX.map(function(){return{wch:18}});
  var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Fotos');XLSX.writeFile(wb,'fotos_'+new Date().toISOString().slice(0,10)+'.xlsx')};
 })();
