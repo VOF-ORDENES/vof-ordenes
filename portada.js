@@ -82,8 +82,7 @@ function pintar(){if(!root)return;
  var c=root.querySelector('.pcont');c.innerHTML=tab==='hace'?vHace():tab==='logros'?vLogros():tab==='planes'?vPlanes():vInicio()}
 
 /* ---- entrar ---- */
-function irAlPanel(){try{sessionStorage.setItem('vof_ir_panel','1')}catch(e){}
- if(logueado){root.classList.add('psale');setTimeout(cerrar,420)}else location.reload()}
+function irAlPanel(){if(logueado){root.classList.add('psale');setTimeout(cerrar,420)}else modalEntrar()}
 function modalEntrar(){if(logueado){irAlPanel();return}
  var m=root.querySelector('.pmodal');m.hidden=false;m.classList.remove('pok');var i=m.querySelector('input');i.value='';m.querySelector('.perr').textContent='';setTimeout(function(){i.focus()},60)}
 async function entrar(){var m=root.querySelector('.pmodal'),w=m.querySelector('.pmw'),i=m.querySelector('input'),b=m.querySelector('.pgo'),v=(i.value||'').trim();
@@ -147,10 +146,12 @@ function armar(){if(root)return;
  m.querySelector('.pver').onclick=function(){var i=m.querySelector('input');i.type=i.type==='password'?'text':'password';this.textContent=i.type==='password'?'Ver':'Ocultar'};
  m.onclick=function(e){if(e.target===m)m.hidden=true};
  pintar();cargar()}
-function cerrar(){if(sondeo){clearInterval(sondeo);sondeo=null}if(root){root.remove();root=null}document.documentElement.classList.remove('vof-port')}
+function cerrar(){if(sondeo){clearInterval(sondeo);sondeo=null}if(root){root.remove();root=null}document.documentElement.classList.remove('vof-port','vof-tapa')}
 
 window.vofPortada={
- mostrar:function(opc){logueado=!!(opc&&opc.logueado);tab=(opc&&opc.tab)||'inicio';document.documentElement.classList.add('vof-port');armar();
+ logueado:function(v){logueado=!!v;if(root){root.querySelectorAll('[data-entrar]').forEach(function(b){b.textContent=b.classList.contains('pent')?(v?'Ir al panel':'Ingresar'):(v?'Ir al panel':'Ingresar al panel')})}},
+ mostrar:function(opc){if(root){if(opc&&opc.logueado!==undefined)window.vofPortada.logueado(opc.logueado);return}
+  logueado=!!(opc&&opc.logueado);tab=(opc&&opc.tab)||'inicio';document.documentElement.classList.add('vof-port');if(window.vofSrvModo)document.documentElement.classList.add('vof-tapa');armar();
   if(opc&&opc.error&&!logueado){modalEntrar();root.querySelector('.perr').textContent=opc.error}},
  cerrar:cerrar};
 })();

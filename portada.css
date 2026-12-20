@@ -163,3 +163,6 @@ html.vof-srv #ghBar>*{display:none!important}
 html.vof-srv #ghBar #ghIni,html.vof-srv #ghBar #ghSal{display:inline-block!important;margin:0;border:0;color:#f4f1ea;background:rgba(255,255,255,.1);border-radius:10px;padding:7px 14px;font:600 13px "Inter",sans-serif}
 html.vof-srv #ghBar #ghIni:hover,html.vof-srv #ghBar #ghSal:hover{background:rgba(255,255,255,.2)}
 html.vof-srv #rAbr,html.vof-srv #vAbr,html.vof-srv #bDrv,html.vof-srv #bDir,html.vof-srv #hDrv,html.vof-srv #hDir,html.vof-srv #nvAct,html.vof-srv .srv-oculto{display:none!important}
+
+/* servidor: el panel queda tapado (no se ve ni un dato) mientras está la portada */
+html.vof-tapa body>*:not(#portada){visibility:hidden!important}

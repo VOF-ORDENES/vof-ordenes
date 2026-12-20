@@ -31,7 +31,7 @@ var LISTO=(async function(){
    Mucho más rápido que el puente. Si no hay clave del servidor, la carpeta no está o el servidor no responde,
    se usa el puente como siempre (las actas PDF siempre van por Drive). ---- */
 var SRV_MODO=/(^|\.)duckdns\.org$/.test(location.hostname);   /* el panel abierto desde el servidor propio */
-if(SRV_MODO)document.documentElement.classList.add('vof-srv');
+if(SRV_MODO)document.documentElement.classList.add('vof-srv','vof-tapa');   /* vof-tapa: el panel no se ve hasta pasar la portada */
 var SRV=SRV_MODO?location.origin:'https://vof-ordenes.duckdns.org',SRV_CLAVE='',SRV_PROPIA=false;
 try{if(!SRV_MODO)SRV_CLAVE=localStorage.getItem('vof_srv_clave')||''}catch(e){}
 SRV_PROPIA=!!SRV_CLAVE;if(!SRV_CLAVE)SRV_CLAVE=CLAVE;window.vofSrvModo=SRV_MODO;   /* sin clave propia del servidor se prueba con la del equipo: una sola contraseña */
@@ -138,8 +138,13 @@ window.vofEntrar=async function(v,sinRecargar){v=String(v||'').trim();if(!v)thro
 window.vofLogueado=function(){return LISTO.then(function(){return ESTADO.ok})};
 function aviso(t){var d=document.getElementById('ghAviso');if(d){d.querySelector('span').textContent=t;d.hidden=!t}}
 
+var IR_PANEL=false;try{IR_PANEL=sessionStorage.getItem('vof_ir_panel')==='1';sessionStorage.removeItem('vof_ir_panel')}catch(e){}
 document.addEventListener('DOMContentLoaded',async function(){
+ /* servidor: la portada sale de una, antes de comprobar la clave; el panel queda tapado hasta "Ir al panel" */
+ if(SRV_MODO&&!IR_PANEL&&window.vofPortada)window.vofPortada.mostrar({logueado:!!CLAVE});
  await LISTO;
+ if(SRV_MODO){if(!ESTADO.ok){if(window.vofPortada){window.vofPortada.mostrar({logueado:false});window.vofPortada.logueado(false)}}
+  else if(IR_PANEL)document.documentElement.classList.remove('vof-tapa')}
  var bar=document.createElement('div');bar.id='ghBar';
  bar.innerHTML=ESTADO.ok?
   '<button type="button" id="ghIni">Inicio</button><span class="ghok">● Conectado al Drive de VOF CAMP</span><button type="button" id="ghCla">Claves de IA</button><span id="ghIA"></span><button type="button" id="ghSrv">Servidor</button><button type="button" id="ghSal" class="ghsal">Salir</button>':
@@ -153,12 +158,11 @@ document.addEventListener('DOMContentLoaded',async function(){
  m.onclick=function(e){if(e.target===m)m.hidden=true};
  document.getElementById('ghCer').onclick=function(){m.hidden=true};
  document.getElementById('ghGua').onclick=guardarClaves;
- if(ESTADO.ok){var irPanel=false;try{irPanel=sessionStorage.getItem('vof_ir_panel')==='1';sessionStorage.removeItem('vof_ir_panel')}catch(e){}
-  if(SRV_MODO&&!irPanel&&window.vofPortada)window.vofPortada.mostrar({logueado:true});
+ if(ESTADO.ok){
   document.getElementById('ghCla').onclick=modalClaves;document.getElementById('ghIni').onclick=function(){if(window.vofPortada)window.vofPortada.mostrar({logueado:true})};document.getElementById('ghSrv').onclick=claveSrv;
   if(SRV_CLAVE)srvGet('ping.json').catch(function(){});
   document.getElementById('ghSal').onclick=function(){try{localStorage.removeItem('vof_clave_equipo')}catch(e){}location.reload()};pinta()}
- else{if(URL_P&&window.vofPortada)window.vofPortada.mostrar({error:CLAVE&&!SRV_MODO?ESTADO.err:''});
+ else{if(URL_P&&window.vofPortada&&!SRV_MODO)window.vofPortada.mostrar({error:CLAVE?ESTADO.err:''});
   document.getElementById('ghEnt').onclick=entrar;document.getElementById('ghClave').onkeydown=function(e){if(e.key==='Enter')entrar()};
   aviso(!URL_P?'Falta poner la dirección del Apps Script en config.js (pasos en el README).':ESTADO.err||'Escribe la clave del equipo para ver la información.')}
 });
