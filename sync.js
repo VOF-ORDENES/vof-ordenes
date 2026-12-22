@@ -3,8 +3,8 @@
 (function(){
 var $=function(i){return document.getElementById(i)};
 var GRUPOS={
-  ana:['nvA','kAna','rvAna','vAna','rsAna','fAna','lgAna'],                 // Analista
-  pro:['nvP','kPro','rsP'],            // Proceso (CAMPAÑA/PQR)
+  ana:['nvA','kAna','rvAna','vAna','rsAna','fAna','lgAna','prAna'],                 // Analista
+  pro:['nvP','kPro','rsP','prP'],            // Proceso (CAMPAÑA/PQR)
   tec:['vTec','rvTec','rSTec']                // Técnico
 };
 var ID2G={};Object.keys(GRUPOS).forEach(function(g){GRUPOS[g].forEach(function(id){ID2G[id]=g})});
