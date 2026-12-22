@@ -7,7 +7,7 @@ var top=document.createElement('div');top.id='vofTop';
 top.innerHTML='<div class="vofLogo"><i>V</i><div>VOF Órdenes<small>Grupo SYM · SIPREM</small></div></div>';
 tabs.parentNode.insertBefore(top,tabs);top.appendChild(tabs);
 var r=document.createElement('div');r.id='vofRango';
-r.innerHTML='<div class="rq"><button type="button" class="b" data-q="hoy">Hoy</button><button type="button" class="b" data-q="7">7 días</button><button type="button" class="b" data-q="mes">Mes</button><button type="button" class="b" data-q="todo">Todo</button></div>'+
+r.innerHTML='<div class="rq"><button type="button" class="b" data-q="hoy">Hoy</button><button type="button" class="b" data-q="ayer">Ayer</button><button type="button" class="b" data-q="7">7 días</button><button type="button" class="b" data-q="mes">Mes</button><button type="button" class="b" data-q="todo">Todo</button></div>'+
  '<span>Desde</span><input type="date" id="gDes"><span>Hasta</span><input type="date" id="gHas">';
 top.appendChild(r);
 function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
@@ -27,7 +27,7 @@ function aplicar(){
 }
 $('gDes').onchange=$('gHas').onchange=aplicar;
 r.querySelector('.rq').onclick=function(e){var b=e.target.closest('button');if(!b)return;var q=b.getAttribute('data-q'),t=new Date(),d='',h='';
- if(q==='hoy'){d=h=iso(t)}else if(q==='7'){var a=new Date(t);a.setDate(a.getDate()-6);d=iso(a);h=iso(t)}
+ if(q==='hoy'){d=h=iso(t)}else if(q==='ayer'){var y=new Date(t);y.setDate(y.getDate()-1);d=h=iso(y)}else if(q==='7'){var a=new Date(t);a.setDate(a.getDate()-6);d=iso(a);h=iso(t)}
  else if(q==='mes'){d=iso(new Date(t.getFullYear(),t.getMonth(),1));h=iso(t)}
  $('gDes').value=d;$('gHas').value=h;aplicar();b.classList.add('on')};
 // cuando cada pestaña termina de armar sus filtros, se le vuelve a poner el rango
