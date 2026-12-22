@@ -1179,11 +1179,12 @@ async function hTecBuscar(){
  }catch(e){}
  hTecBusy=false}
 function hPintar(){
- var n={ok:0,fu:0,er:0};HC.forEach(function(r){n[r.t]++});
- var os={};HC.forEach(function(r){if(r.t==='ok')os[r.orden]=1});
- $('hKpi').innerHTML='<div class="kp k2"><span>Cambiados</span><b>'+n.ok+'</b><small>en '+Object.keys(os).length+' órdenes</small></div><div class="kp k3"><span>Fuera de ventana</span><b>'+n.fu+'</b><small>no se pudieron cambiar</small></div><div class="kp k4"><span>Sin cambiar / error</span><b>'+n.er+'</b><small>&nbsp;</small></div><div class="kp"><span>Intentos</span><b>'+HC.length+'</b><small>todas las corridas</small></div>';
  var q=nrm($('hq').value),dia=$('hDia').value,tecF=$('hTec').value;
  HC.forEach(function(r){r._tec=hTecDe(r)});
+ /* las tarjetas cuentan con los mismos filtros de la tabla y al tocarlas filtran */
+ var hB=HC.filter(function(r){var f=r.fecha.slice(0,10),a=$('hDes').value,b=$('hHas').value;return(!dia||f===dia)&&(!a||f>=a)&&(!b||f<=b)&&(!tecF||r._tec===tecF)&&(!q||nrm([r.orden,r._tec,r.cod,r.mo,r.estado].join(' ')).indexOf(q)>=0)});
+ var n={ok:0,fu:0,er:0},os={};hB.forEach(function(r){n[r.t]++;if(r.t==='ok')os[r.orden]=1});
+ $('hKpi').innerHTML=[['ok','k2','Cambiados',n.ok,'en '+Object.keys(os).length+' órdenes'],['fu','k3','Fuera de ventana',n.fu,'no se pudieron cambiar'],['er','k4','Sin cambiar / error',n.er,'&nbsp;'],['','','Intentos',hB.length,'todos']].map(function(k){return'<div class="kp '+k[1]+' vtj'+(hRes===k[0]?' on':'')+'" role="button" tabindex="0" aria-pressed="'+(hRes===k[0])+'" data-kf="'+k[0]+'"><span>'+k[2]+'</span><b>'+k[3]+'</b><small>'+k[4]+'</small></div>'}).join('');
  /* lista de técnicos */
  var tl={};var hde=$('hDes').value,hha=$('hHas').value,hR=function(r){var f=r.fecha.slice(0,10);return(!hde||f>=hde)&&(!hha||f<=hha)};
  HC.forEach(function(r){if((!hRes||r.t===hRes)&&(!dia||r.fecha.slice(0,10)===dia)&&hR(r))tl[r._tec]=(tl[r._tec]||0)+1});
@@ -1233,6 +1234,7 @@ async function hCargar(manual){
  hBusy=false;$('hDrv').disabled=false}
 $('hDrv').onclick=function(){hCargar(true)};
 $('hDir').onclick=function(){$('fd').click()};
+$('hKpi').onclick=function(e){var k=e.target.closest('[data-kf]');if(!k)return;var v=k.getAttribute('data-kf');if(hRes===v)v='';var b=$('hRes').querySelector('[data-r="'+v+'"]');if(b)b.click()};
 $('hRes').onclick=function(e){var b=e.target.closest('button');if(!b)return;hRes=b.getAttribute('data-r');[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});hPintar()};
 $('hDia').onchange=hPintar;$('hDes').onchange=$('hHas').onchange=hPintar;$('hTec').onchange=hPintar;
 $('hPh').onclick=function(e){var t=e.target.closest('th[data-c]');if(!t)return;var c=t.getAttribute('data-c');if(hOrdP.c===c)hOrdP.d=-hOrdP.d;else{hOrdP.c=c;hOrdP.d=c==='t'?1:-1}hPintar()};
@@ -1260,15 +1262,16 @@ $('moL').textContent=LISTA_MO.join(' · ');
 })();
 </script>
 <!-- defer: se descargan en paralelo mientras carga la página y se ejecutan en orden al terminar -->
+<script defer src="tarjetas.js?v=20261222a"></script>
 <script defer src="res.js"></script>
 <script defer src="vid.js?v=20261222a"></script>
 <script defer src="chk.js?v=20261222a"></script>
 <script defer src="est.js"></script>
-<script defer src="nov.js?v=20261220d"></script>
-<script defer src="aud.js?v=20261221a"></script>
+<script defer src="nov.js?v=20261222a"></script>
+<script defer src="aud.js?v=20261222a"></script>
 <script defer src="resumen.js?v=20261222a"></script>
-<script defer src="fotos.js?v=20261222a"></script>
-<script defer src="leg.js?v=20261222e"></script>
+<script defer src="fotos.js?v=20261222b"></script>
+<script defer src="leg.js?v=20261222f"></script>
 <script defer src="letra.js"></script>
 <script defer src="rango.js?v=20261221c"></script>
 <script defer src="sync.js?v=20261222c"></script>

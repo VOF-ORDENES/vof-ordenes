@@ -18,14 +18,13 @@ var A=[],meta={id:'',mod:''},busy=false,FR={d:'',h:''};
 function rv(r,k){var v=r[k];return v==null?'':String(v).trim()}
 function fk(f){var m=/(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(f);return m?m[3]+('0'+m[2]).slice(-2)+('0'+m[1]).slice(-2):''}
 function res(r){var v=(rv(r,'Estado')||rv(r,'Resultado')).toUpperCase();return v==='NO ESTABA'?v:/FALLIDA|ERROR/.test(v)?'ERROR':/EXITOSA|LEGALIZADA/.test(v)?'LEGALIZADA':/PROGRAMADA|PENDIENTE|SIMULADA/.test(v)?'PENDIENTE':v}
-function filtrar(){var f=$('lgF').value,q=($('lgQ').value||'').toLowerCase(),mA=(window.vofAnaMatch?window.vofAnaMatch($('lgAna').value):null);
+function filtrar(sinEst){var f=sinEst?'':$('lgF').value,q=($('lgQ').value||'').toLowerCase(),mA=(window.vofAnaMatch?window.vofAnaMatch($('lgAna').value):null);
  return A.filter(function(r){var k=fk(rv(r,'Hora legalizada'))||fk(rv(r,'Fecha acta'));
   if(FR.d&&k&&k<FR.d)return false;if(FR.h&&k&&k>FR.h)return false;
   if(f&&res(r)!==f)return false;
   if(mA&&!mA(rv(r,'Técnico')))return false;if(q&&(rv(r,'Orden')+' '+rv(r,'NIC')+' '+rv(r,'Técnico')).toLowerCase().indexOf(q)<0)return false;return true})}
-function pintar(){if(window.vofAnaOpciones)window.vofAnaOpciones($('lgAna'));var T=filtrar(),ok=T.filter(function(r){return res(r)==='LEGALIZADA'}).length,no=T.filter(function(r){return res(r)==='ERROR'}).length,pe=T.filter(function(r){return res(r)==='PENDIENTE'}).length;
- $('lgK').innerHTML=[['Total',T.length,''],['Pendientes',pe,'#b45309'],['Legalizadas',ok,'#15803d'],['Error',no,'#dc2626'],['No estaba',T.filter(function(r){return res(r)==='NO ESTABA'}).length,'']].map(function(k){
-  return'<div><span>'+k[0]+'</span><b'+(k[2]?' style="color:'+k[2]+'"':'')+'>'+k[1]+'</b></div>'}).join('');
+function pintar(){if(window.vofAnaOpciones)window.vofAnaOpciones($('lgAna'));var T=filtrar(),B=filtrar(true),f=$('lgF').value,n=function(e){return B.filter(function(r){return res(r)===e}).length};
+ $('lgK').innerHTML=[['','Total',B.length,''],['PENDIENTE','Pendientes',n('PENDIENTE'),'#b45309'],['LEGALIZADA','Legalizadas',n('LEGALIZADA'),'#15803d'],['ERROR','Error',n('ERROR'),'#dc2626'],['NO ESTABA','No estaba',n('NO ESTABA'),'']].map(function(k){return window.vofTarjeta(k[0],k[1],k[2],k[3],f===k[0])}).join('');
  if(!T.length){$('lgT').innerHTML='<tbody><tr><td class="mu" style="padding:14px">'+(A.length?'Nada con este filtro.':'Todavía no hay órdenes en el reporte del robot.')+'</td></tr></tbody>';return}
  $('lgT').innerHTML='<thead><tr>'+COLS.map(function(c){return'<th>'+esc(c)+'</th>'}).join('')+'</tr></thead><tbody>'+
   T.slice(0,1000).map(function(r){return'<tr>'+COLS.map(function(c){var v=rv(r,c);
@@ -42,6 +41,7 @@ async function cargar(manual){if(busy)return;if(!X.mcp()||typeof XLSX==='undefin
   $('lgInfo').textContent='Último reporte del robot: '+new Date(meta.mod).toLocaleString('es-CO',{dateStyle:'short',timeStyle:'short'});
  }catch(e){$('lgInfo').textContent='No se pudo leer el reporte: '+X.drMsg(e)}
  busy=false}
+$('lgK').onclick=function(e){var k=e.target.closest('[data-kf]');if(!k)return;var v=k.getAttribute('data-kf');$('lgF').value=$('lgF').value===v?'':v;pintar()};
 $('lgAna').onchange=$('lgF').onchange=$('lgQ').oninput=pintar;$('lgAct').onclick=function(){cargar(true)};
 $('lgX').onclick=function(){var T=filtrar();if(!T.length){toast('No hay filas para exportar',true);return}
  var ws=XLSX.utils.json_to_sheet(T.map(function(r){var o={};COLS.concat(['Tipo trabajo','Detalle']).forEach(function(c){o[c]=c==='Estado'?res(r):rv(r,c)});return o}));
