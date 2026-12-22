@@ -32,7 +32,7 @@ function pintar(){var T=filtrar(),ok=T.filter(function(r){return res(r)==='LEGAL
    if(c==='Estado'){var x=res(r);return'<td><span class="'+(x==='LEGALIZADA'?'lgok':x==='ERROR'?'lgno':x==='PENDIENTE'?'lgpe':'')+'">'+esc(x||'—')+'</span>'+(rv(r,'Detalle')?'<span class="lgdet">'+esc(rv(r,'Detalle'))+'</span>':'')+'</td>'}
    return'<td>'+esc(v)+'</td>'}).join('')+'</tr>'}).join('')+'</tbody>'}
 async function cargar(manual){if(busy||!X.mcp())return;busy=true;
- try{var l=await X.drLista(DR.res),fs=l.filter(function(x){return /^legalizaciones\.xlsx$/i.test(x.title||'')});
+ try{var l=await X.drLista(DR.leg),fs=l.filter(function(x){return /^legalizaciones\.xlsx$/i.test(x.title||'')});
   if(!fs.length){A=[];pintar();$('lgInfo').textContent='Todavía no hay reporte: aparece cuando el robot legalizador haga su primera legalización.';busy=false;return}
   var f=fs.sort(function(a,b){return String(b.modifiedTime).localeCompare(String(a.modifiedTime))})[0],firma=f.id+String(f.modifiedTime);
   if(manual||firma!==meta.id){var wb=XLSX.read(await drBytes(f.id,[80,75]),{type:'array'}),sh=wb.Sheets['Legalizaciones']||wb.Sheets[wb.SheetNames[0]];

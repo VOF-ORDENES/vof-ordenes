@@ -871,7 +871,7 @@ $('vList').onchange=function(e){var c=e.target.closest('input[data-mk]');if(!c)r
  if($('vPen').checked)vPintar()};
 
 /* ===== Google Drive (conector): RESULTADO y ORDENES ===== */
-var DR={srv:'Google Drive',res:'1jU_HN4gxf3tzOAeyxKnxpwQ6xah7T8PF',ord:'1Tw3kYQt7lgzFfrJ6d3qnmZXeejOEYRNC'},drBusy=false,drRun=0;
+var DR={srv:'Google Drive',res:'1jU_HN4gxf3tzOAeyxKnxpwQ6xah7T8PF',ord:'1Tw3kYQt7lgzFfrJ6d3qnmZXeejOEYRNC',leg:'1f7547-bKMRGK0Sp6afxRHkr3jWl9IO9K'},drBusy=false,drRun=0;
 function drMsg(e){var c=e&&e.code;
  return c==='needs_reauth'?'hay que reconectar Google Drive en claude.ai, Configuración → Conectores':
   c==='server_not_connected'||c==='selection_required'||c==='server_not_found'?'Google Drive no está conectado en claude.ai (Configuración → Conectores)':
@@ -1268,7 +1268,7 @@ $('moL').textContent=LISTA_MO.join(' · ');
 <script defer src="aud.js?v=20261221a"></script>
 <script defer src="resumen.js?v=20261205b"></script>
 <script defer src="fotos.js?v=20261220s"></script>
-<script defer src="leg.js?v=20261221b"></script>
+<script defer src="leg.js?v=20261222a"></script>
 <script defer src="letra.js"></script>
 <script defer src="rango.js?v=20261221c"></script>
 <script>document.addEventListener('DOMContentLoaded',function(){try{window.VOFX.ir("nov")}catch(e){}});</script>
