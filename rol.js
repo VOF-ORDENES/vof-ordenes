@@ -25,6 +25,9 @@ function etiqueta(){var bar=document.getElementById('ghBar'),sal=document.getEle
   var k=prompt('Clave de coordinador:','');if(k===null)return;
   if(await window.vofClaveCoordOk(k)){window.vofPonerRol('coord');location.reload()}else alert('Esa clave de coordinador no es correcta.')};
  sal.parentNode.insertBefore(b,sal);
- sal.addEventListener('click',function(){window.vofQuitarRol()},true)}
+ sal.addEventListener('click',function(){
+  /* el coordinador que sale deja la clave de grupo recordada SOLO en este equipo: la próxima vez entra con la suya */
+  try{if(window.vofEsCoord){var g=localStorage.getItem('vof_clave_equipo');if(g)localStorage.setItem('vof_coord_grupo',g)}else localStorage.removeItem('vof_coord_grupo')}catch(e){}
+  window.vofQuitarRol()},true)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',etiqueta);else etiqueta();
 })();

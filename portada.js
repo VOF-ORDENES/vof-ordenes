@@ -86,16 +86,24 @@ function irAlPanel(){if(logueado){root.classList.add('psale');setTimeout(cerrar,
 function modalEntrar(){if(logueado){irAlPanel();return}
  var m=root.querySelector('.pmodal');m.hidden=false;m.classList.remove('pok');m.querySelectorAll('input').forEach(function(x){x.value=''});m.querySelector('.perr').textContent='';var i=m.querySelector('.pin1');setTimeout(function(){i.focus()},60)}
 function ponRol(r){var m=root.querySelector('.pmodal');m.querySelectorAll('.prol button').forEach(function(x){var on=x.dataset.rol===r;x.classList.toggle('on',on);x.setAttribute('aria-checked',on?'true':'false')});
- m.querySelector('.pc2').hidden=r!=='coord';m.querySelector('.pexp').textContent=r==='coord'?'Clave de grupo y clave de coordinador':'Escribe la clave de grupo';m.querySelector('.perr').textContent=''}
+ m.querySelector('.pc2').hidden=r!=='coord';m.querySelector('.pcampo:not(.pc2)').hidden=r==='coord';
+ m.querySelector('.pexp').textContent=r==='coord'?'Escribe la clave de coordinador':'Escribe la clave de grupo';m.querySelector('.perr').textContent='';
+ setTimeout(function(){m.querySelector(r==='coord'?'.pin2':'.pin1').focus()},40)}
 async function entrar(){var m=root.querySelector('.pmodal'),w=m.querySelector('.pmw'),i=m.querySelector('.pin1'),b=m.querySelector('.pgo'),v=(i.value||'').trim();
  var co=m.querySelector('.prol .on').dataset.rol==='coord',k2=(m.querySelector('.pin2').value||'').trim();
- if(!v||(co&&!k2)){w.classList.remove('pmal');void w.offsetWidth;w.classList.add('pmal');return}
+ var mal=function(t,el){b.disabled=false;b.textContent='Entrar';m.querySelector('.perr').textContent=t||'';w.classList.remove('pmal');void w.offsetWidth;w.classList.add('pmal');if(el)el.select()};
+ if(co?!k2:!v){mal('');return}
  b.disabled=true;b.textContent='Verificando…';
- if(co&&!(window.vofClaveCoordOk&&await window.vofClaveCoordOk(k2))){b.disabled=false;b.textContent='Entrar';m.querySelector('.perr').textContent='La clave de coordinador no es correcta.';
-  w.classList.remove('pmal');void w.offsetWidth;w.classList.add('pmal');m.querySelector('.pin2').select();return}
- try{await window.vofEntrar(v,true);if(window.vofPonerRol)window.vofPonerRol(co?'coord':'analista');m.querySelector('.perr').textContent='';m.classList.add('pok');b.textContent='Listo';try{sessionStorage.setItem('vof_ir_panel','1')}catch(e){}setTimeout(function(){location.reload()},700)}
- catch(e){b.disabled=false;b.textContent='Entrar';m.querySelector('.perr').textContent=e&&e.message||'No se pudo entrar.';
-  w.classList.remove('pmal');void w.offsetWidth;w.classList.add('pmal');i.select()}}
+ if(co){
+  if(!(window.vofClaveCoordOk&&await window.vofClaveCoordOk(k2))){mal('La clave de coordinador no es correcta.',m.querySelector('.pin2'));return}
+  if(!v){try{v=localStorage.getItem('vof_clave_equipo')||localStorage.getItem('vof_coord_grupo')||''}catch(e){}}
+  if(!v){m.querySelector('.pcampo:not(.pc2)').hidden=false;m.querySelector('.pexp').textContent='En este equipo es la primera vez: pon también la clave de grupo';
+   mal('Primera vez en este equipo: pon también la clave de grupo. Después solo te pide la de coordinador.',i);i.focus();return}
+  }
+ try{await window.vofEntrar(v,true);
+  if(window.vofPonerRol)window.vofPonerRol(co?'coord':'analista');
+  m.querySelector('.perr').textContent='';m.classList.add('pok');b.textContent='Listo';try{sessionStorage.setItem('vof_ir_panel','1')}catch(e){}setTimeout(function(){location.reload()},700)}
+ catch(e){mal(e&&e.message||'No se pudo entrar.',i)}}
 
 /* ---- editar planes (ya dentro; guardar pide la clave de administrador una vez por sesión) ---- */
 function form(x){x=x||{estado:'por_hacer'};var f=root.querySelector('.pform');f.hidden=false;
