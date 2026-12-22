@@ -3,7 +3,7 @@
 (function(){
 var $=function(i){return document.getElementById(i)};
 var GRUPOS={
-  ana:['nvA','kAna','rvAna'],                 // Analista
+  ana:['nvA','kAna','rvAna','vAna'],                 // Analista
   pro:['nvP','kPro','rPro','rsP'],            // Proceso (CAMPAÑA/PQR)
   tec:['vTec','rvTec','rSTec']                // Técnico
 };
@@ -22,6 +22,20 @@ document.addEventListener('change',function(e){
   var g=ID2G[t.id];EST[g]=t.value;try{localStorage.setItem('vof_filtros',JSON.stringify(EST))}catch(e){}
   aplicando=true;GRUPOS[g].forEach(function(o){if(o!==t.id)setSel($(o),t.value)});aplicando=false;
 },true);
+/* Helpers para que cualquier pestaña filtre por Analista (un analista = un grupo de técnicos). */
+function _anas(){try{return(window.vofAnas?window.vofAnas():JSON.parse(localStorage.getItem('vof_analistas')||'[]'))||[]}catch(e){return[]}}
+function _nrm(s){return(window.VOFX&&window.VOFX.nrm?window.VOFX.nrm(s):String(s||'').toUpperCase()).trim()}
+window.vofAnaMatch=function(anaName){                 // devuelve fn(tecnico)->bool, o null si "Todos"
+  if(!anaName)return null;
+  var a=_anas().filter(function(x){return x&&x.n===anaName})[0];if(!a)return null;
+  var set={};(a.tecs||[]).forEach(function(t){set[_nrm(t)]=1});
+  return function(tec){return !!set[_nrm(tec)]};
+};
+window.vofAnaOpciones=function(sel,val){             // llena un <select> con los analistas
+  if(!sel)return;var v=val!=null?val:sel.value;
+  sel.innerHTML='<option value="">Todos</option>'+_anas().filter(function(a){return a&&a.n}).map(function(a){
+    var n=(a.tecs||[]).length;return'<option'+(a.n===v?' selected':'')+'>'+String(a.n).replace(/[<>&]/g,'')+'</option>'}).join('');
+};
 var tabs=$('tabs');if(tabs)tabs.addEventListener('click',function(){setTimeout(aplicarTodo,500)});
 // algunas pestañas llenan sus opciones (analistas/técnicos) un rato después de cargar
 [1800,4000,7000].forEach(function(ms){setTimeout(aplicarTodo,ms)});

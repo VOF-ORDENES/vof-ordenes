@@ -22,7 +22,7 @@ sec.innerHTML=
  '<div class="vf"><div class="vseg" id="vPer" role="group" aria-label="Periodo"><button type="button" data-p="gen" class="on">General</button><button type="button" data-p="hoy">Hoy</button><button type="button" data-p="ayer">Ayer</button><button type="button" data-p="dia">Día</button><button type="button" data-p="mes">Mes</button></div>'+
   '<input type="date" id="vDia" aria-label="Día" hidden><select id="vMes" aria-label="Mes" hidden></select>'+'<span class="fdr"><label>Desde <input type="date" id="vDes"></label><label>Hasta <input type="date" id="vHas"></label></span>'+
   '<div class="vseg" id="vEst" role="group" aria-label="Estado"><button type="button" data-e="" class="on">Todas</button><button type="button" data-e="NO">Sin video</button><button type="button" data-e="SÍ">Con video</button><button type="button" data-e="SIN REVISAR">Sin revisar</button></div>'+
-  '<label>Novedad <select id="vNov"><option value="">Todas</option><option value="NO TIENE">No tiene</option><option value="PENDIENTE">Pendiente</option><option value="SUBIDO">Subido</option><option value="-">Sin marcar</option></select></label><label>Técnico <select id="vTec"></select></label><input type="search" id="vQ" placeholder="Buscar orden, NIC, técnico o anomalía" aria-label="Buscar en videos">'+
+  '<label>Novedad <select id="vNov"><option value="">Todas</option><option value="NO TIENE">No tiene</option><option value="PENDIENTE">Pendiente</option><option value="SUBIDO">Subido</option><option value="-">Sin marcar</option></select></label><label>Analista <select id="vAna"><option value="">Todos</option></select></label><label>Técnico <select id="vTec"></select></label><input type="search" id="vQ" placeholder="Buscar orden, NIC, técnico o anomalía" aria-label="Buscar en videos">'+
   '<button class="b s" id="vLim" type="button" hidden>Quitar filtros</button></div>'+
  '<div class="rvac" id="vVac"><div><p style="font-size:18px;margin:0 0 6px"><b>Aún no hay consolidado de videos</b></p><p class="mu" style="margin:0">El script lo crea en <b>G:\\Mi unidad\\VOF CAMP\\VIDEOS\\videos_consolidado.xlsx</b> en el paso 5 (o con REVISAR_VIDEOS.bat).<br>Guarda todas las órdenes que piden video y en cada corrida vuelve a buscar las que no lo tenían.</p></div></div>'+
  '<div class="vdash" id="vDash" hidden><div class="vk" id="vK"></div>'+
@@ -31,7 +31,7 @@ sec.innerHTML=
   '<div class="cb" id="vTw"><table><colgroup>'+COLS.map(function(c){return'<col style="width:'+(c[2]*100/ANCHO).toFixed(2)+'%">'}).join('')+'</colgroup><thead><tr id="vTh"></tr></thead><tbody id="vTb"></tbody></table>'+
   '<p class="mu" id="vPg" style="margin:8px 0 0;font-size:11px"></p><button class="b s" id="vMas" type="button" hidden>Mostrar más</button></div></div></div>';
 
-var V={A:[],id:'',mod:'',fecha:null},F={p:'gen',dia:'',mes:'',e:'',tec:'',q:'',nov:''},O={c:'Fecha',d:-1},lim=300,busy=false,timer=null,fileId='';
+var V={A:[],id:'',mod:'',fecha:null},F={p:'gen',dia:'',mes:'',e:'',ana:'',tec:'',q:'',nov:''},O={c:'Fecha',d:-1},lim=300,busy=false,timer=null,fileId='';
 function rv(r,k){var v=r[k];return v==null?'':String(v).trim()}
 function fk(f){var m=String(f).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?m[3]+('0'+m[2]).slice(-2)+('0'+m[1]).slice(-2):''}
 function dk(d){return d.getFullYear()+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2)}
@@ -50,6 +50,7 @@ function poner(A,nombre,fecha){
  $('vMes').innerHTML=mk.map(function(k){return'<option value="'+k+'"'+(k===F.mes?' selected':'')+'>'+mesTxt(k)+'</option>'}).join('');
  var ts={};A.forEach(function(r){var t=rv(r,'Técnico');if(t)ts[t]=1});
  $('vTec').innerHTML='<option value="">Todos</option>'+Object.keys(ts).sort().map(function(t){return'<option'+(t===F.tec?' selected':'')+'>'+esc(t)+'</option>'}).join('');
+ if(window.vofAnaOpciones)window.vofAnaOpciones($('vAna'),F.ana);
  $('vVac').hidden=A.length>0;$('vDash').hidden=!A.length;
  info();pintar()}
 function info(){
@@ -63,7 +64,7 @@ function enPer(r){
  if(F.p==='dia')return !F.dia||r._k===F.dia.replace(/-/g,'');
  if(F.p==='mes')return !F.mes||r._k.slice(0,6)===F.mes;return true}
 function vRango(r){var de=($('vDes').value||'').replace(/-/g,''),ha=($('vHas').value||'').replace(/-/g,'');if(de&&(!r._k||r._k<de))return false;if(ha&&(!r._k||r._k>ha))return false;return true}
-function base(){var q=F.q.toLowerCase();return V.A.filter(function(r){return enPer(r)&&vRango(r)&&(!F.tec||rv(r,'Técnico')===F.tec)&&(!q||r._t.indexOf(q)>=0)})}
+function base(){var q=F.q.toLowerCase();var mA=(window.vofAnaMatch?window.vofAnaMatch(F.ana):null);return V.A.filter(function(r){return enPer(r)&&vRango(r)&&(!mA||mA(rv(r,'Técnico')))&&(!F.tec||rv(r,'Técnico')===F.tec)&&(!q||r._t.indexOf(q)>=0)})}
 function pl(e){return'<span class="vpl '+(e==='SÍ'?'ok':e==='NO'?'er':'wn')+'">'+(e==='SÍ'?'SÍ':e==='NO'?'NO':'SIN REVISAR')+'</span>'}
 function barras(el,m,max,fn){
  var ks=Object.keys(m).sort(function(a,b){return m[b].n-m[a].n||a.localeCompare(b)});if(fn)ks=fn(ks);
@@ -126,6 +127,7 @@ $('vDia').onchange=function(){F.dia=this.value;pintar()};$('vDes').onchange=$('v
 function ponEst(v){F.e=v;[].forEach.call($('vEst').children,function(x){x.classList.toggle('on',x.getAttribute('data-e')===v)});lim=300;pintar()}
 $('vEst').onclick=function(e){var b=e.target.closest('button');if(b)ponEst(b.getAttribute('data-e'))};
 $('vK').onclick=function(e){var b=e.target.closest('button[data-e]');if(b)ponEst(F.e===b.getAttribute('data-e')?'':b.getAttribute('data-e'))};
+$('vAna').onchange=function(){F.ana=this.value;pintar()};
 $('vTec').onchange=function(){F.tec=this.value;pintar()};
 $('vNov').onchange=function(){F.nov=this.value;pintar()};
 $('vTb').onclick=function(e){var b=e.target.closest('.vnov button');if(!b)return;var g=b.parentNode,o=g.getAttribute('data-o'),v=b.getAttribute('data-v');
@@ -138,7 +140,7 @@ $('vDiaG').onclick=function(e){var b=e.target.closest('.vbr');if(!b)return;var k
 var tq;$('vQ').oninput=function(){var v=this.value;clearTimeout(tq);tq=setTimeout(function(){F.q=v.trim();lim=300;pintar()},180)};
 $('vTh').onclick=function(e){var t=e.target.closest('th');if(!t)return;var c=t.getAttribute('data-c');if(O.c===c)O.d=-O.d;else{O.c=c;O.d=c==='Fecha'?-1:1}pintar()};
 $('vMas').onclick=function(){lim+=300;pintar()};
-$('vLim').onclick=function(){F.p='gen';F.tec='';F.q='';F.nov='';$('vNov').value='';$('vQ').value='';$('vTec').value='';$('vDia').hidden=$('vMes').hidden=true;
+$('vLim').onclick=function(){F.p='gen';F.ana='';F.tec='';F.q='';F.nov='';$('vNov').value='';$('vQ').value='';if($('vAna'))$('vAna').value='';$('vTec').value='';$('vDia').hidden=$('vMes').hidden=true;
  [].forEach.call($('vPer').children,function(x){x.classList.toggle('on',x.getAttribute('data-p')==='gen')});ponEst('')};
 $('vAct').onclick=function(){if(X.mcp())drive(true);else $('vFi').click()};
 $('vAbr').onclick=function(){$('vFi').click()};
