@@ -147,7 +147,6 @@ textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(
 @media(max-width:1100px){#tHis .hpiv{grid-template-columns:1fr}#tHis .hit{grid-template-columns:110px 40px 70px 1fr}#tHis .hes{grid-column:1/-1}}
 </style>
 <link rel="stylesheet" href="est.css">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="glass.css?v=10">
 </head>
 <body class="solo">
@@ -330,10 +329,11 @@ textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(
 </aside>
 <div id="toast" role="status"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
+<!-- Librerías pesadas (PDF, Excel, código de barras): defer para no bloquer la carga; solo se usan al validar/exportar. -->
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
+<script>document.addEventListener('DOMContentLoaded',function(){try{if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}catch(e){}});</script>
 <script>
 async function pdfLines(pdf){
   const pages=[];
@@ -1259,17 +1259,18 @@ $('rgB').innerHTML=Object.keys(REGLAS).map(function(k){var r=REGLAS[k];return'<t
 $('moL').textContent=LISTA_MO.join(' · ');
 })();
 </script>
-<script src="res.js"></script>
-<script src="vid.js?v=20261201b"></script>
-<script src="chk.js?v=20261218a"></script>
-<script src="est.js"></script>
-<script src="nov.js?v=20261220d"></script>
-<script src="aud.js?v=20261221a"></script>
-<script src="resumen.js?v=20261205b"></script>
-<script src="fotos.js?v=20261220s"></script>
-<script src="leg.js?v=20261221b"></script>
-<script src="letra.js"></script>
-<script>try{window.VOFX.ir("nov")}catch(e){}</script>
-<script src="rango.js?v=20261221c"></script>
+<!-- defer: se descargan en paralelo mientras carga la página y se ejecutan en orden al terminar -->
+<script defer src="res.js"></script>
+<script defer src="vid.js?v=20261201b"></script>
+<script defer src="chk.js?v=20261218a"></script>
+<script defer src="est.js"></script>
+<script defer src="nov.js?v=20261220d"></script>
+<script defer src="aud.js?v=20261221a"></script>
+<script defer src="resumen.js?v=20261205b"></script>
+<script defer src="fotos.js?v=20261220s"></script>
+<script defer src="leg.js?v=20261221b"></script>
+<script defer src="letra.js"></script>
+<script defer src="rango.js?v=20261221c"></script>
+<script>document.addEventListener('DOMContentLoaded',function(){try{window.VOFX.ir("nov")}catch(e){}});</script>
 </body>
 </html>
