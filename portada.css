@@ -160,10 +160,17 @@ html.vof-port,html.vof-port body{overflow:hidden}
 /* ---- panel abierto desde el servidor: solo consulta y descarga, sin cosas de Drive ---- */
 html.vof-srv #ghBar{position:fixed;bottom:14px;right:14px;top:auto;left:auto;z-index:50;padding:5px;border:0;border-radius:14px;background:rgba(20,24,48,.55);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);gap:4px}
 html.vof-srv #ghBar>*{display:none!important}
-html.vof-srv #ghBar #ghIni,html.vof-srv #ghBar #ghSal{display:inline-block!important;margin:0;border:0;color:#f4f1ea;background:rgba(255,255,255,.1);border-radius:10px;padding:7px 14px;font:600 13px "Inter",sans-serif}
+html.vof-srv #ghBar #ghIni,html.vof-srv #ghBar #ghSal,html.vof-srv #ghBar #ghRol{display:inline-block!important;margin:0;border:0;color:#f4f1ea;background:rgba(255,255,255,.1);border-radius:10px;padding:7px 14px;font:600 13px "Inter",sans-serif}
 html.vof-srv #ghBar #ghIni:hover,html.vof-srv #ghBar #ghSal:hover{background:rgba(255,255,255,.2)}
 html.vof-srv #rAbr,html.vof-srv #vAbr,html.vof-srv #bDrv,html.vof-srv #bDir,html.vof-srv #hDrv,html.vof-srv #hDir,html.vof-srv #nvAct,html.vof-srv .srv-oculto{display:none!important}
 
 /* servidor: el panel queda tapado (no se ve ni un dato) mientras está la portada */
 html.vof-tapa body>*:not(#portada){visibility:hidden!important}
 html.vof-srv #nvProx,html.vof-srv #nvRun{display:none!important}
+
+/* 21/12: roles en el login */
+#portada .prol{display:flex;gap:4px;padding:4px;border-radius:14px;background:rgba(0,0,0,.28);margin:0 0 14px}
+#portada .prol button{flex:1;padding:10px;border-radius:11px;color:#b3adc9;font:600 14px "Inter",sans-serif;background:transparent}
+#portada .prol button.on{background:rgba(255,255,255,.14);color:#fff}
+#portada .pcampo+.pcampo{margin-top:10px}
+#portada .pcampo[hidden]{display:none}

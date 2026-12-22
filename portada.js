@@ -84,11 +84,16 @@ function pintar(){if(!root)return;
 /* ---- entrar ---- */
 function irAlPanel(){if(logueado){root.classList.add('psale');setTimeout(cerrar,420)}else modalEntrar()}
 function modalEntrar(){if(logueado){irAlPanel();return}
- var m=root.querySelector('.pmodal');m.hidden=false;m.classList.remove('pok');var i=m.querySelector('input');i.value='';m.querySelector('.perr').textContent='';setTimeout(function(){i.focus()},60)}
-async function entrar(){var m=root.querySelector('.pmodal'),w=m.querySelector('.pmw'),i=m.querySelector('input'),b=m.querySelector('.pgo'),v=(i.value||'').trim();
- if(!v){w.classList.remove('pmal');void w.offsetWidth;w.classList.add('pmal');return}
+ var m=root.querySelector('.pmodal');m.hidden=false;m.classList.remove('pok');m.querySelectorAll('input').forEach(function(x){x.value=''});m.querySelector('.perr').textContent='';var i=m.querySelector('.pin1');setTimeout(function(){i.focus()},60)}
+function ponRol(r){var m=root.querySelector('.pmodal');m.querySelectorAll('.prol button').forEach(function(x){var on=x.dataset.rol===r;x.classList.toggle('on',on);x.setAttribute('aria-checked',on?'true':'false')});
+ m.querySelector('.pc2').hidden=r!=='coord';m.querySelector('.pexp').textContent=r==='coord'?'Clave de grupo y clave de coordinador':'Escribe la clave de grupo';m.querySelector('.perr').textContent=''}
+async function entrar(){var m=root.querySelector('.pmodal'),w=m.querySelector('.pmw'),i=m.querySelector('.pin1'),b=m.querySelector('.pgo'),v=(i.value||'').trim();
+ var co=m.querySelector('.prol .on').dataset.rol==='coord',k2=(m.querySelector('.pin2').value||'').trim();
+ if(!v||(co&&!k2)){w.classList.remove('pmal');void w.offsetWidth;w.classList.add('pmal');return}
  b.disabled=true;b.textContent='Verificando…';
- try{await window.vofEntrar(v,true);m.querySelector('.perr').textContent='';m.classList.add('pok');b.textContent='Listo';try{sessionStorage.setItem('vof_ir_panel','1')}catch(e){}setTimeout(function(){location.reload()},700)}
+ if(co&&!(window.vofClaveCoordOk&&await window.vofClaveCoordOk(k2))){b.disabled=false;b.textContent='Entrar';m.querySelector('.perr').textContent='La clave de coordinador no es correcta.';
+  w.classList.remove('pmal');void w.offsetWidth;w.classList.add('pmal');m.querySelector('.pin2').select();return}
+ try{await window.vofEntrar(v,true);if(window.vofPonerRol)window.vofPonerRol(co?'coord':'analista');m.querySelector('.perr').textContent='';m.classList.add('pok');b.textContent='Listo';try{sessionStorage.setItem('vof_ir_panel','1')}catch(e){}setTimeout(function(){location.reload()},700)}
  catch(e){b.disabled=false;b.textContent='Entrar';m.querySelector('.perr').textContent=e&&e.message||'No se pudo entrar.';
   w.classList.remove('pmal');void w.offsetWidth;w.classList.add('pmal');i.select()}}
 
@@ -129,8 +134,10 @@ function armar(){if(root)return;
  '<nav class="ptabs pg" role="tablist"><button type="button" role="tab" data-t="inicio">Inicio</button><button type="button" role="tab" data-t="hace">Lo que hace</button><button type="button" role="tab" data-t="logros">Logros</button><button type="button" role="tab" data-t="planes">Planes de mejora</button></nav>'+
  '<button type="button" class="pent pg" data-entrar>'+(logueado?'Ir al panel':'Ingresar')+'</button></div>'+
  '<div class="pcont"></div></div>'+
- '<div class="pmodal" hidden><div class="pmw pg"><div class="pmk"><span class="pcand"></span><svg viewBox="0 0 24 24" class="pchk" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2>Entrar al panel</h2><p>Escribe la clave de grupo</p>'+
- '<div class="pcampo"><input type="password" autocomplete="current-password" aria-label="Clave de grupo"><button type="button" class="pver" aria-label="Mostrar clave">Ver</button></div>'+
+ '<div class="pmodal" hidden><div class="pmw pg"><div class="pmk"><span class="pcand"></span><svg viewBox="0 0 24 24" class="pchk" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2>Entrar al panel</h2><p class="pexp">Escribe la clave de grupo</p>'+
+ '<div class="prol" role="radiogroup" aria-label="Entrar como"><button type="button" data-rol="analista" class="on" role="radio" aria-checked="true">Analista</button><button type="button" data-rol="coord" role="radio" aria-checked="false">Coordinador</button></div>'+
+ '<div class="pcampo"><input type="password" class="pin1" autocomplete="current-password" aria-label="Clave de grupo" placeholder="Clave de grupo"><button type="button" class="pver" aria-label="Mostrar clave">Ver</button></div>'+
+ '<div class="pcampo pc2" hidden><input type="password" class="pin2" autocomplete="off" aria-label="Clave de coordinador" placeholder="Clave de coordinador"></div>'+
  '<button type="button" class="pgo">Entrar</button><p class="perr" role="alert"></p><button type="button" class="pcer">Volver</button></div></div>'+
  '<div class="pform" hidden></div>';
  document.body.appendChild(root);
@@ -141,9 +148,10 @@ function armar(){if(root)return;
   if(t.classList.contains('ped')){form((datos.planes||[]).filter(function(x){return x.id===t.dataset.id})[0])}});
  var m=root.querySelector('.pmodal');
  m.querySelector('.pgo').onclick=entrar;
- m.querySelector('input').onkeydown=function(e){if(e.key==='Enter')entrar();if(e.key==='Escape')m.hidden=true};
+ m.querySelectorAll('input').forEach(function(x){x.onkeydown=function(e){if(e.key==='Enter')entrar();if(e.key==='Escape')m.hidden=true}});
+ m.querySelectorAll('.prol button').forEach(function(x){x.onclick=function(){ponRol(x.dataset.rol)}});
  m.querySelector('.pcer').onclick=function(){m.hidden=true};
- m.querySelector('.pver').onclick=function(){var i=m.querySelector('input');i.type=i.type==='password'?'text':'password';this.textContent=i.type==='password'?'Ver':'Ocultar'};
+ m.querySelector('.pver').onclick=function(){var i=m.querySelector('.pin1');i.type=i.type==='password'?'text':'password';this.textContent=i.type==='password'?'Ver':'Ocultar'};
  m.onclick=function(e){if(e.target===m)m.hidden=true};
  pintar();cargar()}
 function cerrar(){if(sondeo){clearInterval(sondeo);sondeo=null}if(root){root.remove();root=null}document.documentElement.classList.remove('vof-port','vof-tapa')}
