@@ -751,17 +751,34 @@ function pfh(t){var m=String(t||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\
 function acuIdx(){var A=window.rFilas?window.rFilas():[];if(ACUX&&ACUT===A.length)return ACUX;ACUX={};ACUT=A.length;
  A.forEach(function(r){var o=String(r['Orden']||'');if(!o)return;var u=pfh(r['Última actualización']),lib=String(r['Resultado'])==='LIBERADA';if(!ACUX[o]||u>ACUX[o].u||(u===ACUX[o].u&&!lib))ACUX[o]={u:u,lib:lib,tec:r['Técnico']||'',fec:((r['Fecha']||'')+' '+String(r['Hora']||'').slice(0,5)).trim()}});return ACUX}
 function mismoTec(a,b){var n=function(x){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z ]/g,'').split(/\s+/).filter(Boolean)};var A=n(a),B=n(b);if(!A.length||!B.length)return false;var c=A.filter(function(w){return B.indexOf(w)>=0}).length;return c>=Math.min(2,Math.min(A.length,B.length))}
+/* 22/12 (Yair): botón DIGITADA a mano. Va en su propio registro de la base (vdig/<orden>): lo ve todo el equipo, en los
+   dos paneles, y no lo borran ni la corrida ni los guardados de la revisión. Se quita con "Deshacer", o si después
+   la vuelven a liberar. Cuando el robot la encuentra en SIPREM, manda el dato real (técnico y fecha). */
+var DIGM={},DIGT=0;try{DIGM=JSON.parse(localStorage.getItem('vof_digm')||'{}')||{}}catch(e){DIGM={}}
+function digLocal(){try{localStorage.setItem('vof_digm',JSON.stringify(DIGM))}catch(e){}}
+var digEnv={};
+async function digBajar(){var d=db();if(!d)return;var t=++DIGT;try{var r=await d.collection('vdig').get();if(t!==DIGT)return;var m={};r.docs.forEach(function(x){var v=x.data();if(v&&v.t)m[x.id]=v});
+  Object.keys(digEnv).forEach(function(o){if(DIGM[o])m[o]=DIGM[o];else delete m[o]});DIGM=m;digLocal();if(!lsec.hidden)lbPintar()}catch(e){}}
+function digMano(o,l){var m=DIGM[o];if(!m)return null;if(l&&!l.auto&&l.por!=='SIPREM'&&l.t>m.t)return null;if(m.v&&SEG[o]&&SEG[o].veces>m.v)return null;return m}
+async function digMarcar(o,si){var d=db();if(!d){toast('Todavía no hay conexión; espera unos segundos y dale otra vez.',true);return}if(digEnv[o])return;
+ var antes=DIGM[o];digEnv[o]=1;DIGT++;
+ if(si){var q=ana()||(window.vofEsCoord?'Coordinador':'Analista');DIGM[o]={t:Date.now(),por:q,v:SEG[o]?SEG[o].veces:0}}else delete DIGM[o];
+ lbPintar();
+ try{if(si)await d.doc('vdig/'+o).set(DIGM[o]);else await d.doc('vdig/'+o).delete();toast(si?'Orden '+o+' marcada como DIGITADA':'Orden '+o+' vuelve a No digitadas')}
+ catch(e){if(antes)DIGM[o]=antes;else delete DIGM[o];toast('No se pudo guardar la orden '+o+'; dale otra vez.',true)}
+ delete digEnv[o];DIGT++;digLocal();lbPintar();digBajar()}
 function digDe(o,l){var s=SEG[o];if(s&&s.dig)return{dig:'SI',por:s.por||'',fec:s.fnueva||s.digEl||''};
  var x=acuIdx()[o];
  if(x&&!x.lib)return{dig:'SI',por:x.tec,fec:x.fec};   // en el acumulado la orden está viva en SIPREM (no quedó como LIBERADA)
+ var m=digMano(o,l);if(m)return{dig:'SI',por:'',fec:fechaCorta(m.t),mano:m.por||'Equipo'};
  return{dig:'NO',por:'',fec:''}}
 function lbFilas(){var M={},os={};ORD.forEach(function(x){M[x.o]=x});Object.keys(SEG).forEach(function(o){os[o]=1});
  Object.keys(K).forEach(function(o){var k=K[o];if(k&&(k.lib||(k.libs&&k.libs.length)))os[o]=1});
  ORD.forEach(function(x){if(x.lib||reNic(x))os[x.o]=1});
  return Object.keys(os).map(function(o){var k=K[o]||{},x=M[o]||{},a=k.acta||{},l=k.lib||(k.libs||[]).slice(-1)[0]||null,re=x.o?reNic(x):'',it=k.items||{};
-  var sip=l?(l.por==='SIPREM'||l.auto):!!x.lib;
+  var sip=l?(l.por==='SIPREM'||l.auto):!!x.lib,dg=digDe(o,l);
   return{o:o,nic:x.nic||a.nic||(l&&l.nic)||(SEG[o]&&SEG[o].nic)||'',tec:(SEG[o]&&SEG[o].tec)||(l&&l.tec)||a.tec||x.tec||'',fecha:x.fecha||a.fecha||(l&&l.fecha)||(SEG[o]&&SEG[o].fecha)||'',ori:re&&!l?'MISMO NIC':sip?'SIPREM':'ANALISTA',
-   por:l?(l.por||''):re?'orden '+re:'SIPREM',t:l?l.t:0,veces:SEG[o]?SEG[o].veces:Math.max((k.libs||[]).length,l?1:0),dig:digDe(o,l).dig,digPor:digDe(o,l).por,digFec:digDe(o,l).fec,nc:(l&&l.nc)||'',obs:k.obs||'',est:est(o),
+   por:l?(l.por||''):re?'orden '+re:'SIPREM',t:l?l.t:0,veces:SEG[o]?SEG[o].veces:Math.max((k.libs||[]).length,l?1:0),dig:dg.dig,digPor:dg.por,digFec:dg.fec,mano:dg.mano||'',nc:(l&&l.nc)||'',obs:k.obs||'',est:est(o),
    aud:k.fin&&(!l||k.fin.t>l.t)?(k.fin.por||'')+' · '+fechaCorta(k.fin.t):''}}).sort(function(a,b){return(b.t||0)-(a.t||0)})}
 function lbFiltradas(L){var de=($('lbDes').value||'').replace(/-/g,''),ha=($('lbHas').value||'').replace(/-/g,''),ori=$('lbOri').value,q=LBF.q.toLowerCase();
  return L.filter(function(r){var d=r.t?dk(new Date(r.t)):fk(r.fecha);if(de&&(!d||d<de))return false;if(ha&&(!d||d>ha))return false;
@@ -773,16 +790,16 @@ function lbPintar(){segCargar();var A=lbFilas(),L=lbFiltradas(A),c={'':A.length,
  $('lbT').innerHTML='<thead><tr><th>Orden</th><th>NIC</th><th>Técnico</th><th>Fecha visita</th><th>Liberada el</th><th>Veces liberada</th><th>Estado</th><th>Observaciones</th><th>Digitada por (técnico)</th><th>Fecha que la volvió a digitar</th></tr></thead><tbody>'+
   (L.slice(0,2000).map(function(r){return'<tr class="lib" data-o="'+esc(r.o)+'"><td><b>'+esc(r.o)+'</b></td><td>'+esc(r.nic)+'</td><td>'+esc(r.tec)+'</td><td>'+esc(String(r.fecha).slice(0,10))+'</td>'+
    '<td>'+esc(r.t?fechaCorta(r.t):'')+'</td><td>'+r.veces+'</td>'+
-   '<td><span class="ke lb">LIBERADA</span></td><td class="rvob">'+(r.dig==='SI'?'<span style="color:#3fbf72;font-weight:700">Ya fue digitada</span>':r.dig==='NO'?'<span style="color:#e05d4e;font-weight:700">No ha sido digitada</span>':'<span class="mu">Sin dato</span>')+'</td><td>'+(r.digPor?'<span style="font-weight:700;color:'+(!r.tec?'inherit':mismoTec(r.tec,r.digPor)?'#3fbf72':'#e0a83a')+'" title="'+(mismoTec(r.tec,r.digPor)?'La volvió a digitar el mismo técnico':'La digitó otro técnico')+'">'+esc(r.digPor)+'</span>':'')+'</td><td>'+esc(r.digFec||'')+'</td></tr>'}).join('')||'<tr><td colspan="10" class="mu" style="padding:14px">No hay órdenes liberadas con estos filtros.</td></tr>')+'</tbody>'}
-window.lbPintarV=function(){if(!lsec.hidden)lbPintar()};
-window.libMostrar=function(){if(!ORD.length&&window.kDatos)window.kDatos();lbPintar();bajarTodo().then(lbPintar)};
-$('lbT').onclick=function(e){var tr=e.target.closest('tr[data-o]');if(!tr)return;window.kAbrir(tr.getAttribute('data-o'))};
+   '<td><span class="ke lb">LIBERADA</span></td><td class="rvob">'+(r.dig==='SI'?'<span style="color:#3fbf72;font-weight:700">Ya fue digitada</span>'+(r.mano?' <span class="mu">· a mano por '+esc(r.mano)+'</span> <button type="button" class="b s lbdg" data-dig="0"'+(digEnv[r.o]?' disabled':'')+'>Deshacer</button>':''):r.dig==='NO'?'<span style="color:#e05d4e;font-weight:700">No ha sido digitada</span> <button type="button" class="b s lbdg" data-dig="1"'+(digEnv[r.o]?' disabled':'')+' title="Marcarla a mano como digitada">Digitada</button>':'<span class="mu">Sin dato</span>')+'</td><td>'+(r.digPor?'<span style="font-weight:700;color:'+(!r.tec?'inherit':mismoTec(r.tec,r.digPor)?'#3fbf72':'#e0a83a')+'" title="'+(mismoTec(r.tec,r.digPor)?'La volvió a digitar el mismo técnico':'La digitó otro técnico')+'">'+esc(r.digPor)+'</span>':'')+'</td><td>'+esc(r.digFec||'')+'</td></tr>'}).join('')||'<tr><td colspan="10" class="mu" style="padding:14px">No hay órdenes liberadas con estos filtros.</td></tr>')+'</tbody>'}
+window.lbPintarV=function(){if(!lsec.hidden){lbPintar();digBajar()}};
+window.libMostrar=function(){if(!ORD.length&&window.kDatos)window.kDatos();lbPintar();digBajar();bajarTodo().then(lbPintar)};
+$('lbT').onclick=function(e){var tr=e.target.closest('tr[data-o]');if(!tr)return;var bd=e.target.closest('[data-dig]');if(bd){digMarcar(tr.getAttribute('data-o'),bd.getAttribute('data-dig')==='1');return}window.kAbrir(tr.getAttribute('data-o'))};
 $('lbEst').onclick=function(e){var b=e.target.closest('button');if(!b)return;LBF.est=b.dataset.v;lbPintar()};
 $('lbDes').onchange=$('lbHas').onchange=$('lbOri').onchange=lbPintar;
 var tq3;$('lbQ').oninput=function(){var v=this.value;clearTimeout(tq3);tq3=setTimeout(function(){LBF.q=v.trim();lbPintar()},180)};
 $('lbXls').onclick=function(){if(typeof XLSX==='undefined'){toast('No cargó la librería de Excel.',true);return}var L=lbFiltradas(lbFilas());if(!L.length){toast('No hay filas para exportar.',true);return}
  var H=['Orden','NIC','Técnico','Fecha visita','Liberada el','Veces liberada','Estado','Observaciones','Digitada por (técnico)','Fecha que la volvió a digitar'];
- var A=[H].concat(L.map(function(r){return[r.o,r.nic,r.tec,r.fecha,r.t?fechaCorta(r.t):'',r.veces,'LIBERADA',r.dig==='SI'?'Ya fue digitada':r.dig==='NO'?'No ha sido digitada':'',r.digPor||'',r.digFec||'']}));
+ var A=[H].concat(L.map(function(r){return[r.o,r.nic,r.tec,r.fecha,r.t?fechaCorta(r.t):'',r.veces,'LIBERADA',r.dig==='SI'?'Ya fue digitada'+(r.mano?' (a mano por '+r.mano+')':''):r.dig==='NO'?'No ha sido digitada':'',r.digPor||'',r.digFec||'']}));
  var ws=XLSX.utils.aoa_to_sheet(A);ws['!cols']=H.map(function(h,i){return{wch:i>=9?24:14}});var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Liberadas');XLSX.writeFile(wb,'liberadas_'+dk(new Date())+'.xlsx')};
 
 /* ---------- eventos ---------- */

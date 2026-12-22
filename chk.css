@@ -198,3 +198,8 @@
 #tLib .rvt tr.lib td{background:color-mix(in srgb,#3a9ad9 16%,var(--card))}
 #tLib .kseg button.lbs:not(.on){color:#2f8fd0}#tLib .kseg button.lbs.on{background:#3a9ad9;color:#fff}
 #tChk .krf .kcl{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+/* botón DIGITADA a mano (Liberadas) */
+#lbT .lbdg{padding:3px 10px!important;margin-left:6px;font-size:11px;white-space:nowrap}
+#lbT .lbdg[data-dig="1"]{border:1px solid #3fbf72!important;color:#3fbf72!important}
+#lbT .lbdg[data-dig="1"]:hover{background:#3fbf72!important;color:#10241a!important}
+#lbT .lbdg:disabled{opacity:.5;cursor:wait}
