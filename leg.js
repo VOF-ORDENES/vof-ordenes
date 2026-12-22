@@ -6,25 +6,25 @@ var X=window.VOFX;if(!X)return;var $=X.$,esc=X.esc,toast=X.toast,drBytes=X.drByt
 var sec=document.createElement('section');sec.id='tLeg';sec.hidden=true;var ref=$('tCri');ref.parentNode.insertBefore(sec,ref);
 sec.innerHTML='<div class="nvh"><b>Legalizadas</b><span class="mu" id="lgInfo">Buscando el reporte del robot legalizador…</span><span style="flex:1"></span>'+
  '<label>Analista <select id="lgAna"><option value="">Todos</option></select></label>'+
- '<label>Estado <select id="lgF"><option value="">Todas</option><option value="PENDIENTE">Pendientes</option><option value="LEGALIZADA">Legalizadas</option><option value="ERROR">Error</option></select></label>'+
+ '<label>Estado <select id="lgF"><option value="">Todas</option><option value="PENDIENTE">Pendientes</option><option value="LEGALIZADA">Legalizadas</option><option value="ERROR">Error</option><option value="NO ESTABA">No estaba</option></select></label>'+
  '<input type="search" id="lgQ" placeholder="Buscar orden, NIC o técnico" style="min-width:210px">'+
  '<button class="b s" type="button" id="lgAct">⟳ Actualizar</button><button class="b s" type="button" id="lgX">⬇ Exportar Excel</button></div>'+
  '<div class="nvk" id="lgK"></div>'+
  '<div class="card"><div class="gw" style="max-height:70vh"><table class="nvt" id="lgT"></table></div>'+
- '<p class="mu" style="margin:8px 2px 0;font-size:12px">El robot legaliza 5 minutos antes de cumplirse 24 h desde la HORA FIN del acta (solo órdenes de lunes a viernes). Hora de legalización = cuando la orden se va de la ventana (hora fin + 24 h). Hora legalizada = 5 min antes, cuando el robot le da LEGALIZAR OS. Después la vuelve a buscar: si ya no aparece queda LEGALIZADA, si sigue apareciendo queda ERROR. Nunca toca "Legalizar fallida".</p></div>';
+ '<p class="mu" style="margin:8px 2px 0;font-size:12px">El robot entra cuando a la orden le faltan 15 minutos o menos para irse de la ventana (hora fin del acta + 24 h). Le da LEGALIZAR OS, recarga y vuelve a buscarla: si ya no sale queda LEGALIZADA; si vuelve a salir queda ERROR. NO ESTABA = no salió al ir a legalizarla y el robot no le dio clic. Nunca toca "Legalizar fallida".</p></div>';
 var st=document.createElement('style');st.textContent='#lgT th{position:sticky;top:0;background:var(--bg,#14171a);z-index:1}.lgok{color:#15803d;font-weight:700}.lgpe{color:#b45309;font-weight:700}.lgno{color:#dc2626;font-weight:700}.lgdet{display:block;font-size:11px;color:var(--mu);max-width:320px;white-space:normal}';document.head.appendChild(st);
 var COLS=['Orden','NIC','Tipo OS','Técnico','Fecha acta','Hora fin','Hora de legalización','Hora legalizada','Estado','Legalizada el'];
 var A=[],meta={id:'',mod:''},busy=false,FR={d:'',h:''};
 function rv(r,k){var v=r[k];return v==null?'':String(v).trim()}
 function fk(f){var m=/(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(f);return m?m[3]+('0'+m[2]).slice(-2)+('0'+m[1]).slice(-2):''}
-function res(r){var v=(rv(r,'Estado')||rv(r,'Resultado')).toUpperCase();return /FALLIDA|ERROR/.test(v)?'ERROR':/EXITOSA|LEGALIZADA/.test(v)?'LEGALIZADA':/PROGRAMADA|PENDIENTE|SIMULADA/.test(v)?'PENDIENTE':v}
+function res(r){var v=(rv(r,'Estado')||rv(r,'Resultado')).toUpperCase();return v==='NO ESTABA'?v:/FALLIDA|ERROR/.test(v)?'ERROR':/EXITOSA|LEGALIZADA/.test(v)?'LEGALIZADA':/PROGRAMADA|PENDIENTE|SIMULADA/.test(v)?'PENDIENTE':v}
 function filtrar(){var f=$('lgF').value,q=($('lgQ').value||'').toLowerCase(),mA=(window.vofAnaMatch?window.vofAnaMatch($('lgAna').value):null);
  return A.filter(function(r){var k=fk(rv(r,'Hora legalizada'))||fk(rv(r,'Fecha acta'));
   if(FR.d&&k&&k<FR.d)return false;if(FR.h&&k&&k>FR.h)return false;
   if(f&&res(r)!==f)return false;
   if(mA&&!mA(rv(r,'Técnico')))return false;if(q&&(rv(r,'Orden')+' '+rv(r,'NIC')+' '+rv(r,'Técnico')).toLowerCase().indexOf(q)<0)return false;return true})}
 function pintar(){if(window.vofAnaOpciones)window.vofAnaOpciones($('lgAna'));var T=filtrar(),ok=T.filter(function(r){return res(r)==='LEGALIZADA'}).length,no=T.filter(function(r){return res(r)==='ERROR'}).length,pe=T.filter(function(r){return res(r)==='PENDIENTE'}).length;
- $('lgK').innerHTML=[['En la ventana',T.length,''],['Pendientes',pe,'#b45309'],['Legalizadas',ok,'#15803d'],['Error',no,'#dc2626']].map(function(k){
+ $('lgK').innerHTML=[['Total',T.length,''],['Pendientes',pe,'#b45309'],['Legalizadas',ok,'#15803d'],['Error',no,'#dc2626'],['No estaba',T.filter(function(r){return res(r)==='NO ESTABA'}).length,'']].map(function(k){
   return'<div><span>'+k[0]+'</span><b'+(k[2]?' style="color:'+k[2]+'"':'')+'>'+k[1]+'</b></div>'}).join('');
  if(!T.length){$('lgT').innerHTML='<tbody><tr><td class="mu" style="padding:14px">'+(A.length?'Nada con este filtro.':'Todavía no hay órdenes en el reporte del robot.')+'</td></tr></tbody>';return}
  $('lgT').innerHTML='<thead><tr>'+COLS.map(function(c){return'<th>'+esc(c)+'</th>'}).join('')+'</tr></thead><tbody>'+
