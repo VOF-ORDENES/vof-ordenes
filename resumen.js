@@ -5,6 +5,7 @@ var X=window.VOFX;if(!X)return;var $=X.$,esc=X.esc;
 var sec=document.createElement('section');sec.id='tRsm';sec.hidden=true;var ref=$('tCri');ref.parentNode.insertBefore(sec,ref);
 sec.innerHTML='<div class="nvh"><b>Resumen por técnico</b><span class="mu" id="rsInfo"></span><span style="flex:1"></span>'+
  '<label>Desde <input type="date" id="rsD"></label><label>Hasta <input type="date" id="rsH"></label>'+
+ '<label>Analista <select id="rsAna"><option value="">Todos</option></select></label>'+
  '<label>Proceso <select id="rsP"><option value="">Todos</option><option>CAMPAÑA</option><option>PQR</option></select></label>'+
  '<label>Ver <select id="rsM"><option value="n">Cantidad</option><option value="p">% de sus órdenes</option></select></label>'+
  '<button class="b s" type="button" id="rsX">Exportar a Excel</button></div>'+
@@ -14,7 +15,9 @@ function rv(r,k){var v=r[k];return v==null?'':String(v).trim()}
 var FILAS=[],COLS=[];
 function calc(){var A=window.rFilas?window.rFilas():[],nv=window.novNovs;if(!nv){$('rsInfo').textContent='Cargando…';return}
  var d=($('rsD').value||'').replace(/-/g,''),h=($('rsH').value||'').replace(/-/g,''),p=$('rsP').value,vis={},T={},tipos={};
- A.forEach(function(r){var o=rv(r,'Orden');if(!o||vis[o])return;vis[o]=1;if(d&&r._fk<d)return;if(h&&r._fk>h)return;if(p&&rv(r,'Proceso').toUpperCase()!==p)return;
+ if(window.vofAnaOpciones)window.vofAnaOpciones($('rsAna'));
+ var mA=(window.vofAnaMatch?window.vofAnaMatch($('rsAna').value):null);
+ A.forEach(function(r){var o=rv(r,'Orden');if(!o||vis[o])return;vis[o]=1;if(d&&r._fk<d)return;if(h&&r._fk>h)return;if(p&&rv(r,'Proceso').toUpperCase()!==p)return;if(mA&&!mA(rv(r,'Técnico')))return;
   var t=rv(r,'Técnico')||'(sin técnico)',x=T[t]||(T[t]={tec:t,ord:0,con:0,tot:0,c:{},o:{},todas:[],cono:[]});x.ord++;x.todas.push(r);
   var n=nv(r).map(function(k){return k[1].replace(/:.*$/,'')}).filter(function(k){return !/^(Se necesita apoyo carro canasta|Liberada|Cobro mal$)/.test(k)});
   var u={};n.forEach(function(k){u[k]=1});var ks=Object.keys(u);if(ks.length){x.con++;x.cono.push(r)}ks.forEach(function(k){x.c[k]=(x.c[k]||0)+1;x.tot++;tipos[k]=(tipos[k]||0)+1;(x.o[k]=x.o[k]||[]).push(r)})});
@@ -55,7 +58,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')mod.hidden=t
 $('rsX').onclick=function(){if(typeof XLSX==='undefined')return;var pc=$('rsM').value==='p';var H=['Técnico','Órdenes','Con novedad','Total novedades'].concat(COLS);
  var D=FILAS.map(function(f){return[f.tec,f.ord,f.con,f.tot].concat(COLS.map(function(c){return f.c[c]||0}))});
  var ws=XLSX.utils.aoa_to_sheet([H].concat(D)),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Resumen');XLSX.writeFile(wb,'resumen_tecnicos.xlsx')};
-['rsD','rsH','rsP','rsM'].forEach(function(i){$(i).onchange=pintar});
+['rsD','rsH','rsAna','rsP','rsM'].forEach(function(i){$(i).onchange=pintar});
 window.rsmMostrar=function(){if(window.rFilas&&!window.rFilas().length&&window.rIniciar)window.rIniciar();pintar();setTimeout(pintar,4000)};
 setInterval(function(){if(!sec.hidden)pintar()},30000);
 })();

@@ -6,6 +6,7 @@ var X=window.VOFX;if(!X)return;var $=X.$,esc=X.esc,toast=X.toast,drMsg=X.drMsg,d
 var DR_FOT='18b0gbG_MGH0YKDzOBpgmHR210RjlmZDV'; /* G:\Mi unidad\VOF CAMP\VALIDACION DE FOTOS */
 var sec=document.createElement('section');sec.id='tFot';sec.hidden=true;var ref=$('tCri');ref.parentNode.insertBefore(sec,ref);
 sec.innerHTML='<div class="nvh"><b>Fotos: medidor y bolsa</b><span class="mu" id="fInfo">Buscando el resultado del robot de fotos…</span><span style="flex:1"></span>'+
+ '<label>Analista <select id="fAna"><option value="">Todos</option></select></label>'+
  '<label>Ver <select id="fF"><option value="REVISAR">Para revisar</option><option value="OK">OK</option><option value="">Todas</option><option value="LIB">Liberadas</option><option value="MAN">Marcadas a mano</option></select></label>'+
  '<label>Medidor <select id="fM"><option value="">Todos</option></select></label>'+
  '<label>Bolsa <select id="fB"><option value="">Todas</option></select></label>'+
@@ -47,9 +48,9 @@ function opciones(id,col,todos){var el=$(id),cur=el.value,C={},si=0;A.forEach(fu
  var ks=Object.keys(C).sort(function(a,b){return C[b]-C[a]});
  el.innerHTML='<option value="">'+todos+'</option>'+(si?'<option value="SÍ*">SÍ (todos los SÍ) · '+si+'</option>':'')+ks.map(function(k){return'<option value="'+esc(k)+'">'+esc(k)+' · '+C[k]+'</option>'}).join('');
  el.value=cur;if(el.value!==cur)el.value=''}
-function filtradas(){var k_, f=$('fF').value,q=$('fQ').value.trim().toUpperCase(),fm=$('fM').value,fb=$('fB').value;
- return A.filter(function(r){k_=fk(r);if(FR.d&&k_&&(k_<FR.d||k_>FR.h))return false;if(!est(rv(r,'Medidor en foto'),fm)||!est(rv(r,'Bolsa en foto'),fb))return false;return(!f||(f==='LIB'?!!rv(r,'Liberada'):f==='MAN'?!!FM[rv(r,'Orden')]:res(r)===f))&&(!q||(rv(r,'Orden')+' '+rv(r,'Técnico')).toUpperCase().indexOf(q)>=0)})}
-function pintar(){opciones('fM','Medidor en foto','Todos');opciones('fB','Bolsa en foto','Todas');var T=filtradas(),ok=A.filter(function(r){return res(r)==='OK'}).length,mal=A.length-ok;
+function filtradas(){var k_, f=$('fF').value,q=$('fQ').value.trim().toUpperCase(),fm=$('fM').value,fb=$('fB').value,mA=(window.vofAnaMatch?window.vofAnaMatch($('fAna').value):null);
+ return A.filter(function(r){k_=fk(r);if(FR.d&&k_&&(k_<FR.d||k_>FR.h))return false;if(mA&&!mA(rv(r,'Técnico')))return false;if(!est(rv(r,'Medidor en foto'),fm)||!est(rv(r,'Bolsa en foto'),fb))return false;return(!f||(f==='LIB'?!!rv(r,'Liberada'):f==='MAN'?!!FM[rv(r,'Orden')]:res(r)===f))&&(!q||(rv(r,'Orden')+' '+rv(r,'Técnico')).toUpperCase().indexOf(q)>=0)})}
+function pintar(){opciones('fM','Medidor en foto','Todos');opciones('fB','Bolsa en foto','Todas');if(window.vofAnaOpciones)window.vofAnaOpciones($('fAna'));var T=filtradas(),ok=A.filter(function(r){return res(r)==='OK'}).length,mal=A.length-ok;
  $('fK').innerHTML='<div><span>Revisadas</span><b>'+A.length+'</b></div><div><span>OK</span><b style="color:#1e9e55">'+ok+'</b></div><div><span>Para revisar</span><b style="color:#d9363e">'+mal+'</b></div>'+(RES['Actas sin instalación de medidor (no aplica)']?'<div><span>Sin instalación (no aplica)</span><b>'+esc(RES['Actas sin instalación de medidor (no aplica)'])+'</b></div>':'');
  $('fT').innerHTML='<thead><tr>'+COLS.map(function(c){return'<th>'+esc(tit(c))+'</th>'}).join('')+'<th>PDF</th><th>Manual</th></tr></thead><tbody>'+
   T.slice(0,800).map(function(r){var o=rv(r,'Orden'),m=FM[o];return'<tr'+(rv(r,'Liberada')?' class="flib" title="Orden LIBERADA '+esc(rv(r,'Liberada'))+'"':'')+'>'+COLS.map(function(c){var v=c==='Veredicto'?ver(r):rv(r,c);var nl=c==='Medidor en foto'?rv(r,'Medidor leído'):c==='Bolsa en foto'?rv(r,'Bolsa leída'):'';
@@ -83,7 +84,7 @@ async function cargar(manual){if(busy||!X.mcp())return;busy=true;
 window.fotMostrar=function(){if(!arr){arr=true;var M={};Object.keys(CF).forEach(function(k){(CF[k].f||[]).forEach(function(r){M[rv(r,'Orden')]=r})});
  if(Object.keys(M).length){A=Object.keys(M).map(function(o){return M[o]});pintar();$('fInfo').textContent='Mostrando lo último guardado… actualizando'}
  fmCargar();cargar(false);setInterval(function(){if(!sec.hidden&&!document.hidden)fmCargar()},120000);setInterval(function(){if(!sec.hidden&&!document.hidden)cargar(false)},120000)}else pintar()};
-$('fF').onchange=$('fM').onchange=$('fB').onchange=$('fQ').oninput=pintar;$('fAct').onclick=function(){cargar(true)};
+$('fAna').onchange=$('fF').onchange=$('fM').onchange=$('fB').onchange=$('fQ').oninput=pintar;$('fAct').onclick=function(){cargar(true)};
 sec.addEventListener('change',function(e){var s_=e.target.closest('.fman');if(s_)fmPon(s_.getAttribute('data-o'),s_.value)});
 sec.addEventListener('click',function(e){var b=e.target.closest('.fpdf');if(b&&window.novPdf)window.novPdf(b.getAttribute('data-o'))});
 $('fX').onclick=function(){var T=filtradas();if(!T.length){toast('No hay filas para exportar');return}

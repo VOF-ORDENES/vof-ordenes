@@ -3,8 +3,8 @@
 (function(){
 var $=function(i){return document.getElementById(i)};
 var GRUPOS={
-  ana:['nvA','kAna','rvAna','vAna'],                 // Analista
-  pro:['nvP','kPro','rPro','rsP'],            // Proceso (CAMPAÑA/PQR)
+  ana:['nvA','kAna','rvAna','vAna','rsAna','fAna','lgAna'],                 // Analista
+  pro:['nvP','kPro','rsP'],            // Proceso (CAMPAÑA/PQR)
   tec:['vTec','rvTec','rSTec']                // Técnico
 };
 var ID2G={};Object.keys(GRUPOS).forEach(function(g){GRUPOS[g].forEach(function(id){ID2G[id]=g})});
@@ -12,7 +12,7 @@ var EST={};try{EST=JSON.parse(localStorage.getItem('vof_filtros')||'{}')}catch(e
 var aplicando=false;
 function tiene(el,val){return val===''||[].some.call(el.options,function(o){return o.value===val})}
 function setSel(el,val){
-  if(!el||!tiene(el,val)||el.value===val)return;
+  if(!el||el.tagName!=='SELECT'||!tiene(el,val)||el.value===val)return;
   el.value=val;['input','change'].forEach(function(ev){el.dispatchEvent(new Event(ev,{bubbles:true}))});
 }
 function aplicarTodo(){aplicando=true;Object.keys(GRUPOS).forEach(function(g){
