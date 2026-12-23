@@ -24,7 +24,9 @@ var ALIAS={'INSTALACION CLTE NO PREPARADA':'INSTALACION CLIENTE NO PREPARADA','S
  'ADECUACION ACOMETIDA VARIACION VOLTAJE':'ADECUACION ACOMETIDA','INST MEDIDOR MASIVO':'INST MEDIDOR'};
 /* 22/12 (Yair): REVISADO REQUIERE NORMALIZACION vale lo mismo que REVISION SERVICIO MD CONFORME. Solo cuando la combinación
    (REVISADO + INST…) no está en la lista: si está, manda ese precio. */
-var VALE={'REVISADO REQUIERE NORMALIZACION CON MEDIDOR':'REVISION SERVICIO MD CONFORME','REVISADO REQUIERE NORMALIZACION SIN MEDIDOR':'REVISION SERVICIO MD CONFORME'};
+var VALE={'REVISADO REQUIERE NORMALIZACION CON MEDIDOR':'REVISION SERVICIO MD CONFORME','REVISADO REQUIERE NORMALIZACION SIN MEDIDOR':'REVISION SERVICIO MD CONFORME',
+ /* AV249 es INST. CAJA; caja y medidor es AV215 (como en AV215 + AV166 de la lista) */
+ 'INST CAJA Y MEDIDOR':'INSTALACION CAMBIO DE CAJA Y MEDIDOR MD'};
 function precioDe(k){return PS?(PS[k]||PS[VALE[k]]||0):0}
 /* renglones que son parte del trámite, no un trabajo que se pague: no se avisan como "sin precio" */
 function tramite(k){return /^X /.test(k)||/VISBLE|VISIBLE/.test(k)||/^(RETIRO DE MATERIAL MD|RETIRO MATERIAL SCR|USUARIO AGRESIVO|CLIENTE HA CANCELADO|OTRAS CAUSAS|PLAN ANOMALIAS DE LECTURA|EN RECLAMO|TOMA DE DATOS TIPO|TRANSFORMADOR NO IDENTIFICADO|FACTIBILIDAD|CONEXION RECHAZADA|SUMINISTRO NORMALIZADO|SUMINISTRO REQUIERE NORMALIZACION|TRABAJO CONCENTRADO|ACCESO IMPEDIDO|DIFICIL ACCESO|POSIBLE IRREGULARIDAD|CASA CERRADA|PEGADO DE MEDIDOR|CENSO CONSUMO)/.test(k)}
@@ -37,8 +39,10 @@ function leerPrecios(u){var wb=XLSX.read(u,{type:'array'}),A=XLSX.utils.sheet_to
  if(!Object.keys(S).length)throw new Error('la lista no trae valores');
  PS=S;PC=Object.keys(C).map(function(k){return C[k]}).sort(function(a,b){return b.v-a.v});CALC={}}
 async function precios(){if(PS||cargP)return;if(!X.mcp()||typeof XLSX==='undefined'){setTimeout(precios,1500);return}cargP=true;
- try{var es=function(f){return /^lista_de_precios\.xlsx$/i.test(f.title||'')},f=(await X.drLista(X.DR.res)).filter(es)[0];
-  if(!f&&window.vofPuente){var j=await window.vofPuente('listar',{carpeta:X.DR.res});f=(j.files||[]).filter(es)[0]}   /* todavía no está en el servidor: se busca en Drive */
+ try{var es=function(f){return /^lista_de_precios\.xlsx$/i.test(f.title||'')},f=null;
+  /* primero Drive (así un precio cambiado sale de una); si no responde, la copia del servidor */
+  if(window.vofPuente)try{f=((await window.vofPuente('listar',{carpeta:X.DR.res})).files||[]).filter(es)[0]}catch(e){}
+  if(!f)f=(await X.drLista(X.DR.res)).filter(es)[0];
   if(!f)PMSG='No encontré lista_de_precios.xlsx en VOF CAMP/RESULTADO: se muestran las órdenes, sin valores.';else{leerPrecios(await X.drBytes(f.id,[80,75]));PMSG=''}}
  catch(e){PMSG='No se pudo leer la lista de precios ('+((e&&e.message)||'sin conexión')+'). Se intenta otra vez en 20 segundos.';setTimeout(precios,20000)}
  cargP=false;if(!sec.hidden)pintar()}
