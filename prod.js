@@ -7,9 +7,10 @@ var sec=document.createElement('section');sec.id='tPro';sec.hidden=true;var ref=
 sec.innerHTML='<div class="nvh"><b>Producción por técnico</b><span class="mu" id="prInfo">Cargando…</span><span style="flex:1"></span>'+
  '<label>Analista <select id="prAna"><option value="">Todos</option></select></label>'+
  '<label>Proceso <select id="prP"><option value="">Todos</option><option>CAMPAÑA</option><option>PQR</option></select></label>'+
+ '<label>Brigada <select id="prB"><option value="">Todas</option><option value="L">Liviana</option><option value="P">Pesada</option><option value="M">Minicanasta</option><option value="-">Sin asignar</option></select></label>'+
  '<label>Ver <select id="prF"><option value="">Todas las órdenes</option><option value="irr">Con irregularidad</option><option value="sin">Con mano de obra sin precio</option></select></label>'+
  '<input type="search" id="prQ" placeholder="Buscar técnico, orden, NIC o mano de obra" style="min-width:250px">'+
- '<button class="b s" type="button" id="prX">⬇ Exportar Excel</button></div>'+
+ '<button class="b s" type="button" id="prCo">Copiar foto</button><button class="b s" type="button" id="prX">⬇ Exportar Excel</button></div>'+
  '<div class="nvk" id="prK"></div><div class="card"><div id="prFi" hidden></div><div class="gw" style="max-height:72vh"><table class="nvt" id="prT"></table></div>'+
  '<div id="prS"></div></div>';
 var st=document.createElement('style');st.textContent='#prT th{position:sticky;top:0;background:var(--bg,#14171a);z-index:2}#prT .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}#prT tr.pt{cursor:pointer}#prT tr.pt:hover td{background:color-mix(in srgb,var(--ac) 10%,transparent)}#prT tr.pt td:first-child b::before{content:"▸";display:inline-block;width:16px;color:var(--mu)}#prT tr.pt.ab td:first-child b::before{content:"▾"}'+
@@ -74,9 +75,9 @@ function irre(r){if(!/^S[IÍ]/i.test(rv(r,'Irregularidad AV341/AV342')))return''
 function rango(){var g=window.VOF_RANGO||{};return{d:(g.d||'').replace(/-/g,''),h:(g.h||g.d||'').replace(/-/g,'')}}
 function fk(f){var m=/(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(f);return m?m[3]+('0'+m[2]).slice(-2)+('0'+m[1]).slice(-2):''}
 function ft(k){return k?k.slice(6)+'/'+k.slice(4,6)+'/'+k.slice(0,4):''}
-function filas(){var A=base(),R=rango(),p=$('prP').value,mA=window.vofAnaMatch?window.vofAnaMatch($('prAna').value):null,q=n($('prQ').value),vis={},o=[];
+function filas(){var A=base(),R=rango(),p=$('prP').value,bg=$('prB').value,mA=window.vofAnaMatch?window.vofAnaMatch($('prAna').value):null,q=n($('prQ').value),vis={},o=[];
  A.forEach(function(r){var id=rv(r,'Orden');if(!id||vis[id])return;vis[id]=1;if(/^LIBERADA/i.test(rv(r,'Resultado')))return;var k=r._fk||fk(rv(r,'Fecha'));if(R.d&&k<R.d)return;if(R.h&&k>R.h)return;
-  if(p&&(p==='PQR')!==/PQR/i.test(rv(r,'Proceso')))return;var t=rv(r,'Técnico')||'(sin técnico)';if(mA&&!mA(t))return;
+  if(p&&(p==='PQR')!==/PQR/i.test(rv(r,'Proceso')))return;var t=rv(r,'Técnico')||'(sin técnico)';if(mA&&!mA(t))return;if(bg&&((window.vofBrig&&window.vofBrig(t))||'-')!==bg)return;
   if(q&&n(t+' '+id+' '+rv(r,'NIC')+' '+rv(r,'Mano de obra')).indexOf(q)<0)return;
   o.push({o:id,k:k,h:rv(r,'Hora').slice(0,5),nic:rv(r,'NIC'),t:t,p:rv(r,'Proceso'),to:rv(r,'Tipo Orden'),c:calc(rv(r,'Mano de obra')),i:irre(r),mo:r._mo||null})});return o}
 function pasa(x){var f=$('prF').value;return!f||(f==='irr'?!!x.i:x.c.f.length>0)}
@@ -93,22 +94,23 @@ function pct(i,t){return t?(Math.round(i/t*1000)/10).toLocaleString('es-CO')+'%'
 function efe(t){var e=EF[t]||{i:0,n:0};return pct(e.i,e.n)}
 function pintar(){if(window.vofAnaOpciones)window.vofAnaOpciones($('prAna'));var B=filas(),L=B.filter(pasa),R=rango(),f=$('prF').value;DAT=agrupar(L);EF={};B.forEach(function(x){var e=EF[x.t]||(EF[x.t]={i:0,n:0});e.n++;if(x.i)e.i++});
  var irr=B.filter(function(x){return x.i}).length,sin=B.filter(function(x){return x.c.f.length}).length,tot=L.reduce(function(a,x){return a+x.c.t},0),listo=VIVO||(window.rFilas&&window.rFilas().length),
-  al=VIVO?VIVO.t:mod(),FI=[$('prP').value?'solo '+$('prP').value:'',$('prAna').value?'analista '+$('prAna').value:'',f?(f==='irr'?'solo con irregularidad':'solo con mano de obra sin precio'):'',$('prQ').value.trim()?'búsqueda "'+$('prQ').value.trim()+'"':''].filter(Boolean);
+  al=VIVO?VIVO.t:mod(),FI=[$('prP').value?'solo '+$('prP').value:'',$('prB').value?($('prB').value==='-'?'técnicos sin brigada asignada':'brigada '+$('prB').selectedOptions[0].text):'',$('prAna').value?'analista '+$('prAna').value:'',f?(f==='irr'?'solo con irregularidad':'solo con mano de obra sin precio'):'',$('prQ').value.trim()?'búsqueda "'+$('prQ').value.trim()+'"':''].filter(Boolean);
  $('prFi').hidden=!FI.length;$('prFi').innerHTML=FI.length?'<span><b>Este total no es de todo:</b> '+esc(FI.join(', '))+'.</span><button type="button" class="b s" id="prTodo">Ver todo</button>':'';
  $('prInfo').textContent=!listo?'Cargando el resultado…':(R.d?'Corte del '+ft(R.d)+' al '+ft(R.h):'Todas las fechas')+(al?' · Datos de las '+new Date(al).toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'})+(new Date(al).toDateString()!==new Date().toDateString()?' del '+new Date(al).toLocaleDateString('es-CO'):''):'')+(PMSG?' · '+PMSG:!PS?' · Cargando la lista de precios…':'');
  $('prK').innerHTML='<div><span>Técnicos</span><b>'+DAT.length+'</b></div>'+window.vofTarjeta('','Órdenes',nu(B.length),'',!f)+(sin?window.vofTarjeta('sin','Sin precio en la lista',nu(sin),'#b45309',f==='sin'):'')+'<div title="Órdenes con irregularidad ÷ órdenes hechas"><span>Efectividad</span><b>'+pct(irr,B.length)+'</b></div><div><span>Valor</span><b style="color:#15803d">'+(PS?plata(tot):'—')+'</b></div>';
  $('prT').innerHTML=!DAT.length?'<tbody><tr><td class="mu" style="padding:14px">'+(listo?'No hay órdenes con estos filtros.':'Cargando…')+'</td></tr></tbody>':'<thead><tr><th>Técnico</th><th class="n" title="Órdenes con irregularidad ÷ órdenes que hizo">Efectividad</th><th class="n">Órdenes</th><th class="n">Valor</th></tr></thead><tbody>'+
-  DAT.map(function(g,i){var ab=ABI[g.t];return'<tr class="pt'+(ab?' ab':'')+'" data-i="'+i+'" tabindex="0" role="button" aria-expanded="'+!!ab+'"><td><b>'+esc(g.t)+'</b></td><td class="n"><b>'+efe(g.t)+'</b></td><td class="n">'+nu(g.l.length)+'</td><td class="n"><b>'+(PS?plata(g.v):'—')+'</b></td></tr>'+(ab?'<tr><td colspan="4" class="pdt">'+detalle(g)+'</td></tr>':'')}).join('')+
+  DAT.map(function(g,i){var ab=ABI[g.t];return'<tr class="pt'+(ab?' ab':'')+'" data-i="'+i+'" tabindex="0" role="button" aria-expanded="'+!!ab+'"><td><b>'+esc(g.t)+'</b>'+(window.vofBrigTag?window.vofBrigTag(g.t):'')+'</td><td class="n"><b>'+efe(g.t)+'</b></td><td class="n">'+nu(g.l.length)+'</td><td class="n"><b>'+(PS?plata(g.v):'—')+'</b></td></tr>'+(ab?'<tr><td colspan="4" class="pdt">'+detalle(g)+'</td></tr>':'')}).join('')+
   '<tr class="tot"><td>Total'+(FI.length?' ('+esc(FI.join(', '))+')':'')+'</td><td class="n">'+pct(irr,B.length)+'</td><td class="n">'+nu(L.length)+'</td><td class="n">'+(PS?plata(tot):'—')+'</td></tr></tbody>';
  var F=PS?faltan(L):[];$('prS').innerHTML=(F.length?'<details><summary>Manos de obra que no están en la lista de precios ('+F.length+')</summary><p class="mu" style="margin:6px 0 0;font-size:12px">Lo que falta suma $ 0. Agrégalo a lista_de_precios.xlsx (VOF CAMP/RESULTADO) y el total se corrige solo.</p><table><tr><th>Mano de obra</th><th>Órdenes</th></tr>'+F.map(function(x){return'<tr><td>'+esc(x[0])+'</td><td>'+x[1]+'</td></tr>'}).join('')+'</table></details>':'')+
   '<p class="mu" style="margin:10px 2px 0;font-size:12px">Clic en un técnico para ver sus órdenes. <b>Efectividad</b>: órdenes con irregularidad ÷ órdenes que hizo. <b>Valor</b>: Air-e, de tu lista_de_precios.xlsx; lo que va en gris no tiene precio en esa lista.</p>'}
 $('prT').onclick=function(e){var m=e.target.closest('[data-mas]');if(m){var t=m.getAttribute('data-mas');LIM[t]=(LIM[t]||150)+300;pintar();return}var tr=e.target.closest('tr.pt');if(!tr)return;var g=DAT[+tr.getAttribute('data-i')];ABI[g.t]=!ABI[g.t];pintar()};
 $('prT').onkeydown=function(e){if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('pt')){e.preventDefault();var i=e.target.getAttribute('data-i');e.target.click();var x=$('prT').querySelector('tr.pt[data-i="'+i+'"]');if(x)x.focus()}};
 $('prK').onclick=function(e){var k=e.target.closest('[data-kf]');if(!k)return;var v=k.getAttribute('data-kf');$('prF').value=$('prF').value===v?'':v;pintar()};
-$('prAna').onchange=$('prP').onchange=$('prF').onchange=pintar;var tq;$('prQ').oninput=function(){clearTimeout(tq);tq=setTimeout(pintar,200)};
+$('prAna').onchange=$('prB').onchange=$('prP').onchange=$('prF').onchange=pintar;var tq;$('prQ').oninput=function(){clearTimeout(tq);tq=setTimeout(pintar,200)};
 document.addEventListener('vofrango',function(){if(!sec.hidden)pintar()});
+document.addEventListener('vofbrigadas',function(){if(!sec.hidden)pintar()});
 document.addEventListener('vofdatos',function(){if(!sec.hidden)pintar()});
-$('prFi').onclick=function(e){if(!e.target.closest('#prTodo'))return;$('prF').value='';$('prQ').value='';['prP','prAna'].forEach(function(i){var x=$(i);if(x.value){x.value='';x.dispatchEvent(new Event('change',{bubbles:true}))}});pintar()};
+$('prFi').onclick=function(e){if(!e.target.closest('#prTodo'))return;$('prF').value='';$('prQ').value='';$('prB').value='';['prP','prAna'].forEach(function(i){var x=$(i);if(x.value){x.value='';x.dispatchEvent(new Event('change',{bubbles:true}))}});pintar()};
 setInterval(function(){if(sec.hidden||document.hidden)return;vivo();precios()},60000);
 $('prX').onclick=function(){if(typeof XLSX==='undefined')return;if(!DAT.length){toast('No hay filas para exportar',true);return}
  var wb=XLSX.utils.book_new(),fmt=function(ws,c){var R=XLSX.utils.decode_range(ws['!ref']);for(var r=1;r<=R.e.r;r++){var x=ws[XLSX.utils.encode_cell({r:r,c:c})];if(x&&x.t==='n')x.z='"$" #,##0'}};
@@ -116,12 +118,19 @@ $('prX').onclick=function(){if(typeof XLSX==='undefined')return;if(!DAT.length){
  DAT.forEach(function(g){g.l.forEach(function(x){var b=[g.t,ft(x.k),x.h,x.o,x.nic,x.p,x.to];(x.mo||x.c.l.map(function(y){return{d:y.d,v:''}})).forEach(function(y){P.push(b.concat([y.d]))});
   O.push(b.concat([x.i?'SÍ':'NO',x.i,x.c.l.map(function(y){return y.d+(y.v==null?' (sin precio)':': '+plata(y.v))}).join(' | '),x.c.t]))})});
  var hoja=function(n,A,w,c){var a=XLSX.utils.aoa_to_sheet(A);a['!cols']=w.map(function(x){return{wch:x}});a['!autofilter']={ref:a['!ref']};c.forEach(function(k){fmt(a,k)});XLSX.utils.book_append_sheet(wb,a,n)};
- hoja('Por técnico',[['Técnico','Efectividad','Órdenes','Valor']].concat(DAT.map(function(g){var e=EF[g.t];return[g.t,e&&e.n?e.i/e.n:0,g.l.length,g.v]})),[36,12,10,20],[3]);
+ hoja('Por técnico',[['Técnico','Efectividad','Órdenes','Valor','Brigada']].concat(DAT.map(function(g){var e=EF[g.t];return[g.t,e&&e.n?e.i/e.n:0,g.l.length,g.v,window.vofBrigNom?window.vofBrigNom(g.t):'']})),[36,12,10,20,14],[3]);
  (function(w){var R=XLSX.utils.decode_range(w['!ref']);for(var q=1;q<=R.e.r;q++)w[XLSX.utils.encode_cell({r:q,c:1})].z='0.0%'})(wb.Sheets['Por técnico']);
  hoja('Por orden',O,[32,11,7,12,10,11,8,12,50,70,18],[10]);
  hoja('Manos de obra',P,[32,11,7,12,10,11,8,60],[]);
  var F=faltan(DAT.reduce(function(o,g){return o.concat(g.l)},[]));if(F.length)XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Mano de obra sin precio en la lista','Órdenes']].concat(F)),'Sin precio');
  XLSX.writeFile(wb,'produccion_tecnicos.xlsx')};
 window.proMostrar=function(){precios();vivo();setTimeout(vivo,5000);if(window.rFilas&&!window.rFilas().length&&window.rIniciar)window.rIniciar();pintar();var i=0,t=setInterval(function(){if(sec.hidden||++i>40){clearInterval(t);return}if(window.rFilas&&window.rFilas().length){clearInterval(t);pintar()}},1500)};
-window._proDatos=function(){return DAT};
+window._proDatos=function(){return DAT};window._proCargar=vivo;
+/* técnicos con órdenes en los últimos 45 días, para Configuración > Brigadas */
+window._proTecs=function(){var d=new Date(Date.now()-45*864e5),m=d.getFullYear()+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2),o={};base().forEach(function(r){if((r._fk||fk(rv(r,'Fecha')))>=m)o[rv(r,'Técnico')]=1});return Object.keys(o)};
+$('prCo').onclick=function(){if(!PS||!DAT.length){toast(DAT.length?'Todavía se está cargando la lista de precios.':'No hay técnicos para la foto con estos filtros.',true);return}
+ var R=rango(),si=0,sn=0,al=VIVO?VIVO.t:mod(),fx=$('prFi').hidden?'':$('prFi').querySelector('span').textContent.replace(/^[^:]*:\s*/,'').replace(/\.$/,'');
+ var F=DAT.map(function(g){var e=EF[g.t]||{i:0,n:0};si+=e.i;sn+=e.n;return{t:g.t,n:g.l.length,v:g.v,e:pct(e.i,e.n),ei:e.i,en:e.n}});
+ window.vofFotoProd({filas:F,n:F.reduce(function(a,x){return a+x.n},0),v:F.reduce(function(a,x){return a+x.v},0),ef:pct(si,sn),pct:pct,filtro:fx?fx.charAt(0).toUpperCase()+fx.slice(1):'',
+  fecha:(R.d?(R.d===R.h?ft(R.d):ft(R.d)+' al '+ft(R.h)):'Todas las fechas')+(al?', corte '+new Date(al).toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'}):''),archivo:R.d?R.d+(R.d===R.h?'':'_'+R.h):'todo'})};
 })();

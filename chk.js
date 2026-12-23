@@ -648,6 +648,7 @@ function todosTecs(){var t={};(ORD.length?ORD:(window.rFilas?window.rFilas():[])
  ANAS.forEach(function(a){(a.tecs||[]).forEach(function(x){t[x]=1})});return Object.keys(t).sort()}
 var CFG='est',ABIERTO=-1;
 function cfgPintar(){var b=document.getElementById('cfgBox');if(!b||CFG==='est')return;
+ if(CFG==='bri'){if(window.vofBrigCfg)window.vofBrigCfg(b);return}
  if(CFG==='chk'){b.innerHTML='<p class="mu sm">Ítems que se revisan en cada orden, en este orden. Se guarda en la nube para todo el equipo. Quitar un ítem no borra lo que ya se marcó en órdenes viejas.</p>'+
   ITEMS.map(function(t,i){return'<div class="cfr"><span class="cfn">'+(i+1)+'</span><input data-ren="'+i+'" value="'+esc(t[1])+'" aria-label="Nombre del ítem">'+
    '<button type="button" data-up="'+i+'" title="Subir"'+(i?'':' disabled')+'>↑</button><button type="button" data-dn="'+i+'" title="Bajar"'+(i<ITEMS.length-1?'':' disabled')+'>↓</button><button type="button" data-del="'+i+'" title="Quitar" class="cfx">✕</button></div>'}).join('')+
@@ -665,7 +666,7 @@ function cfgPintar(){var b=document.getElementById('cfgBox');if(!b||CFG==='est')
 function montarCfg(){var pan=document.getElementById('estPan');if(!pan){setTimeout(montarCfg,300);return}if(document.getElementById('cfgTabs'))return;
  var eh=pan.querySelector('.eh b');if(eh)eh.textContent='Configuración';
  var tabs=document.createElement('div');tabs.className='tabs';tabs.id='cfgTabs';
- tabs.innerHTML='<button type="button" data-c="est" class="on">Estilos</button><button type="button" data-c="chk">Checklist</button><button type="button" data-c="ana">Analistas</button>';
+ tabs.innerHTML='<button type="button" data-c="est" class="on">Estilos</button><button type="button" data-c="chk">Checklist</button><button type="button" data-c="ana">Analistas</button><button type="button" data-c="bri">Brigadas</button>';
  var box=document.createElement('div');box.id='cfgBox';box.style.display='none';
  var est=[].slice.call(pan.children).filter(function(x){return!x.classList.contains('eh')});
  pan.insertBefore(tabs,pan.children[1]);pan.appendChild(box);
