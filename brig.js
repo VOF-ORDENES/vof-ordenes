@@ -88,8 +88,10 @@ async function copiar(){if(!UL)return;decir('Copiando…');
  try{await navigator.clipboard.write([new ClipboardItem({'image/png':UL.b})]);decir('Foto copiada. Abre el chat de WhatsApp y pégala con Ctrl + V.')}
  catch(e){decir('Este navegador no dejó copiarla. Dale a Descargar y adjúntala en WhatsApp.')}}
 window.vofFotoProd=async function(D){if(!D.filas.length){toast('No hay técnicos para la foto con estos filtros.',true);return}
+ /* se abre de una y sin la foto anterior: nunca se queda a la vista (ni se dice "copiada") una que no es */
+ if(UL)URL.revokeObjectURL(UL.url);UL=null;modal();decir('Armando la foto…');document.getElementById('pfI').removeAttribute('src');document.getElementById('pfS').hidden=true;MOD.hidden=false;
  try{if(document.fonts&&document.fonts.load)await Promise.race([Promise.all(['400','500','600','700'].map(function(p){return document.fonts.load(p+' 24px Inter')})),new Promise(function(r){setTimeout(r,800)})])}catch(e){}
- var c=dibujar(D),b=await new Promise(function(r){c.toBlob(r,'image/png')});if(!b){toast('No se pudo armar la foto.',true);return}
- if(UL)URL.revokeObjectURL(UL.url);UL={b:b,url:URL.createObjectURL(b),nom:'produccion_'+D.archivo+'.png'};UL.f=new File([b],UL.nom,{type:'image/png'});
- modal();decir('Copiando…');document.getElementById('pfI').src=UL.url;document.getElementById('pfS').hidden=!(navigator.canShare&&navigator.canShare({files:[UL.f]}));MOD.hidden=false;document.getElementById('pfC').focus();await copiar()};
+ var c=dibujar(D),u=atob(c.toDataURL('image/png').split(',')[1]),a=new Uint8Array(u.length);for(var i=0;i<u.length;i++)a[i]=u.charCodeAt(i);   /* toBlob a veces se demora varios segundos */
+ var b=new Blob([a],{type:'image/png'});UL={b:b,url:URL.createObjectURL(b),nom:'produccion_'+D.archivo+'.png'};UL.f=new File([b],UL.nom,{type:'image/png'});
+ document.getElementById('pfI').src=UL.url;document.getElementById('pfS').hidden=!(navigator.canShare&&navigator.canShare({files:[UL.f]}));document.getElementById('pfC').focus();await copiar()};
 })();
