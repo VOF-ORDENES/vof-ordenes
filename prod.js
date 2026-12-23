@@ -19,7 +19,13 @@ function n(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'
 function plata(v){return'$ '+Math.round(v).toLocaleString('es-CO')}
 function nu(v){return v.toLocaleString('es-CO')}
 /* mismas actividades con otro nombre en SIPREM */
-var ALIAS={'INSTALACION CLTE NO PREPARADA':'INSTALACION CLIENTE NO PREPARADA','SUSPENSION DEL SERVICIO AEREA BT':'SUSPENSION DEL SERVICIO RED BT','SUSP AEREA BT CON RETIRO ACOMETIDA':'SUSPENSION DEL SERVICIO RED BT CON RETIRO DE ACOMETIDA'};
+var ALIAS={'INSTALACION CLTE NO PREPARADA':'INSTALACION CLIENTE NO PREPARADA','SUSPENSION DEL SERVICIO AEREA BT':'SUSPENSION DEL SERVICIO RED BT','SUSP AEREA BT CON RETIRO ACOMETIDA':'SUSPENSION DEL SERVICIO RED BT CON RETIRO DE ACOMETIDA',
+ /* 22/12 (Yair): valen lo mismo que estas */
+ 'ADECUACION ACOMETIDA VARIACION VOLTAJE':'ADECUACION ACOMETIDA','INST MEDIDOR MASIVO':'INST MEDIDOR'};
+/* 22/12 (Yair): REVISADO REQUIERE NORMALIZACION vale lo mismo que REVISION SERVICIO MD CONFORME. Solo cuando la combinación
+   (REVISADO + INST…) no está en la lista: si está, manda ese precio. */
+var VALE={'REVISADO REQUIERE NORMALIZACION CON MEDIDOR':'REVISION SERVICIO MD CONFORME','REVISADO REQUIERE NORMALIZACION SIN MEDIDOR':'REVISION SERVICIO MD CONFORME'};
+function precioDe(k){return PS?(PS[k]||PS[VALE[k]]||0):0}
 /* renglones que son parte del trámite, no un trabajo que se pague: no se avisan como "sin precio" */
 function tramite(k){return /^X /.test(k)||/VISBLE|VISIBLE/.test(k)||/^(RETIRO DE MATERIAL MD|RETIRO MATERIAL SCR|USUARIO AGRESIVO|CLIENTE HA CANCELADO|OTRAS CAUSAS|PLAN ANOMALIAS DE LECTURA|EN RECLAMO|TOMA DE DATOS TIPO|TRANSFORMADOR NO IDENTIFICADO|FACTIBILIDAD|CONEXION RECHAZADA|SUMINISTRO NORMALIZADO|SUMINISTRO REQUIERE NORMALIZACION|TRABAJO CONCENTRADO|ACCESO IMPEDIDO|DIFICIL ACCESO|POSIBLE IRREGULARIDAD|CASA CERRADA|PEGADO DE MEDIDOR|CENSO CONSUMO)/.test(k)}
 var PS=null,PC=[],PMSG='',cargP=false,CALC={},DAT=[],ABI={},LIM={};
@@ -37,9 +43,9 @@ async function precios(){if(PS||cargP)return;if(!X.mcp()||typeof XLSX==='undefin
  catch(e){PMSG='No se pudo leer la lista de precios ('+((e&&e.message)||'sin conexión')+'). Se intenta otra vez en 20 segundos.';setTimeout(precios,20000)}
  cargP=false;if(!sec.hidden)pintar()}
 /* primero las combinaciones de la lista (REVISADO… + INST…), que tienen un solo precio; después lo que quede, uno por uno */
-function calc(m){if(CALC[m])return CALC[m];var it=[],nom={};m.split('|').forEach(function(x){x=x.trim();var k=n(x);if(!k)return;k=ALIAS[k]||k;if(it.indexOf(k)<0){it.push(k);nom[k]=x}});
+function calc(m){if(CALC[m])return CALC[m];var it=[],nom={};m.split('|').forEach(function(x){x=x.trim();var k=n(x);if(!k)return;if(!(PS&&PS[k]))k=ALIAS[k]||k;if(it.indexOf(k)<0){it.push(k);nom[k]=x}});
  var L=[],q=it.slice(),fal=[];PC.forEach(function(c){if(c.p.every(function(x){return q.indexOf(x)>=0})){L.push({d:c.p.map(function(x){return nom[x]}).join(' + '),v:c.v});q=q.filter(function(x){return c.p.indexOf(x)<0})}});
- q.forEach(function(k){if(PS&&PS[k])L.push({d:nom[k],v:PS[k]});else if(!tramite(k)){L.push({d:nom[k],v:null});if(PS)fal.push(nom[k])}});
+ q.forEach(function(k){if(precioDe(k))L.push({d:nom[k],v:precioDe(k)});else if(!tramite(k)){L.push({d:nom[k],v:null});if(PS)fal.push(nom[k])}});
  return CALC[m]={l:L,t:L.reduce(function(a,x){return a+(x.v||0)},0),f:fal}}
 function irre(r){if(!/^S[IÍ]/i.test(rv(r,'Irregularidad AV341/AV342')))return'';var u=function(k){var s={};return rv(r,k).split(/\s*\|\s*/).filter(function(x){return x&&!s[x]&&(s[x]=1)}).join(' · ')};
  var g=u('IRREGULARIDAD'),t=u('TIPO DE IRRE');if(/^(NO SE VALIDA|SIN ACTA|SIN ANOMAL.A|LIBERADA)?$/i.test(g))g='';return t&&g?t+' ('+g+')':t||g||'No se ha leído cuál en el acta'}
