@@ -22,11 +22,38 @@ function guardar(){cola=cola.then(async function(){var d=X.db(),va=Object.assign
  .catch(function(){toast('No se pudo guardar la brigada en la nube. Se intenta otra vez en 15 segundos.',true);clearTimeout(TG);TG=setTimeout(guardar,15000)})}
 function tecs(){var o={};(window._proTecs?window._proTecs():[]).forEach(function(t){if(t)o[k(t)]=t});Object.keys(B).forEach(function(t){if(!o[t])o[t]=t});return Object.keys(o).sort().map(function(x){return o[x]})}
 
+/* ---------- SUPERVISOR DE CADA TÉCNICO (23/12, Yair) ----------
+   Automático: el último que lo tuvo como "brigada asignada" en sus auditorías (RESULTADO/supervisores.json, lo arma la corrida).
+   Si se escoge uno a mano en Configuración, ese manda (cfg/supervisores en la nube). '-' = sin supervisor. */
+var SA={},SL=[],SM={},SX=[],SP={},SPX=[],STG=0,TS0='';
+try{var c0=JSON.parse(localStorage.getItem('vof_supervisores')||'{}');SA=c0.a||{};SL=c0.l||[];SM=c0.m||{};SX=c0.x||[]}catch(e){}
+window.vofSup=function(t){var x=k(t),v=SM[x]||SA[x]||'';return v==='-'?'':v};
+window.vofSups=function(){var o={};SL.concat(SX,Object.keys(SM).map(function(x){return SM[x]})).forEach(function(s){if(s&&s!=='-')o[s]=1});return Object.keys(o).sort()};
+window.vofPorSup=function(a,b){return a===b?0:!a?1:!b?-1:a.localeCompare(b)};
+function sAvisar(){try{localStorage.setItem('vof_supervisores',JSON.stringify({a:SA,l:SL,m:SM,x:SX}))}catch(e){}document.dispatchEvent(new Event('vofbrigadas'));pintarLista()}
+function sEncima(){Object.keys(SP).forEach(function(t){if(SP[t])SM[t]=SP[t];else delete SM[t]});SPX.forEach(function(n){if(SX.indexOf(n)<0)SX.push(n)})}
+async function sBajar(){var d=X.db();if(!d)return;var r=await d.doc('cfg/supervisores').get();if(r.exists){var v=r.data()||{};SM=v.m||{};SX=v.x||[]}sEncima()}
+async function sAuto(){try{var f=(await X.drLista(X.DR.res)).filter(function(x){return(x.title||'').toLowerCase()==='supervisores.json'})[0];if(!f)return;var fm=f.id+String(f.modifiedTime);if(fm===TS0)return;
+  var j=JSON.parse(new TextDecoder().decode(await X.drBytes(f.id,[123])));SA={};Object.keys(j.tec||{}).forEach(function(t){SA[k(t)]=j.tec[t]});SL=j.sup||[];TS0=fm;sAvisar()}catch(e){}}
+function sCargar(n){if(!X.db()||!X.mcp()){if((n||0)<30)setTimeout(function(){sCargar((n||0)+1)},2000);return}sAuto();cola=cola.then(sBajar).then(sAvisar,function(){})}
+sCargar();setInterval(function(){if(!document.hidden&&X.mcp())sAuto()},600000);
+function sPoner(t,v){SP[k(t)]=v;sEncima();if(!v)delete SM[k(t)];sAvisar();clearTimeout(STG);STG=setTimeout(sGuardar,700)}
+function sGuardar(){cola=cola.then(async function(){var d=X.db(),va=Object.assign({},SP),vx=SPX.slice();if(!Object.keys(va).length&&!vx.length)return;if(!d)throw 0;await sBajar();
+  await d.doc('cfg/supervisores').set({m:SM,x:SX,t:Date.now()});Object.keys(va).forEach(function(t){if(SP[t]===va[t])delete SP[t]});SPX=SPX.filter(function(n){return vx.indexOf(n)<0});sAvisar()})
+ .catch(function(){toast('No se pudo guardar el supervisor en la nube. Se intenta otra vez en 15 segundos.',true);clearTimeout(STG);STG=setTimeout(sGuardar,15000)})}
+function sLista(t){var x=k(t),m=SM[x]||'',a=SA[x]||'';return'<select data-brs="'+esc(t)+'" aria-label="Supervisor de '+esc(t)+'"><option value="">'+(a?esc(a)+' (automático)':'Escoge el supervisor')+'</option>'+
+ window.vofSups().map(function(s){return'<option value="'+esc(s)+'"'+(m===s?' selected':'')+'>'+esc(s)+'</option>'}).join('')+'<option value="-"'+(m==='-'?' selected':'')+'>Sin supervisor</option></select>'}
+document.addEventListener('change',function(e){var t=e.target;if(!t.getAttribute||!t.hasAttribute('data-brs'))return;var n=t.getAttribute('data-brs');sPoner(n,t.value);
+ [].forEach.call(document.querySelectorAll('[data-brs]'),function(x){if(x.getAttribute('data-brs')===n)x.focus()})});
+function sAgregar(){var i=document.getElementById('brN'),n=k(i.value);if(!n)return;if(window.vofSups().some(function(s){return k(s)===n})){toast('Ese supervisor ya está en la lista.',true);return}
+ SPX.push(n);sEncima();i.value='';sAvisar();clearTimeout(STG);STG=setTimeout(sGuardar,700);toast(n+' ya sale en la lista de supervisores')}
+
 /* ---------- Configuración > Brigadas ---------- */
 var st=document.createElement('style');st.textContent='#brL{display:flex;flex-direction:column;gap:6px;margin-top:8px}.brr{border:1px solid var(--ln);border-radius:9px;padding:8px 9px}.brr b{display:block;font-size:12.5px;margin-bottom:6px;overflow-wrap:anywhere}'+
  '.brs{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:5px}#cfgBox .brs button,#cfgBox .brf button{font:inherit;font-size:12px;padding:6px 4px;border-radius:7px;border:1px solid var(--ln);background:transparent;color:var(--tx);cursor:pointer}'+
  '#cfgBox .brs button[aria-pressed=true]{color:#fff;font-weight:700;border-color:transparent}#cfgBox .brf{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}#cfgBox .brf button{padding:5px 9px}#cfgBox .brf button.on{border-color:var(--ac);color:var(--ac);font-weight:700}'+
  '#estPan #cfgBox #brQ{flex:none;height:auto;min-height:36px;margin:0;width:100%;box-sizing:border-box;font:inherit;font-size:13px;padding:8px 10px;border-radius:9px;border:1px solid var(--ln);background:var(--card);color:var(--tx)}'+
+ '#cfgBox select[data-brs]{width:100%;box-sizing:border-box;margin-top:6px;font:inherit;font-size:12px;padding:6px 8px;border-radius:7px;border:1px solid var(--ln);background:var(--card);color:var(--tx)}.brh{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:700;color:var(--ac);padding:10px 2px 2px;border-bottom:2px solid var(--ac)}#cfgBox .brh.no{color:var(--er);border-color:var(--er)}#estPan #cfgBox .bra{flex:none;display:flex;gap:6px;margin-top:12px}#estPan #cfgBox .bra input{flex:1;min-width:0;border-radius:7px;padding:7px 9px}'+
  '.brt{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:700;color:#fff;vertical-align:1px}'+
  '#cfgTabs.tabs button{padding-left:4px;padding-right:4px;min-width:0}'+
  '#pfM{position:fixed;inset:0;z-index:99999;background:rgba(10,15,25,.62);display:flex;align-items:center;justify-content:center;padding:18px}#pfM[hidden]{display:none}#pfM .pfw{background:#fff;color:#111827;border-radius:16px;max-width:min(940px,96vw);max-height:94vh;display:flex;flex-direction:column;overflow:hidden}'+
@@ -34,12 +61,13 @@ var st=document.createElement('style');st.textContent='#brL{display:flex;flex-di
  '#pfM button:focus-visible{outline:3px solid #2563eb;outline-offset:2px}#pfM .pfi{overflow:auto;padding:14px;background:#e5e7eb}#pfM img{display:block;width:100%;height:auto;border-radius:8px}';document.head.appendChild(st);
 function cuenta(T){var c={L:0,P:0,M:0,'-':0};T.forEach(function(t){c[window.vofBrig(t)||'-']++});return c}
 function pintarLista(){var L=document.getElementById('brL');if(!L)return;var T=tecs(),c=cuenta(T),q=k(Q);
- document.getElementById('brF').innerHTML=[['','Todos',T.length]].concat(TIPOS.map(function(t){return[t[0],t[1],c[t[0]]]}),[['-','Sin asignar',c['-']]]).map(function(x){return'<button type="button" data-brf="'+x[0]+'" class="'+(VER===x[0]?'on':'')+'">'+x[1]+' '+x[2]+'</button>'}).join('');
- var F=T.filter(function(t){return(!q||k(t).indexOf(q)>=0)&&(!VER||(window.vofBrig(t)||'-')===VER)});
- L.innerHTML=F.length?F.map(function(t){var v=window.vofBrig(t);return'<div class="brr"><b>'+esc(t)+'</b><div class="brs" role="group" aria-label="Brigada de '+esc(t)+'">'+TIPOS.map(function(x){var on=v===x[0];return'<button type="button" data-brt="'+esc(t)+'" data-brv="'+x[0]+'" aria-pressed="'+on+'"'+(on?' style="background:'+COL[x[0]]+'"':'')+'>'+x[1]+'</button>'}).join('')+'</div></div>'}).join(''):'<p class="mu sm">'+(T.length?'No hay técnicos con ese filtro.':'Cargando la lista de técnicos…')+'</p>'}
-window.vofBrigCfg=function(b){if(!document.getElementById('brL')){b.innerHTML='<p class="mu sm">Escoge el tipo de brigada de cada técnico. Se guarda en la nube para todo el equipo. Toca otra vez el mismo botón para quitarlo.</p><input type="search" id="brQ" placeholder="Buscar técnico" aria-label="Buscar técnico"><div class="brf" id="brF"></div><div id="brL"></div>';
-  Q='';document.getElementById('brQ').oninput=function(){Q=this.value;pintarLista()};
-  if(window._proCargar)window._proCargar().then(pintarLista);cargar()}pintarLista()};
+ document.getElementById('brF').innerHTML=[['','Todos',T.length]].concat(TIPOS.map(function(t){return[t[0],t[1],c[t[0]]]}),[['-','Sin brigada',c['-']],['s','Sin supervisor',T.filter(function(t){return!window.vofSup(t)}).length]]).map(function(x){return'<button type="button" data-brf="'+x[0]+'" class="'+(VER===x[0]?'on':'')+'">'+x[1]+' '+x[2]+'</button>'}).join('');
+ var F=T.filter(function(t){return(!q||(k(t)+' '+k(window.vofSup(t))).indexOf(q)>=0)&&(!VER||(VER==='s'?!window.vofSup(t):(window.vofBrig(t)||'-')===VER))}),ant=null,cu={};
+ F.forEach(function(t){var s=window.vofSup(t);cu[s]=(cu[s]||0)+1});F.sort(function(a,b){return window.vofPorSup(window.vofSup(a),window.vofSup(b))||k(a).localeCompare(k(b))});
+ L.innerHTML=F.length?F.map(function(t){var v=window.vofBrig(t),s=window.vofSup(t),h=s===ant?'':'<div class="brh'+(s?'':' no')+'"><span>'+esc(s||'Sin supervisor')+'</span><span>'+cu[s]+'</span></div>';ant=s;return h+'<div class="brr"><b>'+esc(t)+'</b><div class="brs" role="group" aria-label="Brigada de '+esc(t)+'">'+TIPOS.map(function(x){var on=v===x[0];return'<button type="button" data-brt="'+esc(t)+'" data-brv="'+x[0]+'" aria-pressed="'+on+'"'+(on?' style="background:'+COL[x[0]]+'"':'')+'>'+x[1]+'</button>'}).join('')+'</div>'+sLista(t)+'</div>'}).join(''):'<p class="mu sm">'+(T.length?'No hay técnicos con ese filtro.':'Cargando la lista de técnicos…')+'</p>'}
+window.vofBrigCfg=function(b){if(!document.getElementById('brL')){b.innerHTML='<p class="mu sm">Escoge la brigada y el supervisor de cada técnico. Se guarda solo para todo el equipo. El supervisor automático es el último que lo tuvo asignado en sus auditorías; si escoges otro, queda el tuyo.</p><input type="search" id="brQ" placeholder="Buscar técnico o supervisor" aria-label="Buscar técnico o supervisor"><div class="brf" id="brF"></div><div id="brL"></div><div class="bra"><input id="brN" placeholder="Nombre de otro supervisor" aria-label="Nombre de otro supervisor"><button type="button" id="brNA">Agregar</button></div>';
+  Q='';document.getElementById('brNA').onclick=sAgregar;document.getElementById('brN').onkeydown=function(e){if(e.key==='Enter')sAgregar()};document.getElementById('brQ').oninput=function(){Q=this.value;pintarLista()};
+  if(window._proCargar)window._proCargar().then(pintarLista);cargar();sCargar()}pintarLista()};
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-brt],[data-brf]');if(!t)return;
  if(t.hasAttribute('data-brf')){VER=t.getAttribute('data-brf');pintarLista();return}
  var n=t.getAttribute('data-brt'),v=t.getAttribute('data-brv');poner([n],window.vofBrig(n)===v?'':v);
@@ -51,12 +79,13 @@ function titulo(s){return String(s).toLowerCase().replace(/(^|[\s.'-])(\S)/g,fun
 function plata(v){return'$ '+Math.round(v).toLocaleString('es-CO')}
 function dibujar(D){
  var FU='Inter,"Segoe UI",Roboto,Arial,sans-serif',R=[],G={};
- D.filas.forEach(function(f){var b=window.vofBrig(f.t)||'-';(G[b]=G[b]||[]).push(f)});
- var ord=['L','P','M','-'].filter(function(b){return G[b]}),agrupa=ord.length>1||(ord.length===1&&ord[0]!=='-'),i=0;
- ord.forEach(function(b){var l=G[b];if(agrupa)R.push({g:NOM[b]||'Sin tipo de brigada',c:COL[b]||'#475569',n:l.length,o:l.reduce(function(a,x){return a+x.n},0),v:l.reduce(function(a,x){return a+x.v},0),e:l.reduce(function(a,x){return a+x.ei},0),en:l.reduce(function(a,x){return a+x.en},0)});l.forEach(function(f){R.push(f)})});
- var dos=R.length>32,H=dos?46:50,CW=dos?860:1000,M=40,GAP=40,W=dos?CW*2+GAP+M*2:CW+M*2,mitad=dos?Math.ceil(R.length/2):R.length;
- if(dos&&R[mitad-1].g)mitad--;                                    /* que un título de brigada no quede solo al final */
- var cols=dos?[R.slice(0,mitad),R.slice(mitad)]:[R],cab=236+(D.filtro?38:0),alto=Math.max.apply(null,cols.map(function(c){return c.length})),A=cab+44+alto*H+26+66+30;
+ D.filas.forEach(function(f){var b=window.vofSup(f.t);(G[b]=G[b]||[]).push(f)});
+ var ord=Object.keys(G).sort(window.vofPorSup),agrupa=ord.length>1||(ord.length===1&&!!ord[0]),pil=D.filas.some(function(f){return window.vofBrig(f.t)}),i=0,CB={L:'Liviana',P:'Pesada',M:'Minican.'};
+ ord.forEach(function(b){var l=G[b];if(agrupa)R.push({g:b?titulo(b):'Sin supervisor',c:b?'#1f5f8b':'#475569',n:l.length,o:l.reduce(function(a,x){return a+x.n},0),v:l.reduce(function(a,x){return a+x.v},0),e:l.reduce(function(a,x){return a+x.ei},0),en:l.reduce(function(a,x){return a+x.en},0)});l.forEach(function(f){R.push(f)})});
+ var dos=R.length>32,H=dos?46:50,CW=(dos?860:1000)+(pil?96:0),M=40,GAP=40,W=dos?CW*2+GAP+M*2:CW+M*2,mitad=dos?Math.ceil(R.length/2):R.length;
+ if(dos&&R[mitad-1].g)mitad--;                                    /* que un título de supervisor no quede solo al final */
+ var cols=dos?[R.slice(0,mitad),R.slice(mitad)]:[R];if(dos&&agrupa&&!cols[1][0].g){var ug=cols[0].filter(function(f){return f.g}).pop();cols[1].unshift({g:ug.g+', sigue',c:ug.c,sg:1})}
+ var cab=236+(D.filtro?38:0),alto=Math.max.apply(null,cols.map(function(c){return c.length})),A=cab+44+alto*H+26+66+30;
  var c=document.createElement('canvas');c.width=W;c.height=A;var x=c.getContext('2d');
  function T(s,px,y,t,p,co,al,max){t=t||24;var ss=String(s);do{x.font=(p||400)+' '+t+'px '+FU;if(!max||x.measureText(ss).width<=max||t<=20)break;t--}while(1);
   if(max&&x.measureText(ss).width>max){while(ss.length>3&&x.measureText(ss+'…').width>max)ss=ss.slice(0,-1);ss=ss.trim()+'…'}x.fillStyle=co||'#0f172a';x.textAlign=al||'left';x.textBaseline='middle';x.fillText(ss,px,y)}
@@ -67,11 +96,11 @@ function dibujar(D){
  var K=[['Técnicos',D.filas.length],['Órdenes',D.n.toLocaleString('es-CO')],['Efectividad',D.ef],['Valor',plata(D.v)]],kw=(W-M*2)/4.6,kx=M;
  K.forEach(function(q,j){T(q[0],kx,y+36,22,500,'#475569');T(q[1],kx,y+74,36,700,j===3?'#166534':'#0f172a');kx+=j===0?kw*.95:j===1?kw*.95:kw*1.15});
  y=cab-24;
- cols.forEach(function(col,ci){var L=M+ci*(CW+GAP),E=L+CW,cv=E-14,co=E-(dos?212:240),ce=E-(dos?316:366),nx=L+(dos?52:60),yy=y;
-  x.fillStyle='#e2e8f0';x.fillRect(L,yy,CW,44);T('Técnico',nx,yy+23,20,700,'#334155');T('Efectiv.',ce,yy+23,20,700,'#334155','right');T('Órdenes',co,yy+23,20,700,'#334155','right');T('Valor',cv,yy+23,20,700,'#334155','right');yy+=44;
+ cols.forEach(function(col,ci){var L=M+ci*(CW+GAP),E=L+CW,cv=E-14,co=E-(dos?212:240),ce=E-(dos?316:366),nx=L+(dos?52:60),nn=nx+(pil?100:0),yy=y;
+  x.fillStyle='#e2e8f0';x.fillRect(L,yy,CW,44);T('Técnico',nn,yy+23,20,700,'#334155');T('Efectiv.',ce,yy+23,20,700,'#334155','right');T('Órdenes',co,yy+23,20,700,'#334155','right');T('Valor',cv,yy+23,20,700,'#334155','right');yy+=44;
   col.forEach(function(f,j){var m=yy+H/2+1;
-   if(f.g){x.fillStyle=f.c;x.fillRect(L,yy,CW,H);T(f.g+' ('+f.n+')',L+14,m,25,700,'#ffffff','left',ce-L-120);T(D.pct(f.e,f.en),ce,m,24,700,'#ffffff','right');T(f.o,co,m,24,700,'#ffffff','right');T(plata(f.v),cv,m,24,700,'#ffffff','right')}
-   else{f.i=f.i||++i;if(j%2){x.fillStyle='#f4f7fa';x.fillRect(L,yy,CW,H)}T(f.i,L+(dos?38:44),m,20,500,'#64748b','right');T(titulo(f.t),nx,m,25,600,'#0f172a','left',ce-nx-(dos?92:100));T(f.e,ce,m,25,600,'#0f172a','right');T(f.n,co,m,25,600,'#0f172a','right');T(plata(f.v),cv,m,25,700,'#166534','right')}
+   if(f.g){x.fillStyle=f.c;x.fillRect(L,yy,CW,H);if(f.sg)T(f.g,L+14,m,25,700,'#ffffff','left',CW-40);else{T(f.g+' ('+f.n+')',L+14,m,25,700,'#ffffff','left',ce-L-120);T(D.pct(f.e,f.en),ce,m,24,700,'#ffffff','right');T(f.o,co,m,24,700,'#ffffff','right');T(plata(f.v),cv,m,24,700,'#ffffff','right')}}
+   else{f.i=f.i||++i;if(j%2){x.fillStyle='#f4f7fa';x.fillRect(L,yy,CW,H)}T(f.i,L+(dos?38:44),m,20,500,'#64748b','right');if(pil){var bt=window.vofBrig(f.t);if(bt){caja(nx,yy+H/2-14,90,28,14,COL[bt]);T(CB[bt],nx+45,m,17,700,'#ffffff','center')}}T(titulo(f.t),nn,m,25,600,'#0f172a','left',ce-nn-(dos?92:100));T(f.e,ce,m,25,600,'#0f172a','right');T(f.n,co,m,25,600,'#0f172a','right');T(plata(f.v),cv,m,25,700,'#166534','right')}
    x.fillStyle='#dbe2ea';x.fillRect(L,yy+H-1,CW,1);yy+=H})});
  var yt=y+44+alto*H+26;caja(M,yt,W-M*2,66,12,'#123a5a');T('TOTAL',M+22,yt+34,30,700,'#ffffff');T(D.n.toLocaleString('es-CO')+' órdenes    '+D.ef+' efectividad    '+plata(D.v),W-M-22,yt+34,30,700,'#ffffff','right');
  return c}
