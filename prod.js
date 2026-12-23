@@ -31,7 +31,7 @@ var VALE={'REVISADO REQUIERE NORMALIZACION CON MEDIDOR':'REVISION SERVICIO MD CO
 function precioDe(k){return PS?(PS[k]||PS[VALE[k]]||0):0}
 /* renglones que son parte del trámite, no un trabajo que se pague: no se avisan como "sin precio" */
 function tramite(k){return /^X /.test(k)||/VISBLE|VISIBLE/.test(k)||/^(RETIRO DE MATERIAL MD|RETIRO MATERIAL SCR|USUARIO AGRESIVO|CLIENTE HA CANCELADO|OTRAS CAUSAS|PLAN ANOMALIAS DE LECTURA|EN RECLAMO|TOMA DE DATOS TIPO|TRANSFORMADOR NO IDENTIFICADO|FACTIBILIDAD|CONEXION RECHAZADA|SUMINISTRO NORMALIZADO|SUMINISTRO REQUIERE NORMALIZACION|TRABAJO CONCENTRADO|ACCESO IMPEDIDO|DIFICIL ACCESO|POSIBLE IRREGULARIDAD|CASA CERRADA|PEGADO DE MEDIDOR|CENSO CONSUMO)/.test(k)}
-var PS=null,PC=[],PMSG='',cargP=false,PMOD='',PREV=0,VIVO=null,VT=0,CALC={},DAT=[],ABI={},LIM={};
+var MM={},PS=null,PC=[],PMSG='',cargP=false,PMOD='',PREV=0,VIVO=null,VT=0,CALC={},DAT=[],ABI={},LIM={};
 function leerPrecios(u){var wb=XLSX.read(u,{type:'array'}),A=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''}),h=(A[0]||[]).map(n),
   id=h.findIndex(function(x){return /^DESCRIP/.test(x)}),iv=h.findIndex(function(x){return /^(VALOR|PRECIO)/.test(x)});if(id<0)id=1;if(iv<0)iv=2;
  var S={},C={};A.slice(1).forEach(function(r){var d=String(r[id]||''),v=r[iv];if(typeof v!=='number')v=parseFloat(String(v).replace(/[^\d,.-]/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'));if(!d.trim()||!(v>0))return;
@@ -40,6 +40,8 @@ function leerPrecios(u){var wb=XLSX.read(u,{type:'array'}),A=XLSX.utils.sheet_to
  /* AV215+AV312 trae un solo nombre en la lista: se arma como combinación */
  var cj=S['INST DE CAJA MEDIDOR MD Y ADECUACION DE ACOMETIDA'];if(cj){var pj=['INST CAJA Y MEDIDOR','ADECUACION ACOMETIDA'],kj=pj.slice().sort().join('+');if(!C[kj])C[kj]={p:pj,v:cj}}
  if(!Object.keys(S).length)throw new Error('la lista no trae valores');
+ /* MY y MN (adecuación mayor y menor de minicanasta): el valor va en la celda de al lado */
+ MM={};A.forEach(function(f){f.forEach(function(x,i){var t=n(x);if((t==='MY'||t==='MN')&&typeof f[i+1]==='number'&&f[i+1]>0)MM[t]=Math.round(f[i+1])})});
  PS=S;PC=Object.keys(C).map(function(k){return C[k]}).sort(function(a,b){return b.v-a.v});CALC={}}
 /* se vuelve a mirar cada 5 minutos: si cambiaron la lista en Drive, los totales se corrigen solos */
 async function precios(){if(cargP||(PS&&Date.now()-PREV<300000))return;if(!X.mcp()||typeof XLSX==='undefined'){setTimeout(precios,1500);return}cargP=true;var igual=false;
@@ -70,6 +72,14 @@ function calc(m){if(CALC[m])return CALC[m];var it=[],nom={};m.split('|').forEach
  var L=[],q=it.slice(),fal=[];PC.forEach(function(c){if(c.p.every(function(x){return q.indexOf(x)>=0})){L.push({d:c.p.map(function(x){return nom[x]}).join(' + '),v:c.v});q=q.filter(function(x){return c.p.indexOf(x)<0})}});
  q.forEach(function(k){if(precioDe(k))L.push({d:nom[k],v:precioDe(k)});else if(!tramite(k)){L.push({d:nom[k],v:null});if(PS)fal.push(nom[k])}});
  return CALC[m]={l:L,t:L.reduce(function(a,x){return a+(x.v||0)},0),f:fal}}
+/* MINICANASTA (23/12, Yair): cada orden vale UNA adecuación, mayor (MY) o menor (MN). Es menor cuando lo único que hizo fue
+   adecuación de acometida (sola o por variación de voltaje), daño inexistente o inspección MD conforme; lo demás es mayor.
+   REVISADO REQUIERE NORMALIZACION no decide: solo acompaña al trabajo. */
+var MENOR={'ADECUACION ACOMETIDA':1,'ADECUACION ACOMETIDA VARIACION VOLTAJE':1,'DANO INEXISTENTE':1,'INSPECCION SERVICIO MD CONFORME':1};
+function calcMini(m){var c='M|'+m;if(CALC[c])return CALC[c];var v={},it=m.split('|').map(function(x){return x.trim()}).filter(function(x){var k=n(x);return k&&!tramite(k)&&!v[k]&&(v[k]=1)}),
+ w=it.filter(function(x){return!/^REVISADO REQUIERE/.test(n(x))});if(!w.length)w=it;if(!w.length)return CALC[c]={l:[],t:0,f:[],a:''};
+ var a=w.every(function(x){return MENOR[n(x)]})?'MN':'MY',p=MM[a]||null,d=(a==='MY'?'Adecuación MAYOR: ':'Adecuación menor: ')+w.join(' + ');
+ return CALC[c]={l:[{d:d,v:p}],t:p||0,f:PS&&!p?['Adecuación '+(a==='MY'?'mayor (MY)':'menor (MN)')]:[],a:a}}
 function irre(r){if(!/^S[IÍ]/i.test(rv(r,'Irregularidad AV341/AV342')))return'';var u=function(k){var s={};return rv(r,k).split(/\s*\|\s*/).filter(function(x){return x&&!s[x]&&(s[x]=1)}).join(' · ')};
  var g=u('IRREGULARIDAD'),t=u('TIPO DE IRRE');if(/^(NO SE VALIDA|SIN ACTA|SIN ANOMAL.A|LIBERADA)?$/i.test(g))g='';return t&&g?t+' ('+g+')':t||g||'No se ha leído cuál en el acta'}
 function rango(){var g=window.VOF_RANGO||{};return{d:(g.d||'').replace(/-/g,''),h:(g.h||g.d||'').replace(/-/g,'')}}
@@ -79,7 +89,7 @@ function filas(){var A=base(),R=rango(),p=$('prP').value,bg=$('prB').value,mA=wi
  A.forEach(function(r){var id=rv(r,'Orden');if(!id||vis[id])return;vis[id]=1;if(/^LIBERADA/i.test(rv(r,'Resultado')))return;var k=r._fk||fk(rv(r,'Fecha'));if(R.d&&k<R.d)return;if(R.h&&k>R.h)return;
   if(p&&(p==='PQR')!==/PQR/i.test(rv(r,'Proceso')))return;var t=rv(r,'Técnico')||'(sin técnico)';if(mA&&!mA(t))return;if(bg&&((window.vofBrig&&window.vofBrig(t))||'-')!==bg)return;
   if(q&&n(t+' '+id+' '+rv(r,'NIC')+' '+rv(r,'Mano de obra')).indexOf(q)<0)return;
-  o.push({o:id,k:k,h:rv(r,'Hora').slice(0,5),nic:rv(r,'NIC'),t:t,p:rv(r,'Proceso'),to:rv(r,'Tipo Orden'),c:calc(rv(r,'Mano de obra')),i:irre(r),mo:r._mo||null})});return o}
+  o.push({o:id,k:k,h:rv(r,'Hora').slice(0,5),nic:rv(r,'NIC'),t:t,p:rv(r,'Proceso'),to:rv(r,'Tipo Orden'),c:(window.vofBrig&&window.vofBrig(t)==='M'?calcMini:calc)(rv(r,'Mano de obra')),i:irre(r),mo:r._mo||null})});return o}
 function pasa(x){var f=$('prF').value;return!f||(f==='irr'?!!x.i:x.c.f.length>0)}
 function agrupar(L){var T={};L.forEach(function(x){var g=T[x.t]||(T[x.t]={t:x.t,l:[],irr:0,v:0,s:0});g.l.push(x);if(x.i)g.irr++;if(x.c.f.length)g.s++;g.v+=x.c.t;});
  return Object.keys(T).map(function(k){T[k].l.sort(function(a,b){return(a.k+a.h).localeCompare(b.k+b.h)});return T[k]}).sort(function(a,b){return b.v-a.v||b.l.length-a.l.length})}
@@ -102,7 +112,7 @@ function pintar(){if(window.vofAnaOpciones)window.vofAnaOpciones($('prAna'));var
   DAT.map(function(g,i){var ab=ABI[g.t];return'<tr class="pt'+(ab?' ab':'')+'" data-i="'+i+'" tabindex="0" role="button" aria-expanded="'+!!ab+'"><td><b>'+esc(g.t)+'</b>'+(window.vofBrigTag?window.vofBrigTag(g.t):'')+'</td><td class="n"><b>'+efe(g.t)+'</b></td><td class="n">'+nu(g.l.length)+'</td><td class="n"><b>'+(PS?plata(g.v):'—')+'</b></td></tr>'+(ab?'<tr><td colspan="4" class="pdt">'+detalle(g)+'</td></tr>':'')}).join('')+
   '<tr class="tot"><td>Total'+(FI.length?' ('+esc(FI.join(', '))+')':'')+'</td><td class="n">'+pct(irr,B.length)+'</td><td class="n">'+nu(L.length)+'</td><td class="n">'+(PS?plata(tot):'—')+'</td></tr></tbody>';
  var F=PS?faltan(L):[];$('prS').innerHTML=(F.length?'<details><summary>Manos de obra que no están en la lista de precios ('+F.length+')</summary><p class="mu" style="margin:6px 0 0;font-size:12px">Lo que falta suma $ 0. Agrégalo a lista_de_precios.xlsx (VOF CAMP/RESULTADO) y el total se corrige solo.</p><table><tr><th>Mano de obra</th><th>Órdenes</th></tr>'+F.map(function(x){return'<tr><td>'+esc(x[0])+'</td><td>'+x[1]+'</td></tr>'}).join('')+'</table></details>':'')+
-  '<p class="mu" style="margin:10px 2px 0;font-size:12px">Clic en un técnico para ver sus órdenes. <b>Efectividad</b>: órdenes con irregularidad ÷ órdenes que hizo. <b>Valor</b>: Air-e, de tu lista_de_precios.xlsx; lo que va en gris no tiene precio en esa lista.</p>'}
+  '<p class="mu" style="margin:10px 2px 0;font-size:12px">Clic en un técnico para ver sus órdenes. <b>Efectividad</b>: órdenes con irregularidad ÷ órdenes que hizo. <b>Valor</b>: Air-e, de tu lista_de_precios.xlsx; lo que va en gris no tiene precio en esa lista. <b>Minicanasta</b>: cada orden vale una adecuación mayor (MY) o menor (MN) de esa misma lista.</p>'}
 $('prT').onclick=function(e){var m=e.target.closest('[data-mas]');if(m){var t=m.getAttribute('data-mas');LIM[t]=(LIM[t]||150)+300;pintar();return}var tr=e.target.closest('tr.pt');if(!tr)return;var g=DAT[+tr.getAttribute('data-i')];ABI[g.t]=!ABI[g.t];pintar()};
 $('prT').onkeydown=function(e){if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('pt')){e.preventDefault();var i=e.target.getAttribute('data-i');e.target.click();var x=$('prT').querySelector('tr.pt[data-i="'+i+'"]');if(x)x.focus()}};
 $('prK').onclick=function(e){var k=e.target.closest('[data-kf]');if(!k)return;var v=k.getAttribute('data-kf');$('prF').value=$('prF').value===v?'':v;pintar()};
