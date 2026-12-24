@@ -22,14 +22,19 @@ function acoCargar(){jsonRes('acometida_fotos.json',function(j){ACO=j});jsonRes(
 function acoOk(r){var a=ACO[rv(r,'Orden')];return !!(a&&(a.a||a.m))}   /* el acta trae cable/anclaje o la acometida es aportada/URE */
 function fmLista(r){var ok=acoOk(r);return rv(r,'Detalle').split(/\s*[|;\n]\s*/).filter(function(x){return /\bR01 Falta|\bA06\b/.test(x)&&!(ok&&/ACOMETIDA|A06/i.test(x))})}
 function vacio(v){return !v||/^(NO|N\/A|NA|-|0|OK|CUMPLE|SIN NOVEDAD)$/i.test(v)}
-/* MT y CT (23/12, Yair): son una letra con números (R7262, A015252). NV, NS, 0, 99999, 11111, puros números o vacío es como no ponerlos.
+/* MT y CT (23/12, Yair): son una letra con números (R7262, A015252). NV, N.V, NS, NB, NO POSIBLE, 0, 99999, 11111 o vacío es como no ponerlos. Puros números: se valida.
    En TO154, TO157, TO280, TO826 y TO836 son obligatorios: sale como novedad en rojo. En las demás solo se avisa en amarillo. */
-function codOk(v){v=String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return /[A-Z]/.test(v)&&(v.match(/\d/g)||[]).length>=3&&!/^[A-Z]*(0+|9{3,}|1{4,})[A-Z]*$/.test(v)}
-function mtct(r){if(r._mtc!=null)return r._mtc;if(r.MT===undefined&&r.CT===undefined)return'';var m=codOk(r.MT),c=codOk(r.CT);return m&&c?'':!m&&!c?'Sin MT y CT':m?'Falta CT':'Falta MT'}
+/* el dato sale del comentario completo, porque a veces va con espacio ("A 32984", "NO POSI"); SIPREM lo corta a 7 letras */
+function mtVal(r,k){var m=(k==='CT'?/\bCT:\s*(.*?)\s*(?:,|;|MT:|\s{2,}|$)/:/\bMT:\s*(.*?)\s*(?:,|;|TL:|CENSO|\s{2,}|$)/).exec(rv(r,'Observación'));return m&&m[1]?m[1]:rv(r,k)}
+/* 'ok' letra con números · 'val' puros números que no son relleno · 'no' lo demás (NV, N.V, NS, NO POSI, 99999, 0, vacío…) */
+function codEst(v){v=String(v||'').toUpperCase().replace(/[^A-ZÑ0-9]/g,'');if(/^[A-ZÑ]*(0+|9{3,}|1{4,})[A-ZÑ]*$/.test(v))return'no';if(/^\d{3,}$/.test(v))return/^[09]+$|^(\d)\1*$/.test(v)?'no':'val';return/[A-ZÑ]/.test(v)&&(v.match(/\d/g)||[]).length>=3?'ok':'no'}
+function mtct(r){if(r._mtc!=null)return r._mtc;if(r.MT===undefined&&r.CT===undefined)return'';var m=codEst(mtVal(r,'MT')),c=codEst(mtVal(r,'CT'));
+ if(m==='no'&&c==='no')return'Sin MT y CT';if(m==='no')return c==='val'?'Falta MT y validar CT':'Falta MT';if(c==='no')return m==='val'?'Falta CT y validar MT':'Falta CT';
+ return m==='val'&&c==='val'?'Validar CT y MT':m==='val'?'Validar MT':c==='val'?'Validar CT':''}
 function mtObl(r){return /(^|\D)(154|157|280|826|836)(\D|$)/.test(rv(r,'Tipo Orden'))}
 function mtTag(r){var x=mtct(r);return x&&!mtObl(r)?'<span class="nv mtav">'+x+'</span>':''}
-function mtDet(r){var x=mtct(r);if(!x)return'';return'<div class="nvc nvo'+(mtObl(r)?' mtob':'')+'"><b>'+x+(mtObl(r)?' (obligatorio)':'')+'</b><span>'+esc('MT: '+(rv(r,'MT')||'vacío')+', CT: '+(rv(r,'CT')||'vacío'))+'</span></div>'}
-function novs(r){var n=[];var mt_=mtct(r);if(mt_&&mtObl(r))n.push(['otr',mt_,'mtob']);
+function mtDet(r){var x=mtct(r);if(!x)return'';return'<div class="nvc nvo'+(mtObl(r)&&!/^Validar/.test(x)?' mtob':'')+'"><b>'+x+(mtObl(r)?' (obligatorio)':'')+'</b><span>'+esc('MT: '+(mtVal(r,'MT')||'vacío')+', CT: '+(mtVal(r,'CT')||'vacío'))+'</span></div>'}
+function novs(r){var n=[];var mt_=mtct(r);if(mt_&&mtObl(r))n.push(['otr',mt_,/^Validar/.test(mt_)?'mtav':'mtob']);
  if(si(rv(r,'APLICA PARE')))n.push(['sol','Se necesita PARE']);
  if(si(rv(r,'SE NECESITA VIDEO')))n.push(['sol',si(rv(r,'LO SUBIÓ AL APLICATIVO'))?'Se necesita video (ya lo subió)':'Se solicita video: no lo subió']);
   if(si(rv(r,'APOYO CARRO CANASTA')))n.push(['sol','Se necesita apoyo carro canasta']);
