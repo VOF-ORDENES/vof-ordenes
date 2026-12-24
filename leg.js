@@ -6,7 +6,7 @@ var X=window.VOFX;if(!X)return;var $=X.$,esc=X.esc,toast=X.toast,drBytes=X.drByt
 var sec=document.createElement('section');sec.id='tLeg';sec.hidden=true;var ref=$('tCri');ref.parentNode.insertBefore(sec,ref);
 sec.innerHTML='<div class="nvh"><b>Legalizadas</b><span class="mu" id="lgInfo">Buscando el reporte del robot legalizador…</span><span style="flex:1"></span>'+
  '<label>Analista <select id="lgAna"><option value="">Todos</option></select></label>'+
- '<label>Estado <select id="lgF"><option value="">Todas</option><option value="PENDIENTE">Pendientes</option><option value="LEGALIZADA">Legalizadas</option><option value="ERROR">Error</option><option value="NO ESTABA">No estaba</option></select></label>'+
+ '<label>Estado <select id="lgF"><option value="">Todas</option><option value="PENDIENTE">Pendientes</option><option value="LEGALIZADA">Legalizadas</option><option value="ERROR">Error</option><option value="VALIDAR LEGALIZACIÓN">Validar legalización</option><option value="NO ESTABA">No estaba</option></select></label>'+
  '<input type="search" id="lgQ" placeholder="Buscar orden, NIC o técnico" style="min-width:210px">'+
  '<button class="b s" type="button" id="lgAct">⟳ Actualizar</button><button class="b s" type="button" id="lgX">⬇ Exportar Excel</button></div>'+
  '<div class="nvk" id="lgK"></div>'+
@@ -17,14 +17,14 @@ var COLS=['Orden','NIC','Tipo OS','Técnico','Fecha acta','Hora fin','Hora de le
 var A=[],meta={id:'',mod:''},busy=false,FR={d:'',h:''};
 function rv(r,k){var v=r[k];return v==null?'':String(v).trim()}
 function fk(f){var m=/(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(f);return m?m[3]+('0'+m[2]).slice(-2)+('0'+m[1]).slice(-2):''}
-function res(r){var v=(rv(r,'Estado')||rv(r,'Resultado')).toUpperCase();return v==='NO ESTABA'?v:/FALLIDA|ERROR/.test(v)?'ERROR':/EXITOSA|LEGALIZADA/.test(v)?'LEGALIZADA':/PROGRAMADA|PENDIENTE|SIMULADA/.test(v)?'PENDIENTE':v}
+function res(r){var v=(rv(r,'Estado')||rv(r,'Resultado')).toUpperCase();return v==='NO ESTABA'||/^VALIDAR/.test(v)?v:/FALLIDA|ERROR/.test(v)?'ERROR':/EXITOSA|LEGALIZADA/.test(v)?'LEGALIZADA':/PROGRAMADA|PENDIENTE|SIMULADA/.test(v)?'PENDIENTE':v}
 function filtrar(sinEst){var f=sinEst?'':$('lgF').value,q=($('lgQ').value||'').toLowerCase(),mA=(window.vofAnaMatch?window.vofAnaMatch($('lgAna').value):null);
  return A.filter(function(r){var k=fk(rv(r,'Hora legalizada'))||fk(rv(r,'Fecha acta'));
   if(FR.d&&k&&k<FR.d)return false;if(FR.h&&k&&k>FR.h)return false;
   if(f&&res(r)!==f)return false;
   if(mA&&!mA(rv(r,'Técnico')))return false;if(q&&(rv(r,'Orden')+' '+rv(r,'NIC')+' '+rv(r,'Técnico')).toLowerCase().indexOf(q)<0)return false;return true})}
 function pintar(){if(window.vofAnaOpciones)window.vofAnaOpciones($('lgAna'));var T=filtrar(),B=filtrar(true),f=$('lgF').value,n=function(e){return B.filter(function(r){return res(r)===e}).length};
- $('lgK').innerHTML=[['','Total',B.length,''],['PENDIENTE','Pendientes',n('PENDIENTE'),'#b45309'],['LEGALIZADA','Legalizadas',n('LEGALIZADA'),'#15803d'],['ERROR','Error',n('ERROR'),'#dc2626'],['NO ESTABA','No estaba',n('NO ESTABA'),'']].map(function(k){return window.vofTarjeta(k[0],k[1],k[2],k[3],f===k[0])}).join('');
+ $('lgK').innerHTML=[['','Total',B.length,''],['PENDIENTE','Pendientes',n('PENDIENTE'),'#b45309'],['LEGALIZADA','Legalizadas',n('LEGALIZADA'),'#15803d'],['ERROR','Error',n('ERROR'),'#dc2626'],['VALIDAR LEGALIZACIÓN','Validar legalización',n('VALIDAR LEGALIZACIÓN'),'#6d28d9'],['NO ESTABA','No estaba',n('NO ESTABA'),'']].map(function(k){return window.vofTarjeta(k[0],k[1],k[2],k[3],f===k[0])}).join('');
  if(!T.length){$('lgT').innerHTML='<tbody><tr><td class="mu" style="padding:14px">'+(A.length?'Nada con este filtro.':'Todavía no hay órdenes en el reporte del robot.')+'</td></tr></tbody>';return}
  $('lgT').innerHTML='<thead><tr>'+COLS.map(function(c){return'<th>'+esc(c)+'</th>'}).join('')+'</tr></thead><tbody>'+
   T.slice(0,1000).map(function(r){return'<tr>'+COLS.map(function(c){var v=rv(r,c);
