@@ -36,7 +36,7 @@ var SRV=SRV_MODO?location.origin:'https://vof-ordenes.duckdns.org',SRV_CLAVE='',
 try{if(!SRV_MODO)SRV_CLAVE=localStorage.getItem('vof_srv_clave')||''}catch(e){}
 SRV_PROPIA=!!SRV_CLAVE;if(!SRV_CLAVE)SRV_CLAVE=CLAVE;window.vofSrvModo=SRV_MODO;   /* sin clave propia del servidor se prueba con la del equipo: una sola contraseña */
 var SRV_DIR={'1jU_HN4gxf3tzOAeyxKnxpwQ6xah7T8PF':'RESULTADO','19opjY75bx_G5XCfeF72Vyd3dLfKgttIJ':'CAMBIOS REALIZADOS',
- '1EuXjhfuWCKHaDk1sWxoQWWlHvi5RqyFQ':'VIDEOS','18b0gbG_MGH0YKDzOBpgmHR210RjlmZDV':'VALIDACION DE FOTOS','1f7547-bKMRGK0Sp6afxRHkr3jWl9IO9K':'RESULTADO/legalizadas'};
+ '1EuXjhfuWCKHaDk1sWxoQWWlHvi5RqyFQ':'VIDEOS','18b0gbG_MGH0YKDzOBpgmHR210RjlmZDV':'VALIDACION DE FOTOS','1f7547-bKMRGK0Sp6afxRHkr3jWl9IO9K':'RESULTADO/legalizadas','15VtXoRfVCENQN6k5TAhoSV1iy3e-wlfZ':'RESULTADO/stock'};
 var SRV_ID={},SRV_OFF=0,SRV_EST=SRV_CLAVE?'':'sin';   /* SRV_ID: nombre de carpeta -> id de Drive (para volver al puente) */
 Object.keys(SRV_DIR).forEach(function(k){SRV_ID[SRV_DIR[k]]=k});
 async function srvGet(ruta){

@@ -6,9 +6,9 @@
 <title>VOF Órdenes – Verificador SIPREM</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%231d7a46%27/%3E%3Ctext x=%2732%27 y=%2742%27 font-family=%27Arial%27 font-weight=%27700%27 font-size=%2722%27 fill=%27white%27 text-anchor=%27middle%27%3EVOF%3C/text%3E%3C/svg%3E">
 <script src="config.js"></script>
-<script src="gh.js?v=20261222d"></script>
-<script src="rol.js?v=20261221b"></script>
-<script src="portada.js?v=20261221b"></script>
+<script src="gh.js?v=20261224a"></script>
+<script src="rol.js?v=20261224a"></script>
+<script src="portada.js?v=20261224a"></script>
 <script src="srv.js?v=20261220c"></script>
 <link rel="stylesheet" href="gh.css?v=20261220c">
 <link rel="stylesheet" href="portada.css?v=20261221a">
@@ -168,6 +168,7 @@ textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(
  <button type="button" role="tab" data-t="lib" aria-selected="false">Liberadas</button>
  <button type="button" role="tab" data-t="leg" aria-selected="false">Legalizadas</button>
  <button type="button" role="tab" data-t="pro" aria-selected="false">Producción</button>
+ <button type="button" role="tab" data-t="stk" aria-selected="false">Stock de técnico</button>
  <button type="button" role="tab" data-t="cri" aria-selected="false" hidden>Criterios</button>
 </nav>
 
@@ -1254,7 +1255,7 @@ $('fTec').onchange=$('fTip').onchange=filtrar;
 $('fRes').onclick=function(e){var b=e.target.closest('button');if(!b)return;resF=b.getAttribute('data-r');[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});filtrar()};
 $('tb').onclick=function(e){var r=e.target.closest('tr[data-id]');if(r)detalle(r.getAttribute('data-id'))};
 $('tb').onkeydown=function(e){if(e.key==='Enter'){var r=e.target.closest('tr[data-id]');if(r)detalle(r.getAttribute('data-id'))}};
-function ir(t){if(t==='val'||t==='chk'||t==='fot'||t==='cri')t='nov';if(!window.vofEsCoord&&(t==='aud'||t==='cri'))t='nov';TAB=t;$('tRes').hidden=t!=='res';if(t==='res'&&window.rTiene&&window.rTiene())window.rPintar();$('tVal').hidden=t!=='val';$('tOrd').hidden=t!=='ord';$('tHis').hidden=t!=='his';if($('tChk')){$('tChk').hidden=t!=='chk';if(t==='chk'&&window.kMostrar)window.kMostrar()}if($('tVid')){$('tVid').hidden=t!=='vid';if(t==='vid'&&window.vMostrar)window.vMostrar()}if(t==='his'&&!HC.archivo)hCargar(false);if(t==='res'&&window.rRefrescar)setTimeout(window.rRefrescar,0);if($('tLib')){$('tLib').hidden=t!=='lib';if(t==='lib'&&window.libMostrar)window.libMostrar()}if($('tFot')){$('tFot').hidden=t!=='fot';if(t==='fot'&&window.fotMostrar)window.fotMostrar()}if($('tRsm')){$('tRsm').hidden=t!=='rsm';if(t==='rsm'&&window.rsmMostrar)window.rsmMostrar()}if($('tNov')){$('tNov').hidden=t!=='nov';if(t==='nov'&&window.novMostrar)window.novMostrar()}if($('tAud')){$('tAud').hidden=t!=='aud';if(t==='aud'&&window.audMostrar)window.audMostrar()}if($('tLeg')){$('tLeg').hidden=t!=='leg';if(t==='leg'&&window.legMostrar)window.legMostrar()}if($('tPro')){$('tPro').hidden=t!=='pro';if(t==='pro'&&window.proMostrar)window.proMostrar()}if($('tRev')){$('tRev').hidden=t!=='rev';if(t==='rev'&&window.revMostrar)window.revMostrar()}$('tCri').hidden=t!=='cri';
+function ir(t){if(t==='val'||t==='chk'||t==='fot'||t==='cri')t='nov';if(!window.vofEsCoord&&(t==='aud'||t==='cri'))t='nov';if(t==='stk'&&!window.vofEsCoord&&!window.vofEsSup)t='nov';if(window.vofEsSup&&(t==='his'||t==='leg'))t='nov';TAB=t;$('tRes').hidden=t!=='res';if(t==='res'&&window.rTiene&&window.rTiene())window.rPintar();$('tVal').hidden=t!=='val';$('tOrd').hidden=t!=='ord';$('tHis').hidden=t!=='his';if($('tChk')){$('tChk').hidden=t!=='chk';if(t==='chk'&&window.kMostrar)window.kMostrar()}if($('tVid')){$('tVid').hidden=t!=='vid';if(t==='vid'&&window.vMostrar)window.vMostrar()}if(t==='his'&&!HC.archivo)hCargar(false);if(t==='res'&&window.rRefrescar)setTimeout(window.rRefrescar,0);if($('tLib')){$('tLib').hidden=t!=='lib';if(t==='lib'&&window.libMostrar)window.libMostrar()}if($('tFot')){$('tFot').hidden=t!=='fot';if(t==='fot'&&window.fotMostrar)window.fotMostrar()}if($('tRsm')){$('tRsm').hidden=t!=='rsm';if(t==='rsm'&&window.rsmMostrar)window.rsmMostrar()}if($('tNov')){$('tNov').hidden=t!=='nov';if(t==='nov'&&window.novMostrar)window.novMostrar()}if($('tAud')){$('tAud').hidden=t!=='aud';if(t==='aud'&&window.audMostrar)window.audMostrar()}if($('tLeg')){$('tLeg').hidden=t!=='leg';if(t==='leg'&&window.legMostrar)window.legMostrar()}if($('tPro')){$('tPro').hidden=t!=='pro';if(t==='pro'&&window.proMostrar)window.proMostrar()}if($('tStk')){$('tStk').hidden=t!=='stk';if(t==='stk'&&window.stkMostrar)window.stkMostrar()}if($('tRev')){$('tRev').hidden=t!=='rev';if(t==='rev'&&window.revMostrar)window.revMostrar()}$('tCri').hidden=t!=='cri';
  [].forEach.call($('tabs').children,function(b){var on=b.getAttribute('data-t')===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false')});
  railOn()}
 $('tabs').onclick=function(e){var t=e.target.getAttribute('data-t');if(t)ir(t)};
@@ -1268,13 +1269,14 @@ $('moL').textContent=LISTA_MO.join(' · ');
 <script defer src="vid.js?v=20261222a"></script>
 <script defer src="chk.js?v=20261223a"></script>
 <script defer src="est.js"></script>
-<script defer src="nov.js?v=20261224b"></script>
+<script defer src="nov.js?v=20261224c"></script>
 <script defer src="aud.js?v=20261222a"></script>
 <script defer src="resumen.js?v=20261222a"></script>
 <script defer src="fotos.js?v=20261222b"></script>
 <script defer src="leg.js?v=20261224a"></script>
 <script defer src="brig.js?v=20261223e"></script>
 <script defer src="prod.js?v=20261223i"></script>
+<script defer src="stk.js?v=20261224a"></script>
 <script defer src="letra.js"></script>
 <script defer src="rango.js?v=20261221c"></script>
 <script defer src="sync.js?v=20261222d"></script>

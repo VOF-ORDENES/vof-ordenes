@@ -90,7 +90,7 @@ function ponRol(r){var m=root.querySelector('.pmodal');m.querySelectorAll('.prol
  m.querySelector('.pexp').textContent=r==='coord'?'Escribe la clave de coordinador':'Escribe la clave de grupo';m.querySelector('.perr').textContent='';
  setTimeout(function(){m.querySelector(r==='coord'?'.pin2':'.pin1').focus()},40)}
 async function entrar(){var m=root.querySelector('.pmodal'),w=m.querySelector('.pmw'),i=m.querySelector('.pin1'),b=m.querySelector('.pgo'),v=(i.value||'').trim();
- var co=m.querySelector('.prol .on').dataset.rol==='coord',k2=(m.querySelector('.pin2').value||'').trim();
+ var rol=m.querySelector('.prol .on').dataset.rol,co=rol==='coord',k2=(m.querySelector('.pin2').value||'').trim();
  var mal=function(t,el){b.disabled=false;b.textContent='Entrar';m.querySelector('.perr').textContent=t||'';w.classList.remove('pmal');void w.offsetWidth;w.classList.add('pmal');if(el)el.select()};
  if(co?!k2:!v){mal('');return}
  b.disabled=true;b.textContent='Verificando…';
@@ -101,7 +101,7 @@ async function entrar(){var m=root.querySelector('.pmodal'),w=m.querySelector('.
    mal('Primera vez en este equipo: pon también la clave de grupo. Después solo te pide la de coordinador.',i);i.focus();return}
   }
  try{await window.vofEntrar(v,true);
-  if(window.vofPonerRol)window.vofPonerRol(co?'coord':'analista');
+  if(window.vofPonerRol)window.vofPonerRol(rol);
   m.querySelector('.perr').textContent='';m.classList.add('pok');b.textContent='Listo';try{sessionStorage.setItem('vof_ir_panel','1')}catch(e){}setTimeout(function(){location.reload()},700)}
  catch(e){mal(e&&e.message||'No se pudo entrar.',i)}}
 
@@ -143,7 +143,7 @@ function armar(){if(root)return;
  '<button type="button" class="pent pg" data-entrar>'+(logueado?'Ir al panel':'Ingresar')+'</button></div>'+
  '<div class="pcont"></div></div>'+
  '<div class="pmodal" hidden><div class="pmw pg"><div class="pmk"><span class="pcand"></span><svg viewBox="0 0 24 24" class="pchk" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2>Entrar al panel</h2><p class="pexp">Escribe la clave de grupo</p>'+
- '<div class="prol" role="radiogroup" aria-label="Entrar como"><button type="button" data-rol="analista" class="on" role="radio" aria-checked="true">Analista</button><button type="button" data-rol="coord" role="radio" aria-checked="false">Coordinador</button></div>'+
+ '<div class="prol" role="radiogroup" aria-label="Entrar como"><button type="button" data-rol="analista" class="on" role="radio" aria-checked="true">Analista</button><button type="button" data-rol="super" role="radio" aria-checked="false">Supervisor</button><button type="button" data-rol="coord" role="radio" aria-checked="false">Coordinador</button></div>'+
  '<div class="pcampo"><input type="password" class="pin1" autocomplete="current-password" aria-label="Clave de grupo" placeholder="Clave de grupo"><button type="button" class="pver" aria-label="Mostrar clave">Ver</button></div>'+
  '<div class="pcampo pc2" hidden><input type="password" class="pin2" autocomplete="off" aria-label="Clave de coordinador" placeholder="Clave de coordinador"></div>'+
  '<button type="button" class="pgo">Entrar</button><p class="perr" role="alert"></p><button type="button" class="pcer">Volver</button></div></div>'+
