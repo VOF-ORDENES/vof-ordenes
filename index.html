@@ -9,16 +9,16 @@
 <meta name="theme-color" content="#0d1130">
 <link rel="apple-touch-icon" href="/app/icono-apple.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="VOF Órdenes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261224b"></script>
+<script src="app.js?v=20261224c"></script>
 <script src="config.js"></script>
-<script src="gh.js?v=20261224a"></script>
+<script src="gh.js?v=20261224c"></script>
 <script src="rol.js?v=20261224a"></script>
 <script src="portada.js?v=20261224a"></script>
 <script src="srv.js?v=20261220c"></script>
 <link rel="stylesheet" href="gh.css?v=20261220c">
 <link rel="stylesheet" href="portada.css?v=20261221a">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=League+Spartan:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=League+Spartan:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--ff:"JetBrains Mono","Cascadia Mono",Consolas,"Courier New",monospace;--bg:#262624;--card:#1f1e1d;--tx:#ece9e1;--mu:#9c9a92;--ln:#3d3d3a;--ac:#d97757;--ok:#8fae6b;--wn:#e3b04b;--er:#e0655a;--pu:#6a9bcc;--ch:#2b2a28;--nv:#30302e;--rail:#1b1a19;color-scheme:dark}
 *{box-sizing:border-box}
@@ -124,8 +124,8 @@ textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(
 @media (max-width:700px){.vc{grid-template-columns:1fr}}
 [hidden]{display:none!important}
 </style>
-<link rel="stylesheet" href="res.css">
-<link rel="stylesheet" href="vid.css">
+<link rel="stylesheet" href="res.css?v=20261224a">
+<link rel="stylesheet" href="vid.css?v=20261224a">
 <link rel="stylesheet" href="chk.css?v=20261222a">
 <style>
 #tHis .hpiv{display:grid;grid-template-columns:1.35fr 1fr;gap:12px;margin:12px 0}
@@ -151,9 +151,9 @@ textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(
 #tHis .hes{font-size:10.5px}
 @media(max-width:1100px){#tHis .hpiv{grid-template-columns:1fr}#tHis .hit{grid-template-columns:110px 40px 70px 1fr}#tHis .hes{grid-column:1/-1}}
 </style>
-<link rel="stylesheet" href="est.css">
+<link rel="stylesheet" href="est.css?v=20261224a">
 <link rel="stylesheet" href="glass.css?v=10">
-<link rel="stylesheet" href="movil.css?v=20261224c">
+<link rel="stylesheet" href="movil.css?v=20261224e">
 </head>
 <body class="solo">
 <main>
@@ -340,7 +340,8 @@ textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(
 <!-- Librerías pesadas (PDF, Excel, código de barras): defer para no bloquer la carga; solo se usan al validar/exportar. -->
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
+<script defer src="lig.js?v=20261224a"></script>
+<script async src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>document.addEventListener('DOMContentLoaded',function(){try{if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}catch(e){}});</script>
 <script>
 async function pdfLines(pdf){
@@ -952,7 +953,7 @@ function drExtrae(r,firma){
  c.sort(function(a,b){return b.length-a.length});
  for(var i=0;i<c.length&&i<6;i++){var u=b64bytes(c[i]);if(u&&u.length>4&&firma.every(function(v,j){return u[j]===v}))return u}
  throw new Error('formato')}
-async function drBytes(id,firma){return drExtrae(await drCall('download_file_content',{fileId:id},{cache:false}),firma)}
+async function drBytes(id,firma){var sb=window.vofSrvBytes?await window.vofSrvBytes(id):null;if(sb&&sb.length&&(!firma||firma.every(function(x,i){return sb[i]===x})))return sb;return drExtrae(await drCall('download_file_content',{fileId:id},{cache:false}),firma)}
 async function drPdf(orden){
  var d=DF[orden];if(!d)throw new Error('sin');
  if(!d.p)d.p=drBytes(d.id,[37,80,68,70]).then(function(u){var f=new File([u],d.name,{type:'application/pdf'});VF[orden]=f;return f},function(e){d.p=null;throw e});
@@ -1271,11 +1272,11 @@ $('moL').textContent=LISTA_MO.join(' · ');
 </script>
 <!-- defer: se descargan en paralelo mientras carga la página y se ejecutan en orden al terminar -->
 <script defer src="tarjetas.js?v=20261222a"></script>
-<script defer src="res.js?v=20261223a"></script>
+<script defer src="res.js?v=20261224a"></script>
 <script defer src="vid.js?v=20261222a"></script>
 <script defer src="chk.js?v=20261223a"></script>
-<script defer src="est.js"></script>
-<script defer src="nov.js?v=20261224d"></script>
+<script defer src="est.js?v=20261224a"></script>
+<script defer src="nov.js?v=20261224e"></script>
 <script defer src="aud.js?v=20261222a"></script>
 <script defer src="resumen.js?v=20261222a"></script>
 <script defer src="fotos.js?v=20261222b"></script>
@@ -1283,7 +1284,7 @@ $('moL').textContent=LISTA_MO.join(' · ');
 <script defer src="brig.js?v=20261224a"></script>
 <script defer src="prod.js?v=20261223i"></script>
 <script defer src="stk.js?v=20261224c"></script>
-<script defer src="letra.js"></script>
+<script defer src="letra.js?v=20261224a"></script>
 <script defer src="rango.js?v=20261221c"></script>
 <script defer src="sync.js?v=20261222d"></script>
 <script>document.addEventListener('DOMContentLoaded',function(){try{window.VOFX.ir("nov")}catch(e){}});</script>

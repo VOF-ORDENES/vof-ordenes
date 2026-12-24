@@ -115,6 +115,7 @@ function opciones(){
  $('rSTec').innerHTML='<option value="">Todos</option>'+Object.keys(ts).sort().map(function(t){return'<option value="'+esc(t)+'"'+(rFil.tec===t?' selected':'')+'>'+esc(t)+' ('+ts[t]+')</option>'}).join('');
  $('rSAle').innerHTML=ALE.map(function(a){var n=a[0]===''?'':' ('+(a[0]==='_cualquiera'?cnt2(rEsAlerta):cnt2(function(r){return tiene(r,a[0])}))+')';return'<option value="'+esc(a[0])+'"'+(rFil.ale===a[0]?' selected':'')+'>'+esc(a[1])+n+'</option>'}).join('')}
 function rPintar(){
+ if($('tRes').hidden)return;   /* no se dibuja escondido: ir('res') lo pinta al abrirlo */
  var hay=RS.A.length>0;$('rVac').hidden=hay;$('rDash').hidden=!hay;$('rF').hidden=!hay;if(!hay)return;
  opciones();
  var A=rBase(),N=A.length;
@@ -168,6 +169,7 @@ function cfPintar(){
 function cfTop(){var h=$('rTh').offsetHeight;if(!h)return;[].forEach.call($('rTf').children,function(th){th.style.top=(h-1)+'px'})}
 if(window.ResizeObserver){try{new ResizeObserver(function(){cfTop()}).observe($('rTh'))}catch(e){}}
 function rTabla(){
+ if($('tRes').hidden)return;
  var l=rTabFiltro(rBase()).filter(function(r){return cfPasa(r)}),f=rK(rFil.k);
  var ex=[rFil.res,rFil.pro&&(rFil.pro==='CAMPANA'?'CAMPAÑA':rFil.pro)].filter(Boolean);
  $('rTt').textContent=(f&&f[0]!=='todas'?f[1]:'Órdenes')+(ex.length?' · '+ex.join(' · '):'')+' ('+rNum(l.length)+')';
@@ -204,7 +206,7 @@ function rAlto(){
  var top=el.getBoundingClientRect().top+(window.scrollY||0);
  el.style.height=Math.max(300,window.innerHeight-top-12)+'px'}
 window.addEventListener('resize',function(){clearTimeout(rAlto.t);rAlto.t=setTimeout(rAlto,120)});
-function rPonDatos(d,archivo,fecha){RS.TEC={};RS.TOT={};d.A.forEach(function(r){var o=rv(r,'Orden'),t=rv(r,'Técnico');if(o&&t){RS.TEC[o]=t;RS.TOT[t]=(RS.TOT[t]||0)+1}});setTimeout(function(){if(window.hRepintar)window.hRepintar();if(window.kDatos)window.kDatos()},0);RS.A=d.A;RS.crit=d.crit;RS.archivo=archivo;RS.fecha=fecha;rLimN=200;rPintar();rEstado();document.dispatchEvent(new Event('vofdatos'))}
+function rPonDatos(d,archivo,fecha){RS.TEC={};RS.TOT={};d.A.forEach(function(r){var o=rv(r,'Orden'),t=rv(r,'Técnico');if(o&&t){RS.TEC[o]=t;RS.TOT[t]=(RS.TOT[t]||0)+1}});setTimeout(function(){if(window.hRepintar)window.hRepintar();if(window.kDatos)window.kDatos()},0);RS.A=d.A;RS.crit=d.crit;RS.archivo=archivo;RS.fecha=fecha;rLimN=200;rPintar();rEstado();document.dispatchEvent(new Event('vofdatos'));if(window.novPintar)window.novPintar()}
 function rEstado(){
  if(!RS.archivo)return;
  $('rArch').textContent=RS.archivo;
@@ -212,12 +214,13 @@ function rEstado(){
  $('rInfo').textContent=(f?'Guardado por el script: '+f.replace(/\.$/,'')+'. ':'')+(X.mcp()?'Se actualiza solo cada 2 minutos desde Drive.':'Cargado desde el computador.');
  $('rDot').classList.toggle('vivo',!!X.mcp())}
 /* actas PDF de VOF CAMP/ORDENES: se listan una vez y se refrescan cuando cambia el resultado */
+var pdfYa=false;
 async function rPdfs(){
  if(!X.mcp()||pdfBusy||!DR.ord)return;pdfBusy=true;
  try{var l=await drLista(DR.ord),m={},mi={};
   l.forEach(function(f){var x=/\.pdf$/i.test(f.title||'')&&f.title.match(/(\d{6,})/);if(x&&!m[x[1]])mi[x[1]]=f.id;if(x&&!m[x[1]])m[x[1]]=f.viewUrl||('https://drive.google.com/file/d/'+f.id+'/view')});
   PDFS=m;PIDS=mi}catch(e){}
- pdfBusy=false;if(RS.A.length)rTabla()}
+ pdfBusy=false;if(RS.A.length){rTabla();if(window.novPintar)window.novPintar()}}
 async function rDrive(manual){
  if(!X.mcp()||rBusy)return;rBusy=true;$('rAct').disabled=true;
  try{
@@ -231,13 +234,13 @@ async function rDrive(manual){
    var nuevo=RS.A.length&&(f.id!==RS.id||String(f.modifiedTime)!==RS.mod);
    RS.id=f.id;RS.mod=String(f.modifiedTime);rPonDatos(d,f.title,new Date(f.modifiedTime));
    if(nuevo||manual)toast(nuevo?'Resultado actualizado: '+f.title:'Cuadro al día');
-   if(pdfMod!==RS.mod||manual){pdfMod=RS.mod;rPdfs()}
+   if(pdfMod!==RS.mod||manual){pdfMod=RS.mod;if(pdfYa&&!manual)pdfYa=false;else rPdfs()}
   }else rEstado();
  }catch(e){$('rInfo').textContent='Drive: '+drMsg(e)+'. Se vuelve a intentar en 2 minutos.';if(manual)toast('Drive: '+drMsg(e),true)}
  rBusy=false;$('rAct').disabled=false}
 function rIniciar(){
  if(!X.mcp()){$('rInfo').textContent='Google Drive no está conectado: abre el Excel de resultado desde el computador.';return}
- rDrive(false);clearInterval(rTimer);
+ pdfYa=true;rPdfs();rDrive(false);clearInterval(rTimer);   /* la lista de actas se pide a la vez que el resultado */
  rTimer=setInterval(function(){if(!document.hidden)rDrive(false)},120000);
  document.addEventListener('visibilitychange',function(){if(!document.hidden&&X.mcp())rDrive(false)})}
 async function rArchivo(file){

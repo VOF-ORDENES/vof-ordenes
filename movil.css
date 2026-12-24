@@ -8,6 +8,12 @@
 #mIns .mib.s{background:transparent;color:#3344d8;border-color:#c9cdf0}
 #portada .minst{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:14px;padding:10px 16px;font:600 14px Inter,sans-serif;margin-left:8px}
 @media (max-width:760px){
+ /* celular: sin desenfoques ni sombras grandes (es lo que más frena un Android al deslizar) */
+ html.glass body::before{display:none!important}html.glass body{background:var(--bg)!important}
+ html.glass main *,html.glass #estPan,html.glass #vofTop{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ html.glass .card,html.glass .gw,html.glass .nvk>div,html.glass .k,html.glass .kpi,html.glass .rhd,html.glass #vofTop,html.glass #estPan{background:var(--card)!important;box-shadow:none!important;border-color:var(--ln)!important}
+ #tNov .nvt tr,#skT tr{content-visibility:auto;contain-intrinsic-size:auto 230px}
+ *{scroll-behavior:auto!important}main *{transition:none!important}
  .mfil{display:inline-block!important}
  html,body{overflow-x:hidden}body{-webkit-tap-highlight-color:transparent}
  main{padding:calc(10px + env(safe-area-inset-top)) 12px calc(92px + env(safe-area-inset-bottom))!important}
@@ -20,7 +26,7 @@
  #vofRango .rq{display:flex;gap:6px;width:100%;overflow-x:auto;scrollbar-width:none}#vofRango .rq button{flex:1 0 auto;min-height:40px}
  #vofRango>span{display:none}#vofRango input{flex:1 1 0;min-width:0}
  html.vof-srv #ghBar{display:none!important}
- #estBtn,.estBtn{bottom:auto}
+ #estBtn{position:absolute!important}
  /* menú de abajo */
  #mNav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--card,#fff);border-top:1px solid var(--ln)}
  #mNav button{flex:1;display:grid;justify-items:center;gap:3px;background:none;border:0;border-radius:12px;padding:7px 2px;color:var(--mu);font:600 11px Inter,system-ui,sans-serif;min-height:52px}
@@ -61,4 +67,9 @@
  #tPro .gw,#tRsm .gw,#tLib .gw,#tLeg .gw,#tVid .gw,#tHis .gw{overflow-x:auto!important}
  #toast{bottom:calc(84px + env(safe-area-inset-bottom))!important}
  #portada .phd{flex-wrap:wrap}#portada .pmw{width:min(380px,calc(100vw - 32px))!important;margin:0 auto!important;padding-left:22px!important;padding-right:22px!important}#portada .pmodal{padding:16px!important}
+ /* encabezado compacto: primero las órdenes */
+ html.glass #vofTop .vofLogo{display:none!important}html.glass #vofTop{padding:8px!important;margin:0 52px 10px 0!important}#vofRango{margin:0!important}
+ #vofRango .rq button{padding:5px 6px!important}
+ #tNov .nvh>b:first-child{display:none}#nvInfo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px!important;margin:0}
+ .svf{margin-bottom:10px!important}.svf .svt h2,.svf .svt b{font-size:16px!important}
 }

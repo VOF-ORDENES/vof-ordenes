@@ -36,7 +36,7 @@ function menu(){var tabs=D.getElementById('tabs');if(!tabs||D.getElementById('mN
  function marca(){var on=tabs.querySelector('[aria-selected=true]'),k=on?on.dataset.t:'',n=pri.indexOf(k)>=0?k:'mas';nav.querySelectorAll('button').forEach(function(b){var s=b.dataset.m===n;b.classList.toggle('on',s);if(s)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   hoja.querySelectorAll('[data-m]').forEach(function(b){b.classList.toggle('on',b.dataset.m===k)})}
  marca();new MutationObserver(marca).observe(tabs,{subtree:true,attributes:true,attributeFilter:['aria-selected']})}
-addEventListener('load',function(){setTimeout(menu,0)});
+D.addEventListener('DOMContentLoaded',function(){setTimeout(menu,0)});   /* sin esperar letras ni imágenes */
 /* en el celular los filtros van recogidos detrás de un botón, para que los datos queden arriba */
 addEventListener('load',function(){setTimeout(function(){[].forEach.call(D.querySelectorAll('.nvh'),function(h){if(!h.querySelector('select')||h.querySelector('.mfil'))return;
  var b=D.createElement('button');b.type='button';b.className='b s mfil';b.setAttribute('aria-expanded','false');

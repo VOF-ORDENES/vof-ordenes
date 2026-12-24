@@ -50,10 +50,22 @@ async function srvGet(ruta){
  if(SRV_EST!=='ok'){SRV_EST='ok';pinta()}
  return r}
 function ab64(buf){var u=new Uint8Array(buf),s='',i;for(i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}
-async function srvLista(dir){var j=await (await srvGet(dir+'/_lista.json')).json();
+/* varias partes de la página piden la misma lista al abrir: se baja una vez y se comparte 3 segundos */
+var LISTAS={};
+function srvLista(dir){var x=LISTAS[dir];if(!x||Date.now()-x.t>3000){x=LISTAS[dir]={t:Date.now(),p:srvLista0(dir)};x.p.catch(function(){delete LISTAS[dir]})}return x.p.then(function(l){return l.map(function(f){return Object.assign({},f)})})}
+async function srvLista0(dir){var j=await (await srvGet(dir+'/_lista.json')).json();
+ (j.archivos||[]).forEach(function(a){LIGERO['srv:'+dir+'/'+a.nombre]={g:!!a.lig,t:a.t}});
  return (j.archivos||[]).map(function(a){return{id:'srv:'+dir+'/'+a.nombre,title:a.nombre,modifiedTime:new Date(a.t).toISOString(),fileSize:String(a.size||0),
   mimeType:/\.xlsx$/i.test(a.nombre)?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':/\.json$/i.test(a.nombre)?'application/json':'application/octet-stream'}})
   .sort(function(a,b){return String(b.modifiedTime).localeCompare(String(a.modifiedTime))})}
+/* archivo del servidor directo, sin pasarlo a base64; si es un Excel con copia liviana (.json.gz) se entrega ya leído (ver lig.js) */
+var LIGERO={},BYTES={};
+window.vofSrvBytes=function(id){id=String(id||'');var l=LIGERO[id];if(!l||!l.g)return srvBytes(id);   /* el mismo archivo no se baja ni se lee dos veces */
+ var x=BYTES[id];if(!x||x.t!==l.t){x=BYTES[id]={t:l.t,p:srvBytes(id)};x.p.then(function(u){if(!u||!u.hojas)delete BYTES[id];else setTimeout(function(){if(BYTES[id]===x)delete BYTES[id]},60000)})}return x.p};
+async function srvBytes(id){if(id.indexOf('srv:')!==0)return null;var ruta=id.slice(4);
+ if(LIGERO[id]&&LIGERO[id].g&&window.DecompressionStream&&window.XLSX)try{var r=await srvGet(ruta+'.json.gz'),u=new Uint8Array(2);u[0]=80;u[1]=75;
+  u.hojas=JSON.parse(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text());return u}catch(e){}
+ try{return new Uint8Array(await (await srvGet(ruta)).arrayBuffer())}catch(e){return null}}
 window.vofServidor=function(){return{estado:SRV_EST,url:SRV}};
 
 /* ---- Drive (mcp) ---- */
