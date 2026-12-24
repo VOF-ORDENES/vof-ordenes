@@ -30,7 +30,9 @@ function mtVal(r,k){var m=(k==='CT'?/\bCT:\s*(.*?)\s*(?:,|;|MT:|\s{2,}|$)/:/\bMT
 function codEst(v){v=String(v||'').toUpperCase().replace(/[^A-ZÑ0-9]/g,'');if(/^[A-ZÑ]*(0+|9{3,}|1{4,})[A-ZÑ]*$/.test(v))return'no';if(/^\d{3,}$/.test(v))return/^[09]+$|^(\d)\1*$/.test(v)?'no':'val';return/[A-ZÑ]/.test(v)&&(v.match(/\d/g)||[]).length>=3?'ok':'no'}
 function mtct(r){if(r._mtc!=null)return r._mtc;if(r.MT===undefined&&r.CT===undefined)return'';var m=codEst(mtVal(r,'MT')),c=codEst(mtVal(r,'CT'));
  if(m==='no'&&c==='no')return'Sin MT y CT';if(m==='no')return c==='val'?'Falta MT y validar CT':'Falta MT';if(c==='no')return m==='val'?'Falta CT y validar MT':'Falta CT';
- return m==='val'&&c==='val'?'Validar CT y MT':m==='val'?'Validar MT':c==='val'?'Validar CT':''}
+ return m==='val'&&c==='val'?'Validar CT y MT':m==='val'?'Validar MT':c==='val'?'Validar CT':mtObl(r)&&mtNorm(mtVal(r,'MT'))===mtNorm(mtVal(r,'CT'))?'Validar MT y CT iguales':''}
+/* 23/12 (Yair): el mismo código en los dos se valida, solo en las obligatorias */
+function mtNorm(v){return v.toUpperCase().replace(/[^A-ZÑ0-9]/g,'')}
 function mtObl(r){return /(^|\D)(154|157|280|826|836)(\D|$)/.test(rv(r,'Tipo Orden'))}
 function mtTag(r){var x=mtct(r);return x&&!mtObl(r)?'<span class="nv mtav">'+x+'</span>':''}
 function mtDet(r){var x=mtct(r);if(!x)return'';return'<div class="nvc nvo'+(mtObl(r)&&!/^Validar/.test(x)?' mtob':'')+'"><b>'+x+(mtObl(r)?' (obligatorio)':'')+'</b><span>'+esc('MT: '+(mtVal(r,'MT')||'vacío')+', CT: '+(mtVal(r,'CT')||'vacío'))+'</span></div>'}
