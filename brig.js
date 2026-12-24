@@ -29,6 +29,8 @@ var SA={},SL=[],SM={},SX=[],SP={},SPX=[],STG=0,TS0='',SI=0;
 try{var c0=JSON.parse(localStorage.getItem('vof_supervisores')||'{}');SA=c0.a||{};SL=c0.l||[];SM=c0.m||{};SX=c0.x||[]}catch(e){}
 window.vofSup=function(t){var x=k(t),v=SM[x]||SA[x]||'';return v==='-'?'':v};
 window.vofSups=function(){var o={};SL.concat(SX,Object.keys(SM).map(function(x){return SM[x]})).forEach(function(s){if(s&&s!=='-')o[s]=1});return Object.keys(o).sort()};
+/* todos los técnicos con su supervisor (para la lista de Novedades) */
+var SN={};window.vofTecs=function(){var o={};Object.keys(SA).concat(Object.keys(SM)).forEach(function(x){o[x]=1});return Object.keys(o).sort().map(function(x){return{t:SN[x]||x,s:window.vofSup(x)}})};
 window.vofPorSup=function(a,b){return a===b?0:!a?1:!b?-1:a.localeCompare(b)};
 function sAvisar(){try{localStorage.setItem('vof_supervisores',JSON.stringify({a:SA,l:SL,m:SM,x:SX}))}catch(e){}document.dispatchEvent(new Event('vofbrigadas'));pintarLista()}
 function sEncima(){Object.keys(SP).forEach(function(t){if(SP[t])SM[t]=SP[t];else delete SM[t]});SPX.forEach(function(n){if(SX.indexOf(n)<0)SX.push(n)})}
@@ -37,7 +39,7 @@ async function sAuto(){try{var es=function(x){return(x.title||'').toLowerCase()=
   /* primero Drive (no hay que esperar a que termine la corrida); si no responde, la copia del servidor */
   if(window.vofPuente)try{f=((await window.vofPuente('listar',{carpeta:X.DR.res})).files||[]).filter(es)[0]}catch(e){}
   if(!f)f=(await X.drLista(X.DR.res)).filter(es)[0];if(!f){if(!SL.length&&SI++<10)setTimeout(sAuto,30000);return}var fm=f.id+String(f.modifiedTime);if(fm===TS0)return;
-  var j=JSON.parse(new TextDecoder().decode(await X.drBytes(f.id,[123])));SA={};Object.keys(j.tec||{}).forEach(function(t){SA[k(t)]=j.tec[t]});SL=j.sup||[];TS0=fm;sAvisar()}catch(e){if(!SL.length&&SI++<10)setTimeout(sAuto,30000)}}
+  var j=JSON.parse(new TextDecoder().decode(await X.drBytes(f.id,[123])));SA={};Object.keys(j.tec||{}).forEach(function(t){SA[k(t)]=j.tec[t];SN[k(t)]=t});SL=j.sup||[];TS0=fm;sAvisar()}catch(e){if(!SL.length&&SI++<10)setTimeout(sAuto,30000)}}
 function sCargar(n){if(!X.db()||!X.mcp()){if((n||0)<30)setTimeout(function(){sCargar((n||0)+1)},2000);return}sAuto();cola=cola.then(sBajar).then(sAvisar,function(){})}
 sCargar();setInterval(function(){if(!document.hidden&&X.mcp())sAuto()},600000);
 function sPoner(t,v){SP[k(t)]=v;sEncima();if(!v)delete SM[k(t)];sAvisar();clearTimeout(STG);STG=setTimeout(sGuardar,700)}

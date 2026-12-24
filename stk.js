@@ -12,7 +12,10 @@ var SEL='';if(VE)try{SEL=localStorage.getItem('vof_sup_sel')||''}catch(e){}
 window.vofSupSel=function(){return SEL};
 /* true si el técnico es del supervisor escogido */
 window.vofSupPasa=function(t){if(!SEL)return true;var s=window.vofSup?window.vofSup(t):'';return SEL==='-'?!s:s===SEL};
-function escoger(v){SEL=SEL===v?'':v;try{if(SEL)localStorage.setItem('vof_sup_sel',SEL);else localStorage.removeItem('vof_sup_sel')}catch(e){}
+/* técnico escogido en la lista de Novedades (n() = nombre sin tildes) y si la lista de técnicos está abierta */
+var TEC='',VT=innerWidth>760;try{var v0=localStorage.getItem('vof_ver_tec');if(v0)VT=v0==='1'}catch(e){}
+window.vofNovPasa=function(t){return window.vofSupPasa(t)&&(!TEC||n(t)===TEC)};
+function escoger(v){TEC='';SEL=SEL===v?'':v;try{if(SEL)localStorage.setItem('vof_sup_sel',SEL);else localStorage.removeItem('vof_sup_sel')}catch(e){}
  if(window.novPintar)window.novPintar();aPro();if(!sec.hidden)pintar()}
 function aPro(){var e=$('prV');if(!e)return;if(SEL&&![].some.call(e.options,function(o){return o.value===SEL})){var o=document.createElement('option');o.value=o.textContent=SEL;e.appendChild(o)}
  if(e.value!==SEL){e.value=SEL;if(e.onchange)e.onchange()}}
@@ -22,21 +25,35 @@ var css=document.createElement('style');css.textContent='.svf{border:1px solid v
  '.svf button.svb{display:inline-flex;align-items:center;gap:9px;font:600 14.5px inherit;font-family:inherit;color:inherit;background:transparent;border:1px solid var(--ln);border-radius:11px;padding:10px 14px;cursor:pointer}'+
  '.svf button.svb i{font-style:normal;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--mu)}.svf button.svb:hover{border-color:var(--ac)}'+
  '.svf button.svb.on{background:var(--ac,#2d7ff9);border-color:var(--ac,#2d7ff9);color:#fff}.svf button.svb.on i{color:#fff}.svf button.svb:focus-visible{outline:3px solid var(--ac);outline-offset:2px}'+
+ '.svf .svv{margin-left:auto}.svg{columns:250px;column-gap:10px}.svg>.svc{break-inside:avoid;margin:0 0 10px}.svl+.svg{margin-top:12px;columns:auto}.svl+.svg>.svc{margin:0}'+
+ '.svc{border:1px solid var(--ln);border-radius:12px;padding:6px;min-width:0}.svc p{margin:0 8px 4px;font-size:12px}.svc.uno{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0 10px}'+
+ '.svf button.svh,.svf button.svn{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;text-align:left;font-family:inherit;color:inherit;background:transparent;border:0;border-radius:8px;padding:6px 8px;cursor:pointer}'+
+ '.svf button.svh{font-size:14.5px}.svf button.svn{font-size:12.5px}.svf .svh i,.svf .svn i{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}.svf .svn.cero{color:var(--mu)}.svf .svn.cero i{font-weight:400}'+
+ '.svf .svh:hover,.svf .svn:hover{background:color-mix(in srgb,var(--ac) 12%,transparent)}.svf .svn.on{background:var(--ac,#2d7ff9);color:#fff}.svf .svh:focus-visible,.svf .svn:focus-visible{outline:3px solid var(--ac);outline-offset:-2px}'+
  '.svtec{display:block;font-size:11px;color:var(--mu);margin-top:2px}#skT th{position:sticky;top:0;z-index:1;background:var(--bg,#14171a)}#skT td.n,#skT th.n{text-align:right;font-variant-numeric:tabular-nums}';document.head.appendChild(css);
 /* pinta el filtro; cuenta = función(supervisor)->número que va al lado del nombre ('' = todos, '-' = sin supervisor) */
-function filtro(el,cuenta,que){if(!VE){el.hidden=true;return}
+function filtro(el,cuenta,que,porTec){if(!VE){el.hidden=true;return}
  var L=window.vofSups?window.vofSups():[];if(SEL&&SEL!=='-'&&L.indexOf(SEL)<0)L=L.concat([SEL]);
  var it=[['','Todos']].concat(L.map(function(s){return[s,s]}));if(cuenta('-')||SEL==='-')it.push(['-','Sin supervisor']);
- var h='<div class="svt"><b>Supervisor'+(SEL?': '+esc(SEL==='-'?'sin supervisor':SEL):'')+'</b><span class="mu">'+(L.length?esc(que):'Cargando la lista de supervisores…')+'</span></div><div class="svl" role="group" aria-label="Filtrar por supervisor">'+
-  it.map(function(x){return'<button type="button" class="svb'+(SEL===x[0]?' on':'')+'" aria-pressed="'+(SEL===x[0])+'" data-sv="'+esc(x[0])+'">'+esc(x[1])+' <i>'+cuenta(x[0])+'</i></button>'}).join('')+'</div>';
+ var h='<div class="svt"><b>Supervisor'+(SEL?': '+esc(SEL==='-'?'sin supervisor':SEL):'')+'</b><span class="mu">'+(L.length?esc(que):'Cargando la lista de supervisores…')+'</span>'+(porTec&&L.length?'<button type="button" class="b s svv" data-vt="1" aria-expanded="'+VT+'">'+(VT?'Ocultar técnicos':'Ver técnicos')+'</button>':'')+'</div>'+(porTec&&VT&&!SEL?grupos(it,cuenta,porTec):'<div class="svl" role="group" aria-label="Filtrar por supervisor">'+
+  it.map(function(x){return'<button type="button" class="svb'+(SEL===x[0]?' on':'')+'" aria-pressed="'+(SEL===x[0])+'" data-sv="'+esc(x[0])+'">'+esc(x[1])+' <i>'+cuenta(x[0])+'</i></button>'}).join('')+'</div>'+(porTec&&VT?'<div class="svg"><div class="svc uno">'+tecs(SEL,porTec)+'</div></div>':''));
  if(el._h!==h){var f=document.activeElement&&el.contains(document.activeElement)?document.activeElement.getAttribute('data-sv'):null;el._h=h;el.innerHTML=h;
   if(f!==null)[].forEach.call(el.querySelectorAll('.svb'),function(b){if(b.getAttribute('data-sv')===f)b.focus()})}el.hidden=false}
-function clic(el){el.addEventListener('click',function(e){var b=e.target.closest('[data-sv]');if(b){var v=b.getAttribute('data-sv');if(v===''&&!SEL)return;escoger(v||SEL)}})}
+/* lista de técnicos de un supervisor; el número son sus órdenes con novedad */
+function tecs(s,porTec){var L=(window.vofTecs?window.vofTecs():[]).filter(function(x){return(x.s||'-')===s}),ya={};L.forEach(function(x){ya[n(x.t)]=1});
+ if(s==='-')Object.keys(porTec).forEach(function(t){if(!ya[t]&&!(window.vofSup&&window.vofSup(t)))L.push({t:porTec[t].t})});
+ return L.length?L.map(function(x){var t=n(x.t),c=porTec[t]?porTec[t].c:0;return'<button type="button" class="svn'+(TEC===t?' on':'')+(c?'':' cero')+'" aria-pressed="'+(TEC===t)+'" data-tn="'+esc(t)+'" data-ts="'+esc(s)+'"><span>'+esc(x.t)+'</span><i>'+c+'</i></button>'}).join(''):'<p class="mu">Sin técnicos asignados</p>'}
+function grupos(it,cuenta,porTec){return'<div class="svg">'+it.filter(function(x){return x[0]}).map(function(x){var c=(window.vofTecs?window.vofTecs():[]).filter(function(y){return(y.s||'-')===x[0]}).length;
+ return'<div class="svc"><button type="button" class="svh" data-sv="'+esc(x[0])+'"><b>'+esc(x[1])+'</b><i>'+cuenta(x[0])+'</i></button>'+(c?'<p class="mu">'+c+(c===1?' técnico':' técnicos')+'</p>':'')+tecs(x[0],porTec)+'</div>'}).join('')+'</div>'}
+function clic(el){el.addEventListener('click',function(e){
+ if(e.target.closest('[data-vt]')){VT=!VT;try{localStorage.setItem('vof_ver_tec',VT?'1':'0')}catch(x){}if(!VT)TEC='';if(window.novPintar)window.novPintar();return}
+ var q=e.target.closest('[data-tn]');if(q){var t=q.getAttribute('data-tn'),u=q.getAttribute('data-ts'),y=TEC===t;if(SEL!==u)escoger(u);TEC=y?'':t;if(window.novPintar)window.novPintar();return}
+ var b=e.target.closest('[data-sv]');if(b){var v=b.getAttribute('data-sv');if(v===''&&!SEL)return;escoger(v||SEL)}})}
 /* lo llama Novedades con las órdenes que pasan los demás filtros */
 var fNov=document.createElement('div');fNov.className='svf';fNov.id='nvSup';fNov.hidden=true;clic(fNov);
 var tn=$('tNov');if(tn&&VE)tn.insertBefore(fNov,tn.firstChild);
 function contar(L,tec){var c={'':0,'-':0};L.forEach(function(x){var s=(window.vofSup?window.vofSup(tec(x)):'')||'-';c['']++;c[s]=(c[s]||0)+1});return function(s){return c[s]||0}}
-window.vofSupNov=function(L){if(VE)filtro(fNov,contar(L,function(x){return x.r['Técnico']||''}),'Toca un nombre para ver solo las órdenes de sus técnicos. El número es cuántas tienen novedad.')};
+window.vofSupNov=function(L){if(!VE)return;var T={};L.forEach(function(x){var t=x.r['Técnico']||'',q=n(t);if(q)(T[q]=T[q]||{t:t,c:0}).c++});filtro(fNov,contar(L,function(x){return x.r['Técnico']||''}),'Toca un nombre para ver solo las órdenes de sus técnicos. El número es cuántas tienen novedad.',T)};
 document.addEventListener('vofbrigadas',function(){if(window.novPintar)window.novPintar();if(SEL)aPro();if(!sec.hidden)pintar()});
 
 /* ---------- Stock de técnico ---------- */

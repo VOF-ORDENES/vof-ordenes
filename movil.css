@@ -31,7 +31,7 @@
  .mhc hr{border:0;border-top:1px solid var(--ln);margin:6px 0}
  html.vof-tapa #mNav,html.vof-port #mNav,html.vof-tapa #mHoja,html.vof-port #mHoja{display:none!important}
  /* filtro de supervisor: una sola fila que se desliza */
- .svf{padding:12px!important}.svf .svt .mu{display:none}.svf .svl{flex-wrap:nowrap!important;overflow-x:auto;margin:0 -12px;padding:0 12px 4px;scrollbar-width:none}.svf button.svb{flex:none;min-height:44px}
+ .svf{padding:12px!important}.svf .svt .mu{display:none}.svf button.svn,.svf button.svh{min-height:42px}.svf .svl{flex-wrap:nowrap!important;overflow-x:auto;margin:0 -12px;padding:0 12px 4px;scrollbar-width:none}.svf button.svb{flex:none;min-height:44px}
  /* filtros de cada pestaña */
  .nvh{gap:8px!important}.nvh>span[style]{display:none}.nvh>.mu{flex:1 1 100%;font-size:12.5px}.nvh label{flex:1 1 calc(50% - 8px);display:grid!important;gap:3px;min-width:0}.nvh select,.nvh input[type=search]{width:100%!important;min-width:0!important;max-width:100%}.nvh input[type=search]{flex:1 1 100%}.nvh .b{min-height:42px;flex:1 1 auto}
  .nvh:not(.mab) label,.nvh:not(.mab)>.b:not(.mfil){display:none!important}.nvh{align-items:center}.nvh input[type=search]{order:1;flex:1 1 60%!important;width:auto!important}.nvh .mfil{order:2;flex:0 0 auto!important;padding:0 16px!important}.nvh label{order:3}.nvh>.b:not(.mfil){order:4}
