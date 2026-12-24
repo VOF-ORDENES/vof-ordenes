@@ -69,7 +69,7 @@ function pintar(){if(!VE)return;$('skTL').hidden=cT<0;
  $('skK').innerHTML=D.length?K.map(function(k){return'<div>'+k[0]+'<b>'+k[1]+'</b></div>'}).join(''):'';
  if(!L.length){$('skT').innerHTML='<tbody><tr><td class="mu" style="padding:14px">'+(D.length?'No hay material con estos filtros.':'Todavía no ha llegado el stock. El robot lo baja en cada corrida, más o menos cada hora.')+'</td></tr></tbody>';$('skP').textContent='';return}
  $('skT').innerHTML='<thead><tr>'+H.map(function(c,i){return'<th'+(i===cC?' class="n"':'')+'>'+esc(c)+'</th>'+(i===cT?'<th>Supervisor</th>':'')}).join('')+'</tr></thead><tbody>'+L.slice(0,TOPE).map(function(r){
-  return'<tr>'+r.map(function(c,i){return'<td'+(i===cC?' class="n"':'')+'>'+(i===cT?'<b>'+esc(c)+'</b>':esc(c))+'</td>'+(i===cT?'<td>'+(window.vofSup&&window.vofSup(c)?esc(window.vofSup(c)):'<span class="mu">Sin supervisor</span>')+'</td>':'')}).join('')+'</tr>'}).join('')+'</tbody>';
+  return'<tr>'+r.map(function(c,i){return'<td'+(i===cC?' class="n"':'')+(i===cT?'':' data-l="'+esc(H[i])+'"')+'>'+(i===cT?'<b>'+esc(c)+'</b>':esc(c))+'</td>'+(i===cT?'<td data-l="Supervisor">'+(window.vofSup&&window.vofSup(c)?esc(window.vofSup(c)):'<span class="mu">Sin supervisor</span>')+'</td>':'')}).join('')+'</tr>'}).join('')+'</tbody>';
  $('skP').textContent=L.length>TOPE?'Se muestran '+TOPE+' de '+fmt(L.length)+' filas. Filtra o exporta el Excel para verlas todas.':''}
 async function cargar(manual){if(busy||!VE)return;if(!X.mcp()||typeof XLSX==='undefined'){if(re++<120)setTimeout(function(){cargar(manual)},1000);else $('skInfo').textContent='No hay conexión con los datos. Recarga la página.';return}re=0;busy=true;
  try{var l=[];try{l=await X.drLista(CARP)}catch(e){l=[]}
