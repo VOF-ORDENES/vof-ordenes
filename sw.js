@@ -4,7 +4,7 @@
    Solo guarda la "cáscara" (página, estilos, programas, íconos). NUNCA guarda datos de órdenes, Excel ni nada que pida clave. */
 var C='vof-2',OK=/^\/($|index\.html$|[\w.-]+\.(js|css)$|manifest\.webmanifest$|app\/[\w.-]+\.png$)/;
 self.addEventListener('install',function(){self.skipWaiting()});
-self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==C}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
+self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==C&&x!=='vof-actas'}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
 function guardar(k,x){return caches.open(C).then(function(c){return c.keys().then(function(L){var p=new URL(k).pathname;   /* solo queda la última versión de cada archivo */
  return Promise.all(L.filter(function(q){return new URL(q.url).pathname===p&&q.url!==k}).map(function(q){return c.delete(q)}))}).then(function(){return c.put(k,x)})})}
 self.addEventListener('fetch',function(e){var r=e.request,u=new URL(r.url);
