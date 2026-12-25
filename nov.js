@@ -152,7 +152,9 @@ var TT=null;function ttCierra(){if(TT)TT.hidden=true}
 if(window.matchMedia&&matchMedia('(hover:hover)').matches){sec.addEventListener('mouseover',function(e){var c=e.target.closest('[data-tt]');if(!c){ttCierra();return}var x=X_[c.closest('tr').getAttribute('data-f')];if(!x)return;var r=x.r,k=c.getAttribute('data-tt'),h='';
   if(k==='c')h=cobL(r).map(function(y){return'<div><b>'+esc(y.d)+'</b><br>'+esc(y.k+(y.q?': '+y.q.toLowerCase():''))+'</div>'}).join('');else if(k==='n')h=ord(x.n).map(function(y){return marca(y)}).join('')+mtTag(r);else if(k==='i')h=esc(irrT(r));else h=esc(k==='t'?rv(r,'Técnico'):sup(r));
   if(!h){ttCierra();return}if(!TT){TT=document.createElement('div');TT.id='nvTt';TT.setAttribute('role','tooltip');document.body.appendChild(TT)}TT.innerHTML=h;TT.hidden=false;
-  var b=c.getBoundingClientRect(),w=TT.offsetWidth,a=TT.offsetHeight;TT.style.left=Math.max(8,Math.min(b.left,innerWidth-w-12))+'px';TT.style.top=(b.bottom+a+8>innerHeight?b.top-a-4:b.bottom+4)+'px'});
+  /* 25/12: con otro tamaño de letra la página lleva zoom y el cuadro salía corrido: se mide en la esquina y se pasa a esa escala; nunca se sale de la pantalla */
+  TT.style.left=TT.style.top='0px';var q=c.getBoundingClientRect(),t=TT.getBoundingClientRect(),z=TT.offsetWidth?t.width/TT.offsetWidth:1,W=document.documentElement.clientWidth,H=innerHeight,y=q.bottom+6;
+  if(y+t.height>H-8)y=q.top-6-t.height;TT.style.left=Math.max(8,Math.min(q.left,W-t.width-10))/z+'px';TT.style.top=Math.max(8,Math.min(y,H-t.height-8))/z+'px'});
  sec.addEventListener('mouseleave',ttCierra);addEventListener('scroll',ttCierra,{passive:true})}
 /* ---- ALERTA: REVISAR PRIMERO (25/12, Yair). Cada novedad da puntos; sale la orden que suma 5 o más y tiene al menos una cosa grave ---- */
 var PUN={'Censo igual':3,'Prueba mala y no reporta error en la medida':3,'Kte no coincide con el acta':3,'Fecha de las fotos no coincide con el acta':3,'IRRE FALTANTE':3,'CAMBIA MD NO REPORTA IRRE':3,'Falta cambio de medidor':3,'Sin cadena de custodia':3,'Medidor en poder del usuario':3,'Falta material instalado':3,'Lectura del medidor nuevo muy alta':3,
