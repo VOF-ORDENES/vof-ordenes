@@ -75,7 +75,7 @@ var c2=document.createElement('style');c2.textContent=
  '#tStk .skt .skn button{height:42px;padding:0 14px;font-size:14px;border-radius:10px;flex:none}'+
  '.skt ul{list-style:none;margin:0;padding:0}.skt li{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:10px 16px;border-top:1px solid var(--ln);font-size:15.5px;line-height:1.35}.skt li b{font-size:19px;font-variant-numeric:tabular-nums;flex:none}'+
  '#tStk button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}.skv{padding:26px 16px;text-align:center;color:var(--mu);font-size:16px}'+
- '#skF{border:0;padding:0;border-radius:16px;background:var(--card);color:var(--tx);width:min(720px,94vw);max-height:92vh}#skF::backdrop{background:rgba(0,0,0,.6)}#skF .fi{max-height:calc(92vh - 78px);overflow:auto;background:#dfe5ec}#skF img{display:block;width:100%;height:auto}#skF img+img{margin-top:10px}'+
+ '#skF{border:0;padding:0;border-radius:16px;background:var(--card);color:var(--tx);width:min(1000px,94vw);max-height:92vh}#skF::backdrop{background:rgba(0,0,0,.6)}#skF .fi{max-height:calc(92vh - 78px);overflow:auto;background:#dfe5ec}#skF img{display:block;width:100%;height:auto}#skF img+img{margin-top:10px}'+
  '#skF .fb{display:flex;gap:8px;padding:14px}#skF .fb button{flex:1;height:50px;font-size:16px;border-radius:12px}'+
  '@media (max-width:760px){.skb{gap:8px}#tStk #skQ{flex:1 1 100%}.sks{flex:1}.sks button{flex:1;padding:0 8px}.skg{grid-template-columns:1fr 1fr;gap:8px}.skg button{padding:12px;min-height:76px}.skg b{font-size:15.5px}.skc{columns:auto}.skh>div:first-child{flex:1 1 100%}.skh{gap:10px 8px}.skh h2{font-size:22px}#tStk .skh button{flex:1 1 0;padding:0 8px;white-space:nowrap}}';
 document.head.appendChild(c2);
@@ -122,21 +122,25 @@ function pintar(){if(!VE)return;var V=VISTA=vista(),h;
    (V.L.length?'<div class="skc">'+V.L.map(function(g,i){return tarjeta(g,i,V)}).join('')+'</div>':'<p class="skv">No encontré ningún técnico ni material con ese nombre.</p>');
  var B=$('skB');if(B._h!==h){B._h=h;B.innerHTML=h}}
 /* ---- foto: se dibuja aparte, en claro y con letra grande, para que se lea en WhatsApp ---- */
-/* WhatsApp achica las fotos grandes: por eso, si son varios técnicos, salen varias fotos de tamaño legible */
-function dibujar(V,L){var F=getComputedStyle(document.body).fontFamily||'sans-serif',x0=document.createElement('canvas').getContext('2d'),CW=600,GA=20,MA=28,ALTO=1450;
- L=L.filter(function(g){return g.m.length});var nc=L.length>1?2:1;
- function partir(x,t,w){var o=[],l='';t.split(' ').forEach(function(p){var z=l?l+' '+p:p;if(x.measureText(z).width>w&&l){o.push(l);l=p}else l=z});o.push(l);return o}
- var P=[],pg=null;L.forEach(function(g){var x=x0;x.font='700 25px '+F;var N=partir(x,V.gen?g.t:nom(g.t),CW-40);x.font='500 20px '+F;var R=g.m.map(function(m){var l=partir(x,m.d,CW-104);return{l:l,q:fmt(m.q),a:l.length*25+17}}),t={g:g,N:N,R:R,al:N.length*30+48+R.reduce(function(a,r){return a+r.a},0)};
-  var c=pg?pg.col.indexOf(Math.min.apply(null,pg.col)):0;if(!pg||(pg.col[c]&&pg.col[c]+t.al>ALTO)){pg={col:[],T:[]};for(var i=0;i<nc;i++)pg.col.push(0);P.push(pg);c=0}
-  t.c=c;t.y=pg.col[c];pg.col[c]+=t.al+GA;pg.T.push(t)});
- return P.map(function(pg,ip){var cv=document.createElement('canvas'),x=cv.getContext('2d'),us=pg.col.filter(Boolean).length,W=MA*2+us*CW+(us-1)*GA;x.font='800 34px '+F;var tit=partir(x,V.h,W-MA*2);x.font='500 20px '+F;
-  var det=partir(x,[V.det,info,P.length>1?'Foto '+(ip+1)+' de '+P.length:''].filter(Boolean).join('. ').replace(/\.\. /g,'. '),W-MA*2),cab=MA+tit.length*42+det.length*27+16,A=cab+Math.max.apply(null,pg.col)-GA+MA,es=Math.min(2,Math.sqrt(14e6/(W*A)));
-  cv.width=Math.round(W*es);cv.height=Math.round(A*es);x.scale(es,es);x.fillStyle='#e9eef3';x.fillRect(0,0,W,A);x.fillStyle='#10202e';x.font='800 34px '+F;tit.forEach(function(l,i){x.fillText(l,MA,MA+32+i*42)});
-  x.fillStyle='#4b5b69';x.font='500 20px '+F;det.forEach(function(l,i){x.fillText(l,MA,MA+tit.length*42+22+i*27)});
-  pg.T.forEach(function(t){var X=MA+t.c*(CW+GA),Y=cab+t.y;x.fillStyle='#fff';x.strokeStyle='#c6d0da';x.lineWidth=1.5;x.beginPath();if(x.roundRect)x.roundRect(X,Y,CW,t.al,14);else x.rect(X,Y,CW,t.al);x.fill();x.stroke();
-   x.fillStyle='#10202e';x.font='700 25px '+F;t.N.forEach(function(l,i){x.fillText(l,X+20,Y+36+i*30)});x.fillStyle='#4b5b69';x.font='500 18px '+F;x.fillText(plural(t.g.m.length,'material','materiales')+(V.gen||V.sup||V.uno?'':', supervisor '+sup(supDe(t.g.t)||'-')),X+20,Y+t.N.length*30+30);
-   var y=Y+t.N.length*30+46;t.R.forEach(function(r){x.strokeStyle='#dde4ea';x.lineWidth=1;x.beginPath();x.moveTo(X+1,y);x.lineTo(X+CW-1,y);x.stroke();x.fillStyle='#1c2d3b';x.font='500 20px '+F;r.l.forEach(function(l,i){x.fillText(l,X+20,y+27+i*25)});
-    x.font='800 24px '+F;x.textAlign='right';x.fillStyle='#10202e';x.fillText(r.q,X+CW-20,y+r.a/2+9);x.textAlign='left';y+=r.a})});return cv})}
+/* Yair (24/12): UNA sola foto; arriba solo el nombre y debajo los técnicos, todos del mismo tamaño y con letra grande.
+   Se prueban varias columnas y queda la más cuadrada, porque WhatsApp achica la foto según su lado más largo. */
+function dibujar(V,L){var F=getComputedStyle(document.body).fontFamily||'sans-serif',cv=document.createElement('canvas'),x=cv.getContext('2d'),CW=610,GA=18,MA=26,CAB=84;
+ L=L.filter(function(g){return g.m.length});var solo=L.length===1;
+ function partir(t,w){var o=[],l='';t.split(' ').forEach(function(p){var z=l?l+' '+p:p;if(x.measureText(z).width>w&&l){o.push(l);l=p}else l=z});o.push(l);return o}
+ var T=L.map(function(g){x.font='800 28px '+F;var N=solo?[]:partir(nom(g.t),CW-36),S=!solo&&!V.sup?sup(supDe(g.t)||'-'):'';x.font='600 21px '+F;
+  var R=g.m.map(function(m){var l=partir(m.d,CW-100);return{l:l,q:fmt(m.q),a:l.length*25+15}}),hc=solo?0:N.length*33+18+(S?26:0);return{N:N,S:S,R:R,hc:hc,al:hc+R.reduce(function(a,r){return a+r.a},0)+2}});
+ var O=T.slice().sort(function(a,b){return b.al-a.al}),mejor=null;
+ for(var nc=1;nc<=Math.min(L.length,6);nc++){var col=[],pos=[];for(var i=0;i<nc;i++)col.push(0);O.forEach(function(t){var c=col.indexOf(Math.min.apply(null,col));pos.push([c,col[c]]);col[c]+=t.al+GA});
+  var w=MA*2+nc*CW+(nc-1)*GA,a=CAB+Math.max.apply(null,col)-GA+MA,m=Math.max(w,a);if(!mejor||m<mejor.m)mejor={m:m,w:w,a:a,pos:pos}}
+ O.forEach(function(t,i){t.c=mejor.pos[i][0];t.y=mejor.pos[i][1]});
+ x.font='800 46px '+F;var tit=partir(V.h,mejor.w-MA*2),mas=(tit.length-1)*52,W=mejor.w,A=mejor.a+mas,es=Math.min(2,Math.sqrt(15e6/(W*A)));
+ cv.width=Math.round(W*es);cv.height=Math.round(A*es);x.scale(es,es);x.fillStyle='#e4eaf0';x.fillRect(0,0,W,A);x.fillStyle='#0b1a27';x.font='800 46px '+F;tit.forEach(function(l,i){x.fillText(l,MA,MA+38+i*52)});
+ T.forEach(function(t){var X=MA+t.c*(CW+GA),Y=CAB+mas+t.y;x.save();x.beginPath();if(x.roundRect)x.roundRect(X,Y,CW,t.al,12);else x.rect(X,Y,CW,t.al);x.fillStyle='#fff';x.fill();x.clip();
+  if(t.hc){x.fillStyle='#123a5c';x.fillRect(X,Y,CW,t.hc);x.fillStyle='#fff';x.font='800 28px '+F;t.N.forEach(function(l,i){x.fillText(l,X+18,Y+36+i*33)});if(t.S){x.fillStyle='#d5e4f0';x.font='600 19px '+F;x.fillText('Supervisor: '+t.S,X+18,Y+t.N.length*33+30)}}
+  var y=Y+t.hc;t.R.forEach(function(r,k){if(k%2){x.fillStyle='#eef3f7';x.fillRect(X,y,CW,r.a)}x.fillStyle='#0b1a27';x.font='600 21px '+F;r.l.forEach(function(l,i){x.fillText(l,X+18,y+27+i*25)});
+   x.font='800 28px '+F;x.textAlign='right';x.fillText(r.q,X+CW-18,y+r.a/2+10);x.textAlign='left';y+=r.a});x.restore();
+  x.strokeStyle='#b9c6d2';x.lineWidth=1.5;x.beginPath();if(x.roundRect)x.roundRect(X,Y,CW,t.al,12);else x.rect(X,Y,CW,t.al);x.stroke()});
+ return[cv]}
 var FOTOS=[],URLS=[];
 async function foto(V,L){if(L.length>40){toast('Son muchos técnicos para una foto. Escoge un supervisor o busca un técnico.',true);return}
  try{if(document.fonts&&document.fonts.ready)await document.fonts.ready;var C=dibujar(V,L),bs=[];for(var i=0;i<C.length;i++){bs.push(await new Promise(function(ok){C[i].toBlob(ok,'image/png')}));C[i].width=0}
