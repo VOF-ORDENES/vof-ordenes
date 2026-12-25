@@ -87,3 +87,17 @@ html.glass #tNov .nvr:hover>td{background:color-mix(in srgb,var(--ac) 6%,var(--c
 @media (min-width:761px){html.vof-srv main{padding-bottom:70px!important}}
 .hpiv>*{min-width:0}.hpiv .gw{overflow-x:auto}
 @media (max-width:760px){#tNov .nvr td{text-overflow:ellipsis}}
+
+/* Liberadas (25/12, Yair): en el celular solo técnico, orden, día y estado; en azul las marcadas a mano a las que les falta el acta */
+#tLib .rvt tr.man td{background:color-mix(in srgb,#3a7bff 20%,var(--card))!important}#lbT .lbsi{color:#1f8a4c;font-weight:600}
+#tLib .lbaz{padding:1px 7px;border-radius:6px;background:color-mix(in srgb,#3a7bff 22%,var(--card));color:var(--tx)}
+@media (max-width:760px){
+ #tLib{padding:0}#tLib .khd{margin:0 0 8px}#tLib .khd>b{display:none}#tLib .khd #lbInfo{font-size:14px}#tLib .khd .b{height:38px}
+ #tLib .kf{gap:8px;margin-bottom:8px}#tLib .kseg{flex:1 1 100%;border-radius:11px}#tLib .kseg button{flex:1 1 auto;height:40px;padding:0 4px;font-size:13px;white-space:nowrap}#tLib .kf input[type=search]{height:42px;font-size:16px}
+ html.glass #tLib .rvw,#tLib .rvw{max-height:none!important;overflow:visible!important;border:0;border-radius:14px;background:var(--card)}
+ #lbT.cel{table-layout:fixed;width:100%;min-width:0}#lbT.cel th,#lbT.cel td{padding:0 4px!important;height:46px;font-size:13.5px;vertical-align:middle;border-right:0!important;border-left:0!important}
+ #lbT.cel th{position:static;height:34px;font-size:12px!important;font-weight:500;letter-spacing:0!important;text-transform:none!important}
+ #lbT.cel th:first-child,#lbT.cel td:first-child{padding-left:12px!important;overflow:hidden;text-overflow:ellipsis}#lbT.cel th:last-child,#lbT.cel td:last-child{padding-right:10px!important;text-align:right}
+ #lbT.cel th:nth-child(1){width:30%}#lbT.cel th:nth-child(2){width:26%}#lbT.cel th:nth-child(3){width:16%}
+ #lbT.cel .lbdg{height:34px;margin:0;padding:0 12px!important;font-size:13px}#lbT.cel .lbdg[data-dig="1"]{border-color:var(--ac)!important;color:var(--ac)!important}#lbT.cel .lbfa{display:block;font-size:12px;font-weight:600;line-height:1.2;padding-top:5px}#lbT.cel .lbdg[data-dig="0"]{height:24px;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:var(--mu);text-decoration:underline;font-weight:500;font-size:12px}
+}
