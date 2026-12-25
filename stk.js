@@ -136,16 +136,17 @@ function pintar(){if(!VE)return;var V=VISTA=vista(),h;
  var B=$('skB');if(B._h!==h){B._h=h;B.innerHTML=h}}
 /* ---- foto: se dibuja aparte, en claro y con letra grande, para que se lea en WhatsApp ---- */
 /* Yair (24/12): UNA sola foto; arriba solo el nombre y debajo los técnicos, todos del mismo tamaño y con letra grande.
-   Se prueban varias columnas y queda la más cuadrada, porque WhatsApp achica la foto según su lado más largo. */
+   Con más de 9 técnicos se escogen las columnas que dejen la foto más cuadrada, porque WhatsApp la achica según su lado más largo. */
 function dibujar(V,L){var F=getComputedStyle(document.body).fontFamily||'sans-serif',cv=document.createElement('canvas'),x=cv.getContext('2d'),CW=610,GA=18,MA=26,CAB=84;
  L=L.filter(function(g){return g.m.length});var solo=L.length===1;
  function partir(t,w){var o=[],l='';t.split(' ').forEach(function(p){var z=l?l+' '+p:p;if(x.measureText(z).width>w&&l){o.push(l);l=p}else l=z});o.push(l);return o}
  var T=L.map(function(g){x.font='800 28px '+F;var N=solo?[]:partir(nom(g.t),CW-36),S=!solo&&!V.sup?sup(supDe(g.t)||'-'):'';x.font='600 21px '+F;
   R=g.m.map(function(m){var z=!m.q;x.font=z?'500 18px '+F:'600 21px '+F;var l=partir(m.d,CW-100);return{l:l,q:fmt(m.q),z:z,c:V.gen?'':niv(m).c,a:z?l.length*21+9:l.length*25+15}}),hc=solo?0:N.length*33+18+(S?26:0);return{N:N,S:S,R:R,hc:hc,al:hc+R.reduce(function(a,r){return a+r.a},0)+2}});
- var O=T.slice().sort(function(a,b){return b.al-a.al}),mejor=null;
- for(var nc=1;nc<=Math.min(L.length,6);nc++){var col=[],pos=[];for(var i=0;i<nc;i++)col.push(0);O.forEach(function(t){var c=col.indexOf(Math.min.apply(null,col));pos.push([c,col[c]]);col[c]+=t.al+GA});
-  var w=MA*2+nc*CW+(nc-1)*GA,a=CAB+Math.max.apply(null,col)-GA+MA,m=Math.max(w,a);if(!mejor||m<mejor.m)mejor={m:m,w:w,a:a,pos:pos}}
- O.forEach(function(t,i){t.c=mejor.pos[i][0];t.y=mejor.pos[i][1]});
+ /* cuadrícula pareja: 4 técnicos de 2 en 2, 9 de 3 en 3… En cada fila todas las tarjetas quedan del mismo alto */
+ var N0=T.length,FIJA=[0,1,2,3,2,3,3,4,4,3][N0],mejor=null;
+ for(var nc=FIJA||3;nc<=(FIJA||Math.min(N0,7));nc++){var y0=0,ys=[],hs=[];for(var f=0;f<N0;f+=nc){var hf=Math.max.apply(null,T.slice(f,f+nc).map(function(t){return t.al}));ys.push(y0);hs.push(hf);y0+=hf+GA}
+  var w=MA*2+nc*CW+(nc-1)*GA,a=CAB+y0-GA+MA,m=Math.max(w,a)*(1+.04*(Math.ceil(N0/nc)*nc-N0));if(!mejor||m<mejor.m)mejor={m:m,w:w,a:a,nc:nc,ys:ys,hs:hs}}
+ T.forEach(function(t,i){var f=Math.floor(i/mejor.nc);t.c=i%mejor.nc;t.y=mejor.ys[f];t.al=mejor.hs[f]});
  x.font='800 46px '+F;var tit=partir(V.h,mejor.w-MA*2),mas=(tit.length-1)*52,W=mejor.w,A=mejor.a+mas,es=Math.min(2,Math.sqrt(15e6/(W*A)));
  cv.width=Math.round(W*es);cv.height=Math.round(A*es);x.scale(es,es);x.fillStyle='#e4eaf0';x.fillRect(0,0,W,A);x.fillStyle='#0b1a27';x.font='800 46px '+F;tit.forEach(function(l,i){x.fillText(l,MA,MA+38+i*52)});
  T.forEach(function(t){var X=MA+t.c*(CW+GA),Y=CAB+mas+t.y;x.save();x.beginPath();if(x.roundRect)x.roundRect(X,Y,CW,t.al,12);else x.rect(X,Y,CW,t.al);x.fillStyle='#fff';x.fill();x.clip();
