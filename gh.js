@@ -150,13 +150,17 @@ window.vofEntrar=async function(v,sinRecargar){v=String(v||'').trim();if(!v)thro
 window.vofLogueado=function(){return LISTO.then(function(){return ESTADO.ok})};
 function aviso(t){var d=document.getElementById('ghAviso');if(d){d.querySelector('span').textContent=t;d.hidden=!t}}
 
-var IR_PANEL=false;try{IR_PANEL=sessionStorage.getItem('vof_ir_panel')==='1';sessionStorage.removeItem('vof_ir_panel')}catch(e){}
+/* 25/12 (Yair): al recargar se queda en el panel y en la misma pestaña; la portada sale al entrar de nuevo, con "Inicio" o al salir */
+var IR_PANEL=false,VOLVER='';try{IR_PANEL=sessionStorage.getItem('vof_ir_panel')==='1';sessionStorage.removeItem('vof_ir_panel');VOLVER=sessionStorage.getItem('vof_en_panel')||'';if(VOLVER&&CLAVE)IR_PANEL=true;else VOLVER=''}catch(e){}
+addEventListener('pagehide',function(){try{var h=document.documentElement.classList,b=document.querySelector('#tabs button.on');if(!h.contains('vof-port')&&h.contains('vof-tapa'))return;if(h.contains('vof-port')||!CLAVE)sessionStorage.removeItem('vof_en_panel');else sessionStorage.setItem('vof_en_panel',VOLVER||(b&&b.getAttribute('data-t'))||'nov')}catch(e){}});
+function volverTab(n){n=n||0;if(!/^[a-z]+$/.test(VOLVER)||VOLVER==='nov'){VOLVER='';return}var b=document.querySelector('#tabs [data-t='+VOLVER+']');   /* algunas pestañas se crean un momento después */
+ if(b&&!b.hidden&&getComputedStyle(b).display!=='none'){VOLVER='';if(!b.classList.contains('on'))b.click();return}if((n||0)<25)setTimeout(function(){volverTab((n||0)+1)},150);else VOLVER=''}
 document.addEventListener('DOMContentLoaded',async function(){
  /* servidor: la portada sale de una, antes de comprobar la clave; el panel queda tapado hasta "Ir al panel" */
  if(SRV_MODO&&!IR_PANEL&&window.vofPortada)window.vofPortada.mostrar({logueado:!!CLAVE});
  await LISTO;
  if(SRV_MODO){if(!ESTADO.ok){if(window.vofPortada){window.vofPortada.mostrar({logueado:false});window.vofPortada.logueado(false)}}
-  else if(IR_PANEL)document.documentElement.classList.remove('vof-tapa')}
+  else if(IR_PANEL){document.documentElement.classList.remove('vof-tapa');setTimeout(volverTab,0)}}   /* después del ir('nov') con que arranca index.html */
  var bar=document.createElement('div');bar.id='ghBar';
  bar.innerHTML=ESTADO.ok?
   '<button type="button" id="ghIni">Inicio</button><span class="ghok">● Conectado al Drive de VOF CAMP</span><button type="button" id="ghCla">Claves de IA</button><span id="ghIA"></span><button type="button" id="ghSrv">Servidor</button><button type="button" id="ghSal" class="ghsal">Salir</button>':
