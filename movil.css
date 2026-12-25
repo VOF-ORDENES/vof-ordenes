@@ -12,9 +12,9 @@
  html.glass body::before{display:none!important}html.glass body{background:var(--bg)!important}
  html.glass main *,html.glass #estPan,html.glass #vofTop{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
  html.glass .card,html.glass .gw,html.glass .nvk>div,html.glass .k,html.glass .kpi,html.glass .rhd,html.glass #vofTop,html.glass #estPan{background:var(--card)!important;box-shadow:none!important;border-color:var(--ln)!important}
- #tNov .nvt tr,#skT tr{content-visibility:auto;contain-intrinsic-size:auto 230px}
+ #skT tr{content-visibility:auto;contain-intrinsic-size:auto 230px}
  *{scroll-behavior:auto!important}main *{transition:none!important}
- .mfil{display:inline-block!important}
+
  html,body{overflow-x:hidden}body{-webkit-tap-highlight-color:transparent}
  main{padding:calc(10px + env(safe-area-inset-top)) 12px calc(92px + env(safe-area-inset-bottom))!important}
  button,select,input{touch-action:manipulation}
@@ -46,25 +46,15 @@
  html.glass .card{padding:10px!important;border-radius:16px!important}
  html.glass .gw,html.glass #vTw,html.glass .rvw,html.glass #tHis .gw{max-height:none!important;-webkit-overflow-scrolling:touch}
  /* Novedades y Stock: cada fila es una tarjeta */
- #tNov .card,#tStk .card{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
- #tNov .gw,#tStk .gw{overflow:visible!important;border:0!important;box-shadow:none!important;background:none!important}
- #tNov .nvt,#tNov .nvt tbody,#skT,#skT tbody{display:block;width:100%;background:none!important}#tNov .nvt thead,#skT thead{display:none}
- #tNov .nvt tr,#skT tr{display:grid;background:var(--card,#fff);border:1px solid var(--ln);border-radius:16px;padding:14px;margin:0 0 10px}
- #tNov .nvt td,#skT td{display:block;border:0!important;padding:0!important;max-width:none!important;width:auto!important;background:none!important;text-align:left;min-width:0;overflow-wrap:anywhere;white-space:normal}
- #tNov .nvt td[colspan]{grid-column:1/-1}
- #tNov .nvt tr:has(.nvx){grid-template-columns:auto auto 1fr auto;gap:4px 10px;align-items:center}
- #tNov .nvt tr:has(.nvx) td:nth-child(1){order:1}#tNov .nvt td:nth-child(4){order:2;font-size:17px}#tNov .nvt td:nth-child(8){order:3;color:var(--mu);font-size:13px}#tNov .nvt td:nth-child(13){order:4}
- #tNov .nvx{width:24px;height:24px}
- #tNov .nvt td:nth-child(6){order:5;grid-column:1/-1;font-size:14.5px;font-weight:600;margin-top:4px}#tNov .svtec{display:inline;font-weight:400;font-size:13px;margin-left:6px}
- #tNov .nvt td:nth-child(2),#tNov .nvt td:nth-child(3),#tNov .nvt td:nth-child(5),#tNov .nvt td:nth-child(7){color:var(--mu);font-size:13px}
- #tNov .nvt td:nth-child(2){order:6;grid-column:1/3}#tNov .nvt td:nth-child(3){order:7}#tNov .nvt td:nth-child(5){order:8;display:none}#tNov .nvt td:nth-child(7){order:8;text-align:right}
- #tNov .nvt td:nth-child(9){order:9;grid-column:1/-1;margin-top:8px}#tNov .nvt td:nth-child(10){order:10;grid-column:1/-1}#tNov .nvt td:nth-child(11){order:11;grid-column:1/-1}#tNov .nvt td:nth-child(12){order:12;grid-column:1/-1}
- #tNov .nvt td:nth-child(n+10):nth-child(-n+12):has(>.mu:only-child){display:none}
- #tNov .nvpdf{padding:12px 13px!important;font-size:12px!important;border-radius:10px!important}
+ #tStk .card{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ #tNov .gw{overflow:visible!important}#tStk .gw{overflow:visible!important;border:0!important;box-shadow:none!important;background:none!important}
+ #skT,#skT tbody{display:block;width:100%;background:none!important}#skT thead{display:none}
+ #skT tr{display:grid;background:var(--card,#fff);border:1px solid var(--ln);border-radius:16px;padding:14px;margin:0 0 10px}
+ #skT td{display:block;border:0!important;padding:0!important;max-width:none!important;width:auto!important;background:none!important;text-align:left;min-width:0;overflow-wrap:anywhere;white-space:normal}
  .nvcb .nvtip{left:0;right:auto;max-width:78vw;min-width:0;width:78vw}
  #skT tr{gap:3px}#skT td.n{text-align:left!important}#skT td[data-l]::before{content:attr(data-l) ": ";color:var(--mu);font-weight:400;font-size:13px}
  /* las demás tablas se deslizan de lado dentro de su recuadro */
- #tPro .gw,#tRsm .gw,#tLib .gw,#tLeg .gw,#tVid .gw,#tHis .gw{overflow-x:auto!important}
+ #tRsm .gw,#tLib .gw,#tLeg .gw,#tVid .gw,#tHis .gw{overflow-x:auto!important}
  #toast{bottom:calc(84px + env(safe-area-inset-bottom))!important}
  #portada .phd{flex-wrap:wrap}#portada .pmw{width:min(380px,calc(100vw - 32px))!important;margin:0 auto!important;padding-left:22px!important;padding-right:22px!important}#portada .pmodal{padding:16px!important}
  /* encabezado compacto: primero las órdenes */

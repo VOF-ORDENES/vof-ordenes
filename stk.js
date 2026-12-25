@@ -13,7 +13,7 @@ window.vofSupSel=function(){return SEL};
 /* true si el técnico es del supervisor escogido */
 window.vofSupPasa=function(t){if(!SEL)return true;var s=window.vofSup?window.vofSup(t):'';return SEL==='-'?!s:s===SEL};
 /* técnico escogido en la lista de Novedades (n() = nombre sin tildes) y si la lista de técnicos está abierta */
-var TEC='',VT=innerWidth>760;try{var v0=localStorage.getItem('vof_ver_tec');if(v0)VT=v0==='1'}catch(e){}
+var TEC='',VT=false;   /* 25/12: el supervisor es un filtro; el cuadro con los técnicos se abre con "Ver técnicos" */
 window.vofNovPasa=function(t){return window.vofSupPasa(t)&&(!TEC||n(t)===TEC)};
 function escoger(v){TEC='';SEL=SEL===v?'':v;try{if(SEL)localStorage.setItem('vof_sup_sel',SEL);else localStorage.removeItem('vof_sup_sel')}catch(e){}
  if(window.novPintar)window.novPintar();aPro();if(!sec.hidden)pintar()}
@@ -50,14 +50,19 @@ function tecs(s,porTec){var L=(window.vofTecs?window.vofTecs():[]).filter(functi
 function grupos(it,cuenta,porTec){return'<div class="svg">'+it.filter(function(x){return x[0]}).map(function(x){var c=(window.vofTecs?window.vofTecs():[]).filter(function(y){return(y.s||'-')===x[0]}).length;
  return'<div class="svc"><button type="button" class="svh" data-sv="'+esc(x[0])+'"><b>'+esc(x[1])+'</b><i>'+cuenta(x[0])+'</i></button>'+(c?'<p class="mu">'+c+(c===1?' técnico':' técnicos')+'</p>':'')+tecs(x[0],porTec)+'</div>'}).join('')+'</div>'}
 function clic(el){el.addEventListener('click',function(e){
- if(e.target.closest('[data-vt]')){VT=!VT;try{localStorage.setItem('vof_ver_tec',VT?'1':'0')}catch(x){}if(!VT)TEC='';if(window.novPintar)window.novPintar();return}
+ if(e.target.closest('[data-vt]')){VT=!VT;if(!VT)TEC='';if(window.novPintar)window.novPintar();return}
  var q=e.target.closest('[data-tn]');if(q){var t=q.getAttribute('data-tn'),u=q.getAttribute('data-ts'),y=TEC===t;if(SEL!==u)escoger(u);TEC=y?'':t;if(window.novPintar)window.novPintar();return}
  var b=e.target.closest('[data-sv]');if(b){var v=b.getAttribute('data-sv');if(v===''&&!SEL)return;escoger(v||SEL)}})}
 /* lo llama Novedades con las órdenes que pasan los demás filtros */
 var fNov=document.createElement('div');fNov.className='svf';fNov.id='nvSup';fNov.hidden=true;clic(fNov);
 var tn=$('tNov');if(tn&&VE)tn.insertBefore(fNov,tn.firstChild);
 function contar(L,tec){var c={'':0,'-':0};L.forEach(function(x){var s=(window.vofSup?window.vofSup(tec(x)):'')||'-';c['']++;c[s]=(c[s]||0)+1});return function(s){return c[s]||0}}
-window.vofSupNov=function(L){if(!VE)return;var T={};L.forEach(function(x){var t=x.r['Técnico']||'',q=n(t);if(q)(T[q]=T[q]||{t:t,c:0}).c++});filtro(fNov,contar(L,function(x){return x.r['Técnico']||''}),'Toca un nombre para ver solo las órdenes de sus técnicos. El número es cuántas tienen novedad.',T)};
+var CU=null;window.vofSupNov=function(L){if(!VE)return;CU=contar(L,function(x){return x.r['Técnico']||''});if(!VT){fNov.hidden=true;return}var T={};L.forEach(function(x){var t=x.r['Técnico']||'',q=n(t);if(q)(T[q]=T[q]||{t:t,c:0}).c++});filtro(fNov,contar(L,function(x){return x.r['Técnico']||''}),'Toca un nombre para ver solo las órdenes de sus técnicos. El número es cuántas tienen novedad.',T)};
+window.vofSupSel=function(s,b){var lb=s.closest('label');if(!VE){lb.hidden=true;b.hidden=true;return}
+ var L=window.vofSups?window.vofSups():[];if(SEL&&SEL!=='-'&&L.indexOf(SEL)<0)L=L.concat([SEL]);
+ var h='<option value="">Supervisor: todos</option>'+L.map(function(x){return'<option value="'+esc(x)+'">'+esc(window.vofCorto?window.vofCorto(x):x)+(CU?' ('+CU(x)+')':'')+'</option>'}).join('')+((CU&&CU('-'))||SEL==='-'?'<option value="-">Sin supervisor'+(CU?' ('+CU('-')+')':'')+'</option>':'');
+ if(s._h!==h){s._h=h;s.innerHTML=h}s.value=SEL;b.hidden=false;b.textContent=VT?'Ocultar técnicos':TEC?'Técnico: 1':'Ver técnicos';b.setAttribute('aria-expanded',VT);
+ if(!s._ok){s._ok=1;s.onchange=function(){var v=s.value;if(v!==SEL)escoger(v||SEL)};b.onclick=function(){VT=!VT;if(!VT)TEC='';if(window.novPintar)window.novPintar()}}};
 document.addEventListener('vofbrigadas',function(){if(window.novPintar)window.novPintar();if(SEL)aPro();if(!sec.hidden)pintar()});
 
 /* ---------- Stock de técnico (24/12, Yair: legible hasta en el celular, por supervisor o por técnico, y exportar como foto) ---------- */

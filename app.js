@@ -37,12 +37,18 @@ function menu(){var tabs=D.getElementById('tabs');if(!tabs||D.getElementById('mN
   hoja.querySelectorAll('[data-m]').forEach(function(b){b.classList.toggle('on',b.dataset.m===k)})}
  marca();new MutationObserver(marca).observe(tabs,{subtree:true,attributes:true,attributeFilter:['aria-selected']})}
 D.addEventListener('DOMContentLoaded',function(){setTimeout(menu,0)});   /* sin esperar letras ni imágenes */
-/* en el celular los filtros van recogidos detrás de un botón, para que los datos queden arriba */
-addEventListener('load',function(){setTimeout(function(){[].forEach.call(D.querySelectorAll('.nvh'),function(h){if(!h.querySelector('select')||h.querySelector('.mfil'))return;
- var b=D.createElement('button');b.type='button';b.className='b s mfil';b.setAttribute('aria-expanded','false');
- function txt(){var n=[].filter.call(h.querySelectorAll('select'),function(x){return x.value&&x.selectedIndex>0}).length;b.textContent=h.classList.contains('mab')?'Cerrar filtros':'Filtros'+(n?' ('+n+')':'')}
- b.onclick=function(){h.classList.toggle('mab');b.setAttribute('aria-expanded',h.classList.contains('mab'));txt()};h.addEventListener('change',txt);
- var q=h.querySelector('input[type=search]');h.insertBefore(b,q?q.nextSibling:null);txt()})},600)});
+/* 25/12: en el celular el encabezado es una fila: título, fecha y buscar. La fecha y los filtros se abren al tocarlos */
+var MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+function fecTxt(){var g=window.VOF_RANGO||{},c=function(x){return+x.slice(8)+' '+MES[+x.slice(5,7)-1]};if(!g.d&&!g.h)return'Fecha';var d=g.d||g.h,h=g.h||g.d;return d===h?c(d):d.slice(0,7)===h.slice(0,7)?+d.slice(8)+' a '+c(h):c(d)+' a '+c(h)}
+D.addEventListener('DOMContentLoaded',function(){setTimeout(function(){var tabs=D.getElementById('tabs'),m=D.querySelector('main');if(!tabs||!m)return;var t=D.createElement('div');t.id='mTop';
+ t.innerHTML='<b></b><button type="button" data-h="f" aria-expanded="false" aria-label="Cambiar la fecha"></button><button type="button" data-h="b" aria-expanded="false" aria-label="Buscar y filtrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>';
+ m.insertBefore(t,m.firstChild);var f=t.children[1],b=t.children[2],fech='';
+ function nvh(){return[].filter.call(D.querySelectorAll('main section:not([hidden]) .nvh'),function(x){return x.querySelector('input,select')})[0]}
+ function pinta(){var on=tabs.querySelector('[aria-selected=true]'),h=nvh();t.children[0].textContent=on?on.textContent:'';f.textContent=fecTxt();b.hidden=!h;var ab=!!h&&h.classList.contains('mab'),n=h&&[].some.call(h.querySelectorAll('select,input[type=search]'),function(x){return x.tagName==='SELECT'?x.selectedIndex>0:x.value});
+  b.classList.toggle('on',ab);b.setAttribute('aria-expanded',ab);var p=b.querySelector('.pt');if(n&&!p)b.insertAdjacentHTML('beforeend','<i class="pt"></i>');else if(!n&&p)p.remove();var fa=H.classList.contains('m-fec');f.classList.toggle('on',fa);f.setAttribute('aria-expanded',fa)}
+ f.onclick=function(){H.classList.toggle('m-fec');pinta()};b.onclick=function(){var h=nvh();if(!h)return;h.classList.toggle('mab');pinta();var q=h.querySelector('input[type=search]');if(h.classList.contains('mab')&&q)q.focus()};
+ D.addEventListener('vofrango',function(){H.classList.remove('m-fec');pinta()});D.addEventListener('change',function(){setTimeout(pinta,0)});D.addEventListener('input',function(){setTimeout(pinta,0)});D.addEventListener('click',function(e){if(e.target.closest('.vtj,[data-al],.ali'))setTimeout(pinta,60)});
+ new MutationObserver(function(){setTimeout(pinta,30)}).observe(tabs,{subtree:true,attributes:true,attributeFilter:['aria-selected']});pinta()},0)});
 
 /* ---- instalar ---- */
 var PR=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();PR=e});
