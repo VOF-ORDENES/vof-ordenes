@@ -666,7 +666,7 @@ function cfgPintar(){var b=document.getElementById('cfgBox');if(!b||CFG==='est')
 function montarCfg(){var pan=document.getElementById('estPan');if(!pan){setTimeout(montarCfg,300);return}if(document.getElementById('cfgTabs'))return;
  var eh=pan.querySelector('.eh b');if(eh)eh.textContent='Configuración';
  var tabs=document.createElement('div');tabs.className='tabs';tabs.id='cfgTabs';
- tabs.innerHTML='<button type="button" data-c="est" class="on">Estilos</button><button type="button" data-c="chk">Checklist</button><button type="button" data-c="ana">Analistas</button><button type="button" data-c="bri">Brigadas</button>';
+ tabs.innerHTML='<button type="button" data-c="est" class="on">Estilos</button><button type="button" data-c="ana">Analistas</button><button type="button" data-c="bri">Brigadas</button>';
  var box=document.createElement('div');box.id='cfgBox';box.style.display='none';
  var est=[].slice.call(pan.children).filter(function(x){return!x.classList.contains('eh')});
  pan.insertBefore(tabs,pan.children[1]);pan.appendChild(box);
