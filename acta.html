@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>Acta</title><link rel="icon" href="app/icono-192.png">
+<style>html,body{height:100%;margin:0}body{display:flex;flex-direction:column;font:15px/1.4 Inter,system-ui,sans-serif;background:#e6e8f0;color:#1d2340}
+header{display:flex;align-items:center;gap:14px;height:44px;padding:0 16px;background:#fff;border-bottom:1px solid #d9dcea}h1{font-size:15px;font-weight:600;margin:0;flex:1}
+button{height:32px;padding:0 14px;border:0;border-radius:9px;background:#4a5cf0;color:#fff;font:600 13.5px Inter,system-ui,sans-serif;cursor:pointer}button:focus-visible{outline:3px solid #aab4ff}
+iframe{flex:1;border:0;width:100%}p{margin:auto;padding:24px;text-align:center;color:#5a6184}[hidden]{display:none!important}</style></head>
+<body><header><h1 id="t">Acta</h1><button id="b" type="button" hidden>Descargar</button></header><p id="m" role="status">Abriendo el acta…</p>
+<script src="config.js"></script><script src="acta.js?v=20261225a"></script>
+<script>(function(){var o=(new URLSearchParams(location.search).get('o')||'').replace(/\D/g,''),$=function(i){return document.getElementById(i)};
+document.title='Acta '+o;$('t').textContent='Acta '+o;
+vofActa.bytes(o,function(p){$('m').textContent='Abriendo el acta… '+p+' %'}).then(function(u){var f=document.createElement('iframe');f.title='Acta '+o;f.src=URL.createObjectURL(new Blob([u],{type:'application/pdf'}));$('m').remove();document.body.appendChild(f);$('b').hidden=false;$('b').onclick=function(){vofActa.bajar(o,u)}})
+.catch(function(e){$('m').textContent=/fetch|network/i.test(e.message||'')?'No se pudo abrir el acta. Revisa la conexión y recarga.':e.message})})();</script></body></html>

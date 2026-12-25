@@ -185,7 +185,7 @@ function rTabla(){
   var es=estDe(r);
   return'<tr data-o="'+esc(o)+'"'+(/^LIBERADA/.test(es)||pyLib(r)||(window.kFueLib&&window.kFueLib(o))?' class="lib"':'')+' tabindex="0">'+COLS.map(function(c){var k=c[0],v;
    if(k==='_est')return'<td class="est">'+(es?'<span class="pl '+(es==='AUDITADA'?'OK':es==='EN REVISIÓN'?'A':/^LIBERADA/.test(es)?'B':'P')+'">'+esc(es)+'</span>':'')+'</td>';
-   if(k==='_pdf'){var u=PDFS[o];return'<td class="pdf">'+(u?'<a class="pdfb" href="'+esc(u)+'" target="_blank" rel="noopener" title="Abrir el acta '+esc(o)+'.pdf en Drive (desde ahí se descarga)">PDF</a>':'<span class="pdfb no" title="'+(pdfBusy?'Buscando las actas en Drive…':'No hay acta de esta orden en VOF CAMP/ORDENES')+'">PDF</span>')+'</td>'}
+   if(k==='_pdf'){var u=PDFS[o];return'<td class="pdf">'+(u?'<a class="pdfb" href="'+esc(u)+'" target="_blank" rel="noopener" title="Abrir el acta '+esc(o)+'">PDF</a>':'<span class="pdfb no" title="'+(pdfBusy?'Buscando las actas en Drive…':'No hay acta de esta orden en VOF CAMP/ORDENES')+'">PDF</span>')+'</td>'}
    if(k==='_alertas')return'<td'+(r._tags.length?' data-tip="'+esc(r._tags.map(function(t){return t[1]}).join(' | '))+'"':'')+'>'+r._tags.map(function(t){return'<span class="tg '+t[0]+'">'+t[1]+'</span>'}).join('')+'</td>';
    if(k==='_crit')return'<td'+(r._crit?' data-tip="'+esc(r._crit.split(' ').map(function(c){var t=(RS.crit.filter(function(x){return x.c===c})[0]||{}).t;return c+(t?' — '+t:'')}).join(' | '))+'"':'')+'>'+r._crit.split(' ').filter(Boolean).map(function(x){return'<span class="tg '+(x[0]==='C'||x[0]==='T'?'er':'wn')+'">'+x+'</span>'}).join('')+'</td>';
    v=rv(r,k);
@@ -217,8 +217,10 @@ function rEstado(){
 var pdfYa=false;
 async function rPdfs(){
  if(!X.mcp()||pdfBusy||!DR.ord)return;pdfBusy=true;
- try{var l=await drLista(DR.ord),m={},mi={};
-  l.forEach(function(f){var x=/\.pdf$/i.test(f.title||'')&&f.title.match(/(\d{6,})/);if(x&&!m[x[1]])mi[x[1]]=f.id;if(x&&!m[x[1]])m[x[1]]=f.viewUrl||('https://drive.google.com/file/d/'+f.id+'/view')});
+ try{var m={},mi={},j=null;try{j=await window.vofActa.indice()}catch(e){}   /* 25/12: las actas salen del servidor (acta.js); Drive queda de respaldo */
+  if(j&&j.s&&j.s.length){j.s.forEach(function(o){m[o]='acta.html?o='+o});Object.keys(j.d||{}).forEach(function(o){if(!m[o]){m[o]='acta.html?o='+o;mi[o]=j.d[o]}});PDFS=m;PIDS=mi;pdfBusy=false;if(RS.A.length){rTabla();if(window.novPintar)window.novPintar()}return}
+  var l=await drLista(DR.ord);
+  l.forEach(function(f){var x=/\.pdf$/i.test(f.title||'')&&f.title.match(/(\d{6,})/);if(x&&!m[x[1]])mi[x[1]]=f.id;if(x&&!m[x[1]])m[x[1]]='acta.html?o='+x[1]});
   PDFS=m;PIDS=mi}catch(e){}
  pdfBusy=false;if(RS.A.length){rTabla();if(window.novPintar)window.novPintar()}}
 async function rDrive(manual){

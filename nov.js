@@ -99,18 +99,8 @@ function comen(r){var t=rv(r,'NOVEDAD IRREGULARIDAD').split(/\s*\|\s*/),h='';var
 function irreg(r){var ni=niLimpia(r);if(vacio(ni))return'<span class="mu">—</span>';return'<div class="nvc nvi"><b>Irregularidad</b>'+lista(ni).map(function(x){return'<span>'+esc(x)+'</span>'}).join('')+'</div>'}
 function cobros(r){var mo=rv(r,'Mano de obra cobrada mal'),ma=rv(r,'Materiales cobrados mal'),h='';function chip(t,v,c){var l=lista(v);return'<span class="nvcb '+c+'">'+t+' <i>'+l.length+'</i><div class="nvtip"><b>'+t+'</b>'+l.map(function(x){return'<span>'+esc(x)+'</span>'}).join('')+'</div></span>'}if(!vacio(mo))h+=chip('Mano de obra',mo,'mo');if(!vacio(ma))h+=chip('Materiales',ma,'ma');return h||'<span class="mu">—</span>'}
 function cobrosTxt(r){var mo=rv(r,'Mano de obra cobrada mal'),ma=rv(r,'Materiales cobrados mal'),t=[];if(!vacio(mo))t.push('Mano de obra: '+lista(mo).join(' | '));if(!vacio(ma))t.push('Materiales: '+lista(ma).join(' | '));return t.join('\n')}
-var PUB={};try{PUB=JSON.parse(localStorage.getItem('vof_pdf_pub')||'{}')}catch(e){}
-var PUBQ=false;
-function guardarPub(){try{localStorage.setItem('vof_pdf_pub',JSON.stringify(PUB))}catch(e){}}
-async function publicar(os){if(PUBQ||!window.vofPuente)return;var ids=os.map(function(o){return idDe(o)}).filter(function(id){return id&&!PUB[id]});if(!ids.length)return;
- PUBQ=true;try{for(var i=0;i<ids.length;i+=100){var j=await window.vofPuente('pdfs_publicar',{ids:ids.slice(i,i+100)});(j.ids||[]).forEach(function(id){PUB[id]=1});guardarPub()}}catch(e){}PUBQ=false}
-async function abrirPdf(o,b){var id=idDe(o);if(!id){X.toast('No encontré el acta de la orden '+o,true);return}
- var url='https://drive.google.com/file/d/'+id+'/view';
- if(PUB[id]){window.open(url,'_blank');return}
- var w=window.open('','_blank');if(w)w.document.write('<p style="font:16px sans-serif;padding:20px">Abriendo el acta '+o+'…</p>');
- try{await window.vofPuente('pdf_publico',{id:id});PUB[id]=1;guardarPub();if(w)w.location.href=url;else window.open(url,'_blank')}
- catch(e){if(w)w.close();X.toast('No se pudo abrir el PDF de la orden '+o+': '+(e.message||''),true)}}
-window.novPdf=function(o){abrirPdf(o,document.createElement('button'))};
+function abrirPdf(o){window.vofActa.abrir(o,idDe(o))}   /* 25/12: ya no se abre en Drive ni se publica allá (acta.js) */
+window.novPdf=function(o){abrirPdf(o)};
 function hm(h){var m=String(h||'').match(/(\d{1,2}):(\d{2})/);return m?('0'+m[1]).slice(-2)+':'+m[2]:String(h||'')}
 function hoyKey(){var d=new Date();return d.getFullYear()+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2)}
 var CK=['Orden','Hora','NIC','Técnico','Proceso','Tipo Orden','APLICA PARE','SE NECESITA VIDEO','LO SUBIÓ AL APLICATIVO','APOYO CARRO CANASTA','NOVEDAD IRREGULARIDAD','Cobro mal','Mano de obra cobrada mal','Materiales cobrados mal','Detalle','_crit','_fk','_tags','Resultado','MT','CT','IRREGULARIDAD','TIPO DE IRRE','Categoría','Materiales'];
@@ -198,7 +188,7 @@ function pintar(){var A=window.rFilas?window.rFilas():[],P=window.rPdfs?window.r
  fl.sort(function(a,b){var x=(a.r._fk||'')+hm(rv(a.r,'Hora')),y=(b.r._fk||'')+hm(rv(b.r,'Hora'));return x<y?-1:x>y?1:0});
  var nk=function(x){return Object.keys(x).length};$('nvInfo').textContent=A.length?(nk(C.tot)+' órdenes · '+nk(C.pdf)+' con PDF · '+nk(C.aud)+' ya verificadas · '+nk(C.sin)+' sin novedad · '+base.length+' con novedad · '+fl.length+' en pantalla'+(RG.a?' (con la fecha escogida)':'')+(PRU._&&PRU._.t?' · fotos revisadas por el robot 2: última vez '+PRU._.t:'')):'Cargando el resultado…';
  VARIOS=!RG.a||!!RG.b;X_={};fl.forEach(function(x){X_[x.o]=x});if(window.vofSupSel)window.vofSupSel($('nvS'),$('nvVt'));
- dibujar(fl,fila);setTimeout(function(){publicar(base.map(function(x){return x.o}))},300)}
+ dibujar(fl,fila)}
 $('nvB').addEventListener('change',function(e){var c=e.target.closest('input.nvx');if(!c)return;var o=c.getAttribute('data-v');
  if(c.checked){if(window.kVerificar&&window.kVerificar(o)){X.toast('Orden '+o+' verificada');setTimeout(pintar,300)}else c.checked=false}
  else{if(window.kDesverificar&&window.kDesverificar(o)){X.toast('Orden '+o+' ya no está verificada');setTimeout(pintar,300)}else c.checked=true}});
