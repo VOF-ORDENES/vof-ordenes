@@ -86,11 +86,11 @@ function dibujar(D){
  var FU='Inter,"Segoe UI",Roboto,Arial,sans-serif',R=[],G={};
  D.filas.forEach(function(f){var b=window.vofSup(f.t);(G[b]=G[b]||[]).push(f)});
  var ord=Object.keys(G).sort(window.vofPorSup),agrupa=ord.length>1||(ord.length===1&&!!ord[0]),pil=D.filas.some(function(f){return window.vofBrig(f.t)}),i=0,CB={L:'Liviana',P:'Pesada',M:'Minican.'};
- ord.forEach(function(b){var l=G[b];if(agrupa)R.push({g:b?titulo(b):'Sin supervisor',c:b?'#1f5f8b':'#475569',n:l.length,o:l.reduce(function(a,x){return a+x.n},0),v:l.reduce(function(a,x){return a+x.v},0),e:l.reduce(function(a,x){return a+x.ei},0),en:l.reduce(function(a,x){return a+x.en},0)});l.forEach(function(f){R.push(f)})});
- var dos=R.length>32,H=dos?46:50,CW=(dos?860:1000)+(pil?96:0),M=40,GAP=40,W=dos?CW*2+GAP+M*2:CW+M*2,mitad=dos?Math.ceil(R.length/2):R.length;
+ ord.forEach(function(b){var l=G[b];if(agrupa)R.push({g:b?titulo(b):'Sin supervisor',c:b?'#1f5f8b':'#475569',n:l.length,o:l.reduce(function(a,x){return a+x.n},0),r:l.reduce(function(a,x){return a+(x.r||0)},0),v:l.reduce(function(a,x){return a+x.v},0),e:l.reduce(function(a,x){return a+x.ei},0),en:l.reduce(function(a,x){return a+x.en},0)});l.forEach(function(f){R.push(f)})});
+ var dos=R.length>32,H=dos?46:50,RP=D.rep?116:0,CW=(dos?860:1000)+(pil?96:0)+RP,M=40,GAP=40,W=dos?CW*2+GAP+M*2:CW+M*2,mitad=dos?Math.ceil(R.length/2):R.length;
  if(dos&&R[mitad-1].g)mitad--;                                    /* que un título de supervisor no quede solo al final */
  var cols=dos?[R.slice(0,mitad),R.slice(mitad)]:[R];if(dos&&agrupa&&!cols[1][0].g){var ug=cols[0].filter(function(f){return f.g}).pop();cols[1].unshift({g:ug.g+', sigue',c:ug.c,sg:1})}
- var cab=236+(D.filtro?38:0),alto=Math.max.apply(null,cols.map(function(c){return c.length})),A=cab+44+alto*H+26+66+30;
+ var TR=D.filas.reduce(function(a,x){return a+(x.r||0)},0),cab=236+(D.filtro?38:0),alto=Math.max.apply(null,cols.map(function(c){return c.length})),A=cab+44+alto*H+26+66+30;
  var c=document.createElement('canvas');c.width=W;c.height=A;var x=c.getContext('2d');
  function T(s,px,y,t,p,co,al,max){t=t||24;var ss=String(s);do{x.font=(p||400)+' '+t+'px '+FU;if(!max||x.measureText(ss).width<=max||t<=20)break;t--}while(1);
   if(max&&x.measureText(ss).width>max){while(ss.length>3&&x.measureText(ss+'…').width>max)ss=ss.slice(0,-1);ss=ss.trim()+'…'}x.fillStyle=co||'#0f172a';x.textAlign=al||'left';x.textBaseline='middle';x.fillText(ss,px,y)}
@@ -98,16 +98,16 @@ function dibujar(D){
  x.fillStyle='#ffffff';x.fillRect(0,0,W,A);x.fillStyle='#123a5a';x.fillRect(0,0,W,96);
  T('Producción por técnico',M,49,38,700,'#ffffff');T(D.fecha,W-M,49,28,600,'#ffffff','right');
  var y=96;if(D.filtro){x.fillStyle='#fef3c7';x.fillRect(0,y,W,38);T(D.filtro,M,y+20,22,600,'#78350f','left',W-M*2);y+=38}
- var K=[['Técnicos',D.filas.length],['Órdenes',D.n.toLocaleString('es-CO')],['Efectividad',D.ef],['Valor',plata(D.v)]],kw=(W-M*2)/4.6,kx=M;
- K.forEach(function(q,j){T(q[0],kx,y+36,22,500,'#475569');T(q[1],kx,y+74,36,700,j===3?'#166534':'#0f172a');kx+=j===0?kw*.95:j===1?kw*.95:kw*1.15});
+ var K=[['Técnicos',D.filas.length],[RP?'Realizadas':'Órdenes',D.n.toLocaleString('es-CO')]].concat(RP?[['Reprogramadas',TR.toLocaleString('es-CO')]]:[],[['Efectividad',D.ef],['Valor',plata(D.v)]]),kw=(W-M*2)/(RP?5.6:4.6),kx=M;
+ K.forEach(function(q,j){T(q[0],kx,y+36,22,500,'#475569');T(q[1],kx,y+74,36,700,j===K.length-1?'#166534':'#0f172a');kx+=j===0?kw*.95:j===1?kw*.95:kw*1.15});
  y=cab-24;
- cols.forEach(function(col,ci){var L=M+ci*(CW+GAP),E=L+CW,cv=E-14,co=E-(dos?212:240),ce=E-(dos?316:366),nx=L+(dos?52:60),nn=nx+(pil?100:0),yy=y;
-  x.fillStyle='#e2e8f0';x.fillRect(L,yy,CW,44);T('Técnico',nn,yy+23,20,700,'#334155');T('Efectiv.',ce,yy+23,20,700,'#334155','right');T('Órdenes',co,yy+23,20,700,'#334155','right');T('Valor',cv,yy+23,20,700,'#334155','right');yy+=44;
+ cols.forEach(function(col,ci){var L=M+ci*(CW+GAP),E=L+CW,cv=E-14,cr=E-(dos?212:240),co=cr-RP,ce=E-(dos?316:366)-RP,nx=L+(dos?52:60),nn=nx+(pil?100:0),yy=y;
+  x.fillStyle='#e2e8f0';x.fillRect(L,yy,CW,44);T('Técnico',nn,yy+23,20,700,'#334155');T('Efectiv.',ce,yy+23,20,700,'#334155','right');T(RP?'Realiz.':'Órdenes',co,yy+23,20,700,'#334155','right');if(RP)T('Reprog.',cr,yy+23,20,700,'#334155','right');T('Valor',cv,yy+23,20,700,'#334155','right');yy+=44;
   col.forEach(function(f,j){var m=yy+H/2+1;
-   if(f.g){x.fillStyle=f.c;x.fillRect(L,yy,CW,H);if(f.sg)T(f.g,L+14,m,25,700,'#ffffff','left',CW-40);else{T(f.g+' ('+f.n+')',L+14,m,25,700,'#ffffff','left',ce-L-120);T(D.pct(f.e,f.en),ce,m,24,700,'#ffffff','right');T(f.o,co,m,24,700,'#ffffff','right');T(plata(f.v),cv,m,24,700,'#ffffff','right')}}
-   else{f.i=f.i||++i;if(j%2){x.fillStyle='#f4f7fa';x.fillRect(L,yy,CW,H)}T(f.i,L+(dos?38:44),m,20,500,'#64748b','right');if(pil){var bt=window.vofBrig(f.t);if(bt){caja(nx,yy+H/2-14,90,28,14,COL[bt]);T(CB[bt],nx+45,m,17,700,'#ffffff','center')}}T(titulo(f.t),nn,m,25,600,'#0f172a','left',ce-nn-(dos?92:100));T(f.e,ce,m,25,600,'#0f172a','right');T(f.n,co,m,25,600,'#0f172a','right');T(plata(f.v),cv,m,25,700,'#166534','right')}
+   if(f.g){x.fillStyle=f.c;x.fillRect(L,yy,CW,H);if(f.sg)T(f.g,L+14,m,25,700,'#ffffff','left',CW-40);else{T(f.g+' ('+f.n+')',L+14,m,25,700,'#ffffff','left',ce-L-120);T(D.pct(f.e,f.en),ce,m,24,700,'#ffffff','right');T(f.o,co,m,24,700,'#ffffff','right');if(RP)T(f.r,cr,m,24,700,'#ffffff','right');T(plata(f.v),cv,m,24,700,'#ffffff','right')}}
+   else{f.i=f.i||++i;if(j%2){x.fillStyle='#f4f7fa';x.fillRect(L,yy,CW,H)}T(f.i,L+(dos?38:44),m,20,500,'#64748b','right');if(pil){var bt=window.vofBrig(f.t);if(bt){caja(nx,yy+H/2-14,90,28,14,COL[bt]);T(CB[bt],nx+45,m,17,700,'#ffffff','center')}}T(titulo(f.t),nn,m,25,600,'#0f172a','left',ce-nn-(dos?92:100));T(f.e,ce,m,25,600,'#0f172a','right');T(f.n,co,m,25,600,'#0f172a','right');if(RP)T(f.r,cr,m,25,600,'#0f172a','right');T(plata(f.v),cv,m,25,700,'#166534','right')}
    x.fillStyle='#dbe2ea';x.fillRect(L,yy+H-1,CW,1);yy+=H})});
- var yt=y+44+alto*H+26;caja(M,yt,W-M*2,66,12,'#123a5a');T('TOTAL',M+22,yt+34,30,700,'#ffffff');T(D.n.toLocaleString('es-CO')+' órdenes    '+D.ef+' efectividad    '+plata(D.v),W-M-22,yt+34,30,700,'#ffffff','right');
+ var yt=y+44+alto*H+26;caja(M,yt,W-M*2,66,12,'#123a5a');T('TOTAL',M+22,yt+34,30,700,'#ffffff');T(D.n.toLocaleString('es-CO')+(RP?' realizadas    '+TR.toLocaleString('es-CO')+' reprogramadas    ':' órdenes    ')+D.ef+' efectividad    '+plata(D.v),W-M-22,yt+34,30,700,'#ffffff','right');
  return c}
 var MOD=null,UL=null;
 function modal(){if(MOD)return MOD;MOD=document.createElement('div');MOD.id='pfM';MOD.hidden=true;MOD.setAttribute('role','dialog');MOD.setAttribute('aria-modal','true');MOD.setAttribute('aria-label','Foto de producción');
