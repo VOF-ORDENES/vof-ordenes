@@ -36,7 +36,14 @@ function mtNorm(v){return v.toUpperCase().replace(/[^A-ZÑ0-9]/g,'')}
 function mtObl(r){return /(^|\D)(154|157|280|826|836)(\D|$)/.test(rv(r,'Tipo Orden'))}
 function mtTag(r){var x=mtct(r);return x&&!mtObl(r)?'<span class="nv otr mtav">'+x+'</span>':''}
 function mtDet(r){var x=mtct(r);if(!x)return'';return'<div class="nvc nvo'+(mtObl(r)&&!/^Validar/.test(x)?' mtob':'')+'"><b>'+x+(mtObl(r)?' (obligatorio)':'')+'</b><span>'+esc('MT: '+(mtVal(r,'MT')||'vacío')+', CT: '+(mtVal(r,'CT')||'vacío'))+'</span></div>'}
-function novs(r){var n=[];var mt_=mtct(r);if(mt_&&mtObl(r))n.push(['otr',mt_,/^Validar/.test(mt_)?'mtav':'mtob']);
+/* 25/12 (Yair): el censo de un técnico no puede ser el mismo el mismo día en predios (NIC) distintos.
+   Se compara el valor exacto en kW que trae el acta ("CENSO: 2.389 Kw") de todas sus órdenes del día. */
+var CEN={},CENF=null;
+function censoRep(r){var A=window.rFilas?window.rFilas():[];if(A!==CENF){CENF=A;CEN={};var g={};A.forEach(function(x){var m=/CENSO\s*:\s*(\d+(?:[.,]\d+)?)\s*K/i.exec(x['Observación']||''),v=m?+m[1].replace(',','.'):0;if(!(v>0))return;
+  var k=rv(x,'Técnico')+'|'+rv(x,'Fecha')+'|'+v;(g[k]=g[k]||[]).push([rv(x,'Orden'),rv(x,'NIC'),v])});
+  Object.keys(g).forEach(function(k){var L=g[k];L.forEach(function(x){var o=L.filter(function(y){return y[0]!==x[0]&&y[1]!==x[1]}).map(function(y){return y[0]});if(o.length)CEN[x[0]]={v:x[2],o:o.filter(function(y,i){return o.indexOf(y)===i})}})})}
+ return CEN[rv(r,'Orden')]}
+function novs(r){var n=[];if(censoRep(r))n.push(['otr','Censo repetido en el día']);var mt_=mtct(r);if(mt_&&mtObl(r))n.push(['otr',mt_,/^Validar/.test(mt_)?'mtav':'mtob']);
  if(si(rv(r,'APLICA PARE')))n.push(['sol','Se necesita PARE']);
  if(si(rv(r,'SE NECESITA VIDEO')))n.push(['sol',si(rv(r,'LO SUBIÓ AL APLICATIVO'))?'Se necesita video (ya lo subió)':'Se solicita video: no lo subió']);
   if(si(rv(r,'APOYO CARRO CANASTA')))n.push(['sol','Se necesita apoyo carro canasta']);
@@ -69,6 +76,7 @@ function comen(r){var t=rv(r,'NOVEDAD IRREGULARIDAD').split(/\s*\|\s*/),h='';var
  var cq=CONST[rv(r,'Orden')];if(cq&&cq.r){h+='<div class="nvc nvo"><b>'+esc(cq.r.replace('CONSTANCIA NO COINCIDE','Constancia de visita no coincide'))+'</b><span>'+esc(cq.d||'')+'</span><span>Regla: la fecha del papel debe ser la misma del acta y la hora "siendo las" debe estar entre la hora de inicio y fin de digitación, con media hora de gabela.</span></div>'}
  var mq=MARCA[rv(r,'Orden')];if(mq&&mq.r){var fl=(mq.r.match(/\(([^)]*)\)/)||[,''])[1].toLowerCase();h+='<div class="nvc nvo"><b>Mal marca de agua</b><span>'+esc('Las fotos no traen '+fl.replace(/, ([^,]*)$/,' ni $1'))+'</span>'+(mq.d?'<span>'+esc(mq.d)+'</span>':'')+'</div>'}
  var pq=PLB[rv(r,'Orden')]||{};if(pq.p&&mtObl(r))h+='<div class="nvc nvo"><b>Falta foto de placa MT/CT</b><span>Ninguna foto muestra la placa amarilla del poste.</span></div>';if(pq.b)h+='<div class="nvc nvo"><b>Bolsa en foto, no en materiales</b><span>'+esc('En las fotos del acta se ve una bolsa de custodia y no está en materiales instalados.')+'</span></div>';(PRU[rv(r,'Orden')]||[]).forEach(function(x){h+='<div class="nvc nvo"><b>'+esc(x[0])+'</b><span>'+esc(x[1].charAt(0).toUpperCase()+x[1].slice(1)+'.')+'</span></div>'});
+ var cz=censoRep(r);if(cz)h+='<div class="nvc nvo"><b>Censo repetido en el día</b><span>'+esc('Puso '+String(cz.v).replace('.',',')+' kW, igual que en '+(cz.o.length===1?'la orden ':'las órdenes ')+cz.o.join(', ').replace(/, ([^,]*)$/,' y $1')+' del mismo día.')+'</span></div>';
  h=mtDet(r)+h;return h||'<span class="mu">—</span>'}
 function irreg(r){var ni=niLimpia(r);if(vacio(ni))return'<span class="mu">—</span>';return'<div class="nvc nvi"><b>Irregularidad</b>'+lista(ni).map(function(x){return'<span>'+esc(x)+'</span>'}).join('')+'</div>'}
 function cobros(r){var mo=rv(r,'Mano de obra cobrada mal'),ma=rv(r,'Materiales cobrados mal'),h='';function chip(t,v,c){var l=lista(v);return'<span class="nvcb '+c+'">'+t+' <i>'+l.length+'</i><div class="nvtip"><b>'+t+'</b>'+l.map(function(x){return'<span>'+esc(x)+'</span>'}).join('')+'</div></span>'}if(!vacio(mo))h+=chip('Mano de obra',mo,'mo');if(!vacio(ma))h+=chip('Materiales',ma,'ma');return h||'<span class="mu">—</span>'}
