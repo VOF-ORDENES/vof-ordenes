@@ -34,7 +34,7 @@ html.glass #tNov .nvr:hover>td{background:color-mix(in srgb,var(--ac) 6%,var(--c
 #tNov .nvr .nv{display:inline-flex;align-items:center;margin:0 10px 0 0;font-size:13px;white-space:nowrap}#tNov .nvm{color:var(--ac);font-weight:600;font-size:13px}
 #tNov .nv.mtob{padding:1px 8px;border-radius:7px}#tNov .nv.mtob:before{display:none}
 #tNov .nvq{color:#a93226}#tNov .nvr .nvpdf{padding:7px 7px 6px;font-size:11px}
-#tNov .c1{width:38px}#tNov .c2{width:94px}#tNov .c3{width:98px}#tNov .c4{width:80px}#tNov .c5{width:142px}#tNov .c6{width:136px}#tNov .c7{width:92px}#tNov .c9{width:16%}#tNov .c10{width:15%}#tNov .c11{width:56px}
+#tNov .c1{width:38px}#tNov .c2{width:108px}#tNov .c3{width:98px}#tNov .c4{width:80px}#tNov .c5{width:142px}#tNov .c6{width:136px}#tNov .c7{width:92px}#tNov .c9{width:92px}#tNov .c10{width:15%}#tNov .nvef{font-weight:600;font-variant-numeric:tabular-nums}#tNov .nvep{margin:0}#tNov .c11{width:56px}
 @media (max-width:1280px){#tNov .c4,#tNov .c6,#tNov .nvr>td:nth-child(4),#tNov .nvr>td:nth-child(6){display:none}}
 /* orden abierta */
 #tNov .nvd>td{padding:0!important;background:color-mix(in srgb,var(--ac) 4%,var(--card))!important;border-bottom:1px solid var(--ln)}
@@ -66,6 +66,7 @@ html.glass #tNov .nvr:hover>td{background:color-mix(in srgb,var(--ac) 6%,var(--c
  #tNov .nvt,#tNov .nvt tbody{display:block}#tNov .nvt thead{display:none}
  #tNov .nvt tr{display:block;padding:0;margin:0;border:0;border-radius:0;background:none}#tNov .nvr{content-visibility:auto;contain-intrinsic-size:auto 57px}
  #tNov .nvr>td{display:block;height:auto;padding:8px 12px 9px!important;border-bottom:1px solid var(--ln)!important}#tNov .nvt td[colspan]{display:block}
+ .la em{font-style:normal;font-weight:600;font-size:13.5px}
  .la{display:flex;align-items:baseline;gap:8px}.la b{font-size:16px}.la i{font-style:normal;color:var(--mu);font-size:13px}.la span{margin-left:auto;font-weight:600;font-size:13.5px;overflow:hidden;text-overflow:ellipsis}
  .lb{margin-top:3px;height:20px;overflow:hidden;white-space:nowrap}
  #tNov .nvver .la b:after{content:" ✓";color:var(--ok)}
@@ -101,3 +102,4 @@ html.glass #tNov .nvr:hover>td{background:color-mix(in srgb,var(--ac) 6%,var(--c
  #lbT.cel th:nth-child(1){width:30%}#lbT.cel th:nth-child(2){width:26%}#lbT.cel th:nth-child(3){width:16%}
  #lbT.cel .lbdg{height:34px;margin:0;padding:0 12px!important;font-size:13px}#lbT.cel .lbdg[data-dig="1"]{border-color:var(--ac)!important;color:var(--ac)!important}#lbT.cel .lbfa{display:block;font-size:12px;font-weight:600;line-height:1.2;padding-top:5px}#lbT.cel .lbdg[data-dig="0"]{height:24px;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:var(--mu);text-decoration:underline;font-weight:500;font-size:12px}
 }
+@media (min-width:1800px){#tNov .c10{width:21%}}
