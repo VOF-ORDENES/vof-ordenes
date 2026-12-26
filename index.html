@@ -4,19 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>VOF Órdenes – Verificador SIPREM</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%231d7a46%27/%3E%3Ctext x=%2732%27 y=%2742%27 font-family=%27Arial%27 font-weight=%27700%27 font-size=%2722%27 fill=%27white%27 text-anchor=%27middle%27%3EVOF%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="/app/icono.svg?v=1"><link rel="alternate icon" type="image/png" sizes="32x32" href="/app/icono-32.png?v=1">
+<script>/* letrero VOF (26/12): la animación sale una vez por visita; después queda quieto */function vofSello(k){var q=0;try{q=sessionStorage.getItem("vof_sello_"+k);sessionStorage.setItem("vof_sello_"+k,"1")}catch(e){}return'<img class="vsello" alt="VOF" width="720" height="320" src="/app/'+(q?"vof-fijo.svg?v=1":"vof-animado.svg?v=1"+k)+'">'}</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#0d1130">
-<link rel="apple-touch-icon" href="/app/icono-apple.png">
+<link rel="apple-touch-icon" href="/app/icono-apple.png?v=2">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="VOF Órdenes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261225a"></script>
+<script src="app.js?v=20261226a"></script>
 <script src="config.js"></script>
 <script src="gh.js?v=20261225a"></script>
 <script src="rol.js?v=20261224a"></script>
-<script src="portada.js?v=20261224a"></script>
+<script src="portada.js?v=20261226a"></script>
 <script src="srv.js?v=20261220c"></script>
 <link rel="stylesheet" href="gh.css?v=20261220c">
-<link rel="stylesheet" href="portada.css?v=20261221a">
+<link rel="stylesheet" href="portada.css?v=20261226a">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=League+Spartan:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -152,9 +153,9 @@ textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(
 @media(max-width:1100px){#tHis .hpiv{grid-template-columns:1fr}#tHis .hit{grid-template-columns:110px 40px 70px 1fr}#tHis .hes{grid-column:1/-1}}
 </style>
 <link rel="stylesheet" href="est.css?v=20261224a">
-<link rel="stylesheet" href="glass.css?v=10">
+<link rel="stylesheet" href="glass.css?v=11">
 <link rel="stylesheet" href="movil.css?v=20261225a">
-<link rel="stylesheet" href="lista.css?v=20261225f">
+<link rel="stylesheet" href="lista.css?v=20261226a">
 </head>
 <body class="solo">
 <main>
@@ -1288,7 +1289,7 @@ $('moL').textContent=LISTA_MO.join(' · ');
 <script defer src="prod.js?v=20261225c"></script>
 <script defer src="stk.js?v=20261225d"></script>
 <script defer src="letra.js?v=20261224a"></script>
-<script defer src="rango.js?v=20261221c"></script>
+<script defer src="rango.js?v=20261226a"></script>
 <script defer src="sync.js?v=20261222d"></script>
 <script>document.addEventListener('DOMContentLoaded',function(){try{window.VOFX.ir("nov")}catch(e){}});</script>
 </body>

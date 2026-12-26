@@ -55,7 +55,7 @@ var PR=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault(
 function ayuda(){var v=D.getElementById('mIns');if(v)v.remove();v=D.createElement('div');v.id='mIns';v.setAttribute('role','dialog');v.setAttribute('aria-label','Instalar la app');
  var pasos=IOS?'<ol><li>Abre esta página en <b>Safari</b>.</li><li>Toca <b>Compartir</b> (el cuadrito con la flecha hacia arriba).</li><li>Escoge <b>Agregar a inicio</b> y después <b>Agregar</b>.</li></ol>':
   '<ol><li>Descarga la app y ábrela.</li><li>Si el celular pregunta, permite <b>instalar apps de esta fuente</b>.</li><li>Toca <b>Instalar</b>.</li></ol><a class="mib" href="/app/vof-ordenes.apk" download>Descargar para Android</a>'+(PR?'<button type="button" class="mib s" data-x="pr">Instalar sin descargar el archivo</button>':'')+(AND?'':'<p>¿Tienes iPhone? Abre esta página en Safari, toca Compartir y escoge Agregar a inicio.</p>');
- v.innerHTML='<div class="mic"><img src="/app/icono-192.png" alt="" width="56" height="56"><h2>Instalar VOF Órdenes</h2>'+pasos+'<p>La app se actualiza sola. No hay que volver a instalarla.</p><button type="button" class="mib s" data-x="c">Cerrar</button></div>';
+ v.innerHTML='<div class="mic"><img src="/app/icono-192.png?v=2" alt="" width="56" height="56"><h2>Instalar VOF Órdenes</h2>'+pasos+'<p>La app se actualiza sola. No hay que volver a instalarla.</p><button type="button" class="mib s" data-x="c">Cerrar</button></div>';
  v.onclick=function(e){var x=e.target.dataset&&e.target.dataset.x;if(x==='pr'&&PR){PR.prompt();PR=null;v.remove()}else if(x==='c'||e.target===v)v.remove()};D.body.appendChild(v)}
 window.vofInstalar=ayuda;
 /* botón en la portada, solo en celulares que todavía no la tienen instalada */

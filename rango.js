@@ -4,7 +4,9 @@ var $=function(i){return document.getElementById(i)};
 document.documentElement.classList.add('glass');   // el cristal es el único diseño
 var tabs=$('tabs');if(!tabs)return;
 var top=document.createElement('div');top.id='vofTop';
-top.innerHTML='<div class="vofLogo"><i>V</i><div>VOF Órdenes<small>Grupo SYM · SIPREM</small></div></div>';
+top.innerHTML='<div class="vofLogo"><span class="vsw"></span><div>Órdenes<small>Grupo SYM · SIPREM</small></div></div>';
+/* el letrero arranca cuando de verdad se ve el panel (no detrás de la portada) */
+(function(){var w=top.querySelector('.vsw'),n=0;function pon(){if(w.firstChild)return;if(n++<600&&(!w.offsetParent||(document.getElementById('portada')&&!document.getElementById('portada').hidden&&document.getElementById('portada').offsetHeight))){setTimeout(pon,300);return}w.innerHTML=vofSello('l')}pon()})();
 tabs.parentNode.insertBefore(top,tabs);top.appendChild(tabs);
 var r=document.createElement('div');r.id='vofRango';
 r.innerHTML='<div class="rq"><button type="button" class="b" data-q="hoy">Hoy</button><button type="button" class="b" data-q="ayer">Ayer</button><button type="button" class="b" data-q="7">7 días</button><button type="button" class="b" data-q="mes">Mes</button><button type="button" class="b" data-q="todo">Todo</button></div>'+

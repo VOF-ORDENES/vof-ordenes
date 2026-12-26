@@ -7,7 +7,7 @@
  html.glass #tabs button[aria-selected=true]{background:color-mix(in srgb,var(--ac) 13%,var(--card))!important;box-shadow:none}
  #vofRango>span{display:none}#vofRango .rq button{padding:6px 9px}#vofRango input{padding:5px 7px;width:122px}
 }
-@media (min-width:761px) and (max-width:1750px){html.glass .vofLogo>div{display:none}}
+@media (min-width:761px) and (max-width:1750px){html.glass .vofLogo>div{display:none}html.glass .vofLogo .vsw{width:59px;height:26px}}
 @media (min-width:1281px){html.glass #vofTop{flex-wrap:nowrap}#vofRango{margin-left:auto}}
 @media (min-width:1281px) and (max-width:1400px){html.glass #tabs button{padding:8px 7px!important;font-size:13px!important}#vofRango .rq button{padding:6px 7px}}
 @media (max-height:900px){html.glass main{padding-top:8px!important}}

@@ -2,7 +2,7 @@
    La página se pide SIEMPRE primero a internet, así la app se actualiza sola (si la señal tarda más de 3 s abre la guardada y app.js revisa después).
    Los archivos con ?v= nunca cambian: si ya están guardados salen al instante, sin gastar datos.
    Solo guarda la "cáscara" (página, estilos, programas, íconos). NUNCA guarda datos de órdenes, Excel ni nada que pida clave. */
-var C='vof-2',OK=/^\/($|index\.html$|[\w.-]+\.(js|css)$|manifest\.webmanifest$|app\/[\w.-]+\.png$)/;
+var C='vof-2',OK=/^\/($|index\.html$|[\w.-]+\.(js|css)$|manifest\.webmanifest$|app\/[\w.-]+\.(png|svg)$)/;
 self.addEventListener('install',function(){self.skipWaiting()});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==C&&x!=='vof-actas'}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
 function guardar(k,x){return caches.open(C).then(function(c){return c.keys().then(function(L){var p=new URL(k).pathname;   /* solo queda la última versión de cada archivo */

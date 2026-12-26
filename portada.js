@@ -138,7 +138,7 @@ async function guardar(id,obj,f){var err=f.querySelector('.perr');err.textConten
 function armar(){if(root)return;
  root=document.createElement('div');root.id='portada';root.setAttribute('role','dialog');root.setAttribute('aria-label','VOF Órdenes');
  root.innerHTML='<div class="pwall"></div><div class="pin">'+
- '<div class="phd"><div class="plogo">VOF<small>Grupo SYM</small></div>'+
+ '<div class="phd"><div class="plogo">'+vofSello('p')+'<small>Grupo SYM</small></div>'+
  '<nav class="ptabs pg" role="tablist"><button type="button" role="tab" data-t="inicio">Inicio</button><button type="button" role="tab" data-t="hace">Lo que hace</button><button type="button" role="tab" data-t="logros">Logros</button><button type="button" role="tab" data-t="planes">Planes de mejora</button></nav>'+
  '<button type="button" class="pent pg" data-entrar>'+(logueado?'Ir al panel':'Ingresar')+'</button></div>'+
  '<div class="pcont"></div></div>'+
