@@ -39,7 +39,7 @@ function menu(){var tabs=D.getElementById('tabs');if(!tabs||D.getElementById('mN
 D.addEventListener('DOMContentLoaded',function(){setTimeout(menu,0)});   /* sin esperar letras ni imágenes */
 /* 25/12: en el celular el encabezado es una fila: título, fecha y buscar. La fecha y los filtros se abren al tocarlos */
 var MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
-function fecTxt(){var g=window.VOF_RANGO||{},c=function(x){return+x.slice(8)+' '+MES[+x.slice(5,7)-1]};if(!g.d&&!g.h)return'Fecha';var d=g.d||g.h,h=g.h||g.d;return d===h?c(d):d.slice(0,7)===h.slice(0,7)?+d.slice(8)+' a '+c(h):c(d)+' a '+c(h)}
+function fecTxt(){var g=window.VOF_RANGO_AUD||window.VOF_RANGO||{},c=function(x){return+x.slice(8)+' '+MES[+x.slice(5,7)-1]};if(!g.d&&!g.h)return'Fecha';var d=g.d||g.h,h=g.h||g.d;return d===h?c(d):d.slice(0,7)===h.slice(0,7)?+d.slice(8)+' a '+c(h):c(d)+' a '+c(h)}
 D.addEventListener('DOMContentLoaded',function(){setTimeout(function(){var tabs=D.getElementById('tabs'),m=D.querySelector('main');if(!tabs||!m)return;var t=D.createElement('div');t.id='mTop';
  t.innerHTML='<b></b><button type="button" data-h="f" aria-expanded="false" aria-label="Cambiar la fecha"></button><button type="button" data-h="b" aria-expanded="false" aria-label="Buscar y filtrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>';
  m.insertBefore(t,m.firstChild);var f=t.children[1],b=t.children[2],fech='';
