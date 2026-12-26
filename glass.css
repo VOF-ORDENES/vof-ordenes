@@ -21,7 +21,7 @@ html.glass #tabs button{border:0!important;border-radius:999px!important;padding
 html.glass #tabs button[aria-selected="true"]{background:var(--card)!important;color:var(--ac)!important;font-weight:600!important;box-shadow:0 2px 10px rgba(20,25,60,.14)}
 html.glass #tabs button:hover{color:var(--tx)!important}
 html.glass .vofLogo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px;white-space:nowrap;color:var(--tx)}
-html.glass .vofLogo .vsw{display:block;width:86px;height:38px;flex:none}.vsello{display:block;height:100%;width:auto}
+html.glass .vofLogo .vsw{display:block;width:86px;height:38px;flex:none}.vofLogo .vsello{display:block;height:100%;width:100%}
 html.glass .vofLogo small{display:block;font-size:10.5px;color:var(--mu);font-weight:500}
 html.glass input,html.glass select,html.glass button.b,html.glass .b{border-radius:12px!important;background:color-mix(in srgb,var(--card) 75%,transparent)!important;border:1px solid var(--ln)!important;color:var(--tx)!important}
 html.glass button.b:hover,html.glass .b:hover{border-color:var(--ac)!important}

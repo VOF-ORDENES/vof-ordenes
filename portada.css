@@ -17,7 +17,7 @@ html.vof-port,html.vof-port body{overflow:hidden}
 /* cabecera */
 #portada .phd{display:flex;align-items:center;gap:20px}
 #portada .plogo{font:700 24px/1 "League Spartan",sans-serif;letter-spacing:1px}
-#portada .plogo img{display:block;height:58px;width:auto}
+#portada .plogo img{display:block;height:58px;width:130.5px}
 #portada .plogo small{display:block;font:400 12px "Inter",sans-serif;color:#f0ebfa;letter-spacing:0;margin-top:7px}
 #portada .ptabs{margin:0 auto;display:flex;gap:2px;padding:6px;border-radius:20px;background:rgba(255,255,255,.08)}
 #portada .ptabs button{white-space:nowrap;padding:10px 18px;border-radius:14px;font-size:14px;color:#c9c4dc}
