@@ -1,9 +1,9 @@
 /* VOF Órdenes – TIPO DE BRIGADA y FOTO PARA WHATSAPP (23/12, Yair)
-   · Configuración > Brigadas: cada técnico es Liviana, Pesada o Minicanasta. Se guarda en la nube (cfg/brigadas) para todo el equipo.
+   · Configuración > Brigadas: cada técnico es Liviana, Pesada, Minicanasta o Escritorio (26/12: para cerrar por escritorio). Se guarda en la nube (cfg/brigadas) para todo el equipo.
    · Producción > Copiar foto: dibuja lo que se está viendo (con los filtros puestos) en una imagen clara y la copia al portapapeles. */
 (function(){
 var X=window.VOFX;if(!X)return;var esc=X.esc,toast=X.toast;
-var TIPOS=[['L','Liviana'],['P','Pesada'],['M','Minicanasta']],NOM={L:'Liviana',P:'Pesada',M:'Minicanasta'},COL={L:'#0369a1',P:'#b45309',M:'#7e22ce'};
+var TIPOS=[['L','Liviana'],['P','Pesada'],['M','Minicanasta'],['E','Escritorio']],NOM={L:'Liviana',P:'Pesada',M:'Minicanasta',E:'Para cerrar por escritorio'},COL={L:'#0369a1',P:'#b45309',M:'#7e22ce',E:'#475569'};
 var B={},Q='',VER='',cola=Promise.resolve();
 try{B=JSON.parse(localStorage.getItem('vof_brigadas')||'{}')||{}}catch(e){}
 function k(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/\s+/g,' ').trim()}
@@ -55,7 +55,7 @@ function sAgregar(){var i=document.getElementById('brN'),n=k(i.value);if(!n)retu
 
 /* ---------- Configuración > Brigadas ---------- */
 var st=document.createElement('style');st.textContent='#brL{display:flex;flex-direction:column;gap:6px;margin-top:8px}.brr{border:1px solid var(--ln);border-radius:9px;padding:8px 9px}.brr b{display:block;font-size:12.5px;margin-bottom:6px;overflow-wrap:anywhere}'+
- '.brs{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:5px}#cfgBox .brs button,#cfgBox .brf button{font:inherit;font-size:12px;padding:6px 4px;border-radius:7px;border:1px solid var(--ln);background:transparent;color:var(--tx);cursor:pointer}'+
+ '.brs{display:grid;grid-template-columns:1fr 1fr;gap:5px}#cfgBox .brs button,#cfgBox .brf button{font:inherit;font-size:12px;padding:6px 4px;border-radius:7px;border:1px solid var(--ln);background:transparent;color:var(--tx);cursor:pointer}'+
  '#cfgBox .brs button[aria-pressed=true]{color:#fff;font-weight:700;border-color:transparent}#cfgBox .brf{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}#cfgBox .brf button{padding:5px 9px}#cfgBox .brf button.on{border-color:var(--ac);color:var(--ac);font-weight:700}'+
  '#estPan #cfgBox #brQ{flex:none;height:auto;min-height:36px;margin:0;width:100%;box-sizing:border-box;font:inherit;font-size:13px;padding:8px 10px;border-radius:9px;border:1px solid var(--ln);background:var(--card);color:var(--tx)}'+
  '#cfgBox select[data-brs]{width:100%;box-sizing:border-box;margin-top:6px;font:inherit;font-size:12px;padding:6px 8px;border-radius:7px;border:1px solid var(--ln);background:var(--card);color:var(--tx)}.brh{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:700;color:var(--ac);padding:10px 2px 2px;border-bottom:2px solid var(--ac)}#cfgBox .brh.no{color:var(--er);border-color:var(--er)}#estPan #cfgBox .bra{flex:none;display:flex;gap:6px;margin-top:12px}#estPan #cfgBox .bra input{flex:1;min-width:0;border-radius:7px;padding:7px 9px}'+
@@ -64,7 +64,7 @@ var st=document.createElement('style');st.textContent='#brL{display:flex;flex-di
  '#pfM{position:fixed;inset:0;z-index:99999;background:rgba(10,15,25,.62);display:flex;align-items:center;justify-content:center;padding:18px}#pfM[hidden]{display:none}#pfM .pfw{background:#fff;color:#111827;border-radius:16px;max-width:min(940px,96vw);max-height:94vh;display:flex;flex-direction:column;overflow:hidden}'+
  '#pfM .pfh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:14px 16px;border-bottom:1px solid #e5e7eb;font-size:14px}#pfM .pfh span{flex:1;min-width:210px}#pfM button{font:inherit;font-size:13px;font-weight:600;padding:8px 14px;border-radius:9px;border:1px solid #cbd5e1;background:#fff;color:#111827;cursor:pointer}#pfM button.pr{background:#15803d;border-color:#15803d;color:#fff}'+
  '#pfM button:focus-visible{outline:3px solid #2563eb;outline-offset:2px}#pfM .pfi{overflow:auto;padding:14px;background:#e5e7eb}#pfM img{display:block;width:100%;height:auto;border-radius:8px}';document.head.appendChild(st);
-function cuenta(T){var c={L:0,P:0,M:0,'-':0};T.forEach(function(t){c[window.vofBrig(t)||'-']++});return c}
+function cuenta(T){var c={L:0,P:0,M:0,E:0,'-':0};T.forEach(function(t){c[window.vofBrig(t)||'-']++});return c}
 function pintarLista(){var L=document.getElementById('brL');if(!L)return;var T=tecs(),c=cuenta(T),q=k(Q);
  document.getElementById('brF').innerHTML=[['','Todos',T.length]].concat(TIPOS.map(function(t){return[t[0],t[1],c[t[0]]]}),[['-','Sin brigada',c['-']],['s','Sin supervisor',T.filter(function(t){return!window.vofSup(t)}).length]]).map(function(x){return'<button type="button" data-brf="'+x[0]+'" class="'+(VER===x[0]?'on':'')+'">'+x[1]+' '+x[2]+'</button>'}).join('');
  var F=T.filter(function(t){return(!q||(k(t)+' '+k(window.vofSup(t))).indexOf(q)>=0)&&(!VER||(VER==='s'?!window.vofSup(t):(window.vofBrig(t)||'-')===VER))}),ant=null,cu={};
@@ -85,7 +85,7 @@ function plata(v){return'$ '+Math.round(v).toLocaleString('es-CO')}
 function dibujar(D){
  var FU='Inter,"Segoe UI",Roboto,Arial,sans-serif',R=[],G={};
  D.filas.forEach(function(f){var b=D.modo?f.gr:window.vofSup(f.t);(G[b]=G[b]||[]).push(f)});
- var ord=Object.keys(G).sort(window.vofPorSup),agrupa=ord.length>1||(ord.length===1&&!!ord[0]),pil=D.filas.some(function(f){return window.vofBrig(f.t)}),i=0,CB={L:'Liviana',P:'Pesada',M:'Minican.'};
+ var ord=Object.keys(G).sort(window.vofPorSup),agrupa=ord.length>1||(ord.length===1&&!!ord[0]),pil=D.filas.some(function(f){return window.vofBrig(f.t)}),i=0,CB={L:'Liviana',P:'Pesada',M:'Minican.',E:'Escrit.'};
  ord.forEach(function(b){var l=G[b];if(agrupa)R.push({g:D.modo==='pro'?(b==='PQR'?b:titulo(b)):b?titulo(b):'Sin supervisor',c:b?'#1f5f8b':'#475569',n:l.length,o:l.reduce(function(a,x){return a+x.n},0),r:l.reduce(function(a,x){return a+(x.r||0)},0),v:l.reduce(function(a,x){return a+x.v},0),e:l.reduce(function(a,x){return a+x.ei},0),en:l.reduce(function(a,x){return a+x.en},0)});l.forEach(function(f){R.push(f)})});
  var dos=R.length>32,H=dos?46:50,RP=D.rep?116:0,CW=(dos?860:1000)+(pil?96:0)+RP,M=40,GAP=40,W=dos?CW*2+GAP+M*2:CW+M*2,mitad=dos?Math.ceil(R.length/2):R.length;
  if(dos&&R[mitad-1].g)mitad--;                                    /* que un título de supervisor no quede solo al final */

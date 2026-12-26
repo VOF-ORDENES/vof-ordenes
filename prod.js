@@ -7,7 +7,7 @@ var sec=document.createElement('section');sec.id='tPro';sec.hidden=true;var ref=
 sec.innerHTML='<div class="nvh"><b>Producción por técnico</b><span class="mu" id="prInfo">Cargando…</span><span style="flex:1"></span>'+
  '<label>Analista <select id="prAna"><option value="">Todos</option></select></label>'+
  '<label>Proceso <select id="prP"><option value="">Todos</option><option>CAMPAÑA</option><option>PQR</option></select></label>'+
- '<label>Brigada <select id="prB"><option value="">Todas</option><option value="L">Liviana</option><option value="P">Pesada</option><option value="M">Minicanasta</option><option value="-">Sin asignar</option></select></label>'+
+ '<label>Brigada <select id="prB"><option value="">Todas</option><option value="L">Liviana</option><option value="P">Pesada</option><option value="M">Minicanasta</option><option value="E">Escritorio</option><option value="-">Sin asignar</option></select></label>'+
  '<label>Supervisor <select id="prV"><option value="">Todos</option></select></label>'+
  '<label>Técnico <select id="prTe"><option value="">Todos</option></select></label>'+
  '<label>Mostrar <select id="prF"><option value="">Todas las órdenes</option><option value="irr">Con irregularidad</option><option value="sin">Con mano de obra sin precio</option></select></label>'+
