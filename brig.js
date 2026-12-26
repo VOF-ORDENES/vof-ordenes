@@ -109,10 +109,10 @@ function dibujar(D){
    x.fillStyle='#dbe2ea';x.fillRect(L,yy+H-1,CW,1);yy+=H})});
  var yt=y+44+alto*H+26;caja(M,yt,W-M*2,66,12,'#123a5a');T('TOTAL',M+22,yt+34,30,700,'#ffffff');T(D.n.toLocaleString('es-CO')+(RP?' realizadas    '+TR.toLocaleString('es-CO')+' reprogramadas    ':' órdenes    ')+D.ef+' efectividad    '+plata(D.v),W-M-22,yt+34,30,700,'#ffffff','right');
  return c}
-var MOD=null,UL=null;
+var MOD=null,UL=null,FOCO=null;
 function modal(){if(MOD)return MOD;MOD=document.createElement('div');MOD.id='pfM';MOD.hidden=true;MOD.setAttribute('role','dialog');MOD.setAttribute('aria-modal','true');MOD.setAttribute('aria-label','Foto de producción');
  MOD.innerHTML='<div class="pfw"><div class="pfh"><span id="pfT" role="status"></span><button type="button" class="pr" id="pfC">Copiar otra vez</button><button type="button" id="pfS" hidden>Compartir</button><button type="button" id="pfD">Descargar</button><button type="button" id="pfX">Cerrar</button></div><div class="pfi"><img id="pfI" alt="Foto de la producción por técnico"></div></div>';
- document.body.appendChild(MOD);var cerrar=function(){MOD.hidden=true;var b=document.getElementById('prCo');if(b)b.focus()};
+ document.body.appendChild(MOD);var cerrar=function(){MOD.hidden=true;if(FOCO&&FOCO.focus)FOCO.focus()};
  MOD.onclick=function(e){if(e.target===MOD)cerrar()};document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!MOD.hidden)cerrar()});
  document.getElementById('pfX').onclick=cerrar;document.getElementById('pfC').onclick=copiar;
  document.getElementById('pfD').onclick=function(){if(!UL)return;var a=document.createElement('a');a.href=UL.url;a.download=UL.nom;document.body.appendChild(a);a.click();a.remove()};
@@ -121,11 +121,13 @@ function decir(t){document.getElementById('pfT').textContent=t}
 async function copiar(){if(!UL)return;decir('Copiando…');
  try{await navigator.clipboard.write([new ClipboardItem({'image/png':UL.b})]);decir('Foto copiada. Abre el chat de WhatsApp y pégala con Ctrl + V.')}
  catch(e){decir('Este navegador no dejó copiarla. Dale a Descargar y adjúntala en WhatsApp.')}}
-window.vofFotoProd=async function(D){if(!D.filas.length){toast('No hay técnicos para la foto con estos filtros.',true);return}
+window.vofFotoProd=function(D){if(!D.filas.length){toast('No hay técnicos para la foto con estos filtros.',true);return}return window.vofFotoLienzo(function(){return dibujar(D)},'produccion_'+D.archivo+'.png','Foto de la producción por técnico')};
+/* muestra y copia cualquier dibujo (Producción y Antigüedad) */
+window.vofFotoLienzo=async function(hacer,nom,alt){
  /* se abre de una y sin la foto anterior: nunca se queda a la vista (ni se dice "copiada") una que no es */
- if(UL)URL.revokeObjectURL(UL.url);UL=null;modal();decir('Armando la foto…');document.getElementById('pfI').removeAttribute('src');document.getElementById('pfS').hidden=true;MOD.hidden=false;
+ if(UL)URL.revokeObjectURL(UL.url);UL=null;modal();decir('Armando la foto…');document.getElementById('pfI').removeAttribute('src');document.getElementById('pfI').alt=alt;MOD.setAttribute('aria-label',alt);FOCO=document.activeElement;document.getElementById('pfS').hidden=true;MOD.hidden=false;
  try{if(document.fonts&&document.fonts.load)await Promise.race([Promise.all(['400','500','600','700'].map(function(p){return document.fonts.load(p+' 24px Inter')})),new Promise(function(r){setTimeout(r,800)})])}catch(e){}
- var c=dibujar(D),u=atob(c.toDataURL('image/png').split(',')[1]),a=new Uint8Array(u.length);for(var i=0;i<u.length;i++)a[i]=u.charCodeAt(i);   /* toBlob a veces se demora varios segundos */
- var b=new Blob([a],{type:'image/png'});UL={b:b,url:URL.createObjectURL(b),nom:'produccion_'+D.archivo+'.png'};UL.f=new File([b],UL.nom,{type:'image/png'});
+ var c=hacer(),u=atob(c.toDataURL('image/png').split(',')[1]),a=new Uint8Array(u.length);for(var i=0;i<u.length;i++)a[i]=u.charCodeAt(i);   /* toBlob a veces se demora varios segundos */
+ var b=new Blob([a],{type:'image/png'});UL={b:b,url:URL.createObjectURL(b),nom:nom};UL.f=new File([b],UL.nom,{type:'image/png'});
  document.getElementById('pfI').src=UL.url;document.getElementById('pfS').hidden=!(navigator.canShare&&navigator.canShare({files:[UL.f]}));document.getElementById('pfC').focus();await copiar()};
 })();
