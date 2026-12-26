@@ -111,3 +111,7 @@ html.glass #tNov .nvr:hover>td{background:color-mix(in srgb,var(--ac) 6%,var(--c
 #tNov .fp h5{margin:0 0 4px;font-size:12.5px;font-weight:600;color:var(--mu);text-transform:none;letter-spacing:0}
 #tNov .fl+.fl{margin-top:8px}#tNov .fl b{display:block;font-size:14px;font-weight:600}#tNov .fl b.mtob{color:#c0392b}#tNov .fl span{display:block;font-size:13px;color:var(--tx);opacity:.82;margin-top:1px}
 @media(max-width:760px){#tNov .dt.d2{grid-template-columns:1fr}#tNov .fg{grid-template-columns:1fr;gap:15px}}
+/* placas de MT y CT */
+#tNov .mpl{display:flex;flex-wrap:wrap;gap:10px 26px;padding:3px 0 2px}#tNov .mp{display:flex;align-items:center;gap:10px;color:var(--tx)}#tNov .mp svg{width:34px;height:34px;flex:none;fill:none;stroke:color-mix(in srgb,var(--ac) 45%,var(--tx));stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#tNov .mp small{display:block;font-size:11.5px;line-height:1.2;color:var(--mu);font-weight:600}#tNov .mp strong{display:block;font-size:18px;line-height:1.2;font-weight:700;font-variant-numeric:tabular-nums}#tNov .mp em{display:block;font-style:normal;font-size:12px;color:var(--mu);line-height:1.3}
+#tNov .mp.no strong{color:#c0392b}#tNov .mp.no svg{stroke:#c0392b}#tNov .mp.gr strong{color:var(--mu)}#tNov .mp.gr svg{stroke:var(--mu)}
