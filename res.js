@@ -8,7 +8,7 @@ var COLS=[ /* [clave en el Excel, título corto, clase, ancho relativo, título 
  ['_est','Estado','est',5.6,'Estado en Validar'],['_pdf','PDF','pdf',2.3],['Hora','Hora','nw',4.4],['Orden','Orden','st3',5.6],['NIC','NIC','nw',4.6],['Técnico','Técnico','a',7.6],['Proceso','Proceso','nw',4.6],['Tipo Orden','Tipo orden','nw',4.2],
  ['IRREGULARIDAD','Irregularidad','a',8.4],['TIPO DE IRRE','Tipo de irre','w',9],
  ['APLICA PARE','PARE','',2.8,'Aplica PARE'],['SE NECESITA VIDEO','Nec. video','',2.8,'Se necesita video'],['LO SUBIÓ AL APLICATIVO','Subió video','',2.8,'Lo subió al aplicativo'],['APOYO CARRO CANASTA','Canasta','',3,'Apoyo carro canasta'],
- ['NOVEDAD IRREGULARIDAD','Novedad irreg.','w',7,'Novedad irregularidad'],['Resultado','Resultado','',5],['Cobro mal','Cobro mal','',3.2],
+ ['NOVEDAD IRREGULARIDAD','Novedad irreg.','w',7,'Novedad irregularidad'],['Resultado','Resultado','',5],['Cobro mal','Cobro mal','',3.2],['Motivo del cobro','Motivo del cobro','w',7],
  ['Mano de obra cobrada mal','M. obra cobrada mal','w',6.2,'Mano de obra cobrada mal'],['Materiales cobrados mal','Materiales cobrados mal','w',6.2],['Detalle','Detalle','w',7.4],
  ['_alertas','Alertas','',5.2],['_crit','Criterio','',3.8]];
 var ANCHO=COLS.reduce(function(a,c){return a+c[3]},0);
@@ -53,7 +53,7 @@ function rLeer(bytes){
   if(m&&n>0){var ya=crit.filter(function(x){return x.c===m[1]})[0];if(ya)ya.n+=n;else crit.push({c:m[1],t:m[2],n:n})}});
  A.forEach(function(r){
   var cs={};(rv(r,'Detalle')+'\n'+rv(r,'Incumplimientos')).replace(/\b([CRAT]\d\d)\b/g,function(_,c){cs[c]=1});
-  r._crit=Object.keys(cs).sort().join(' ');r._tags=rTags(r);r._alertas=r._tags.map(function(t){return t[1]}).join(' ');r._fk=fKey(rv(r,'Fecha'))});
+  r['Motivo del cobro']=window.vofMotivo?window.vofMotivo(r):'';r._crit=Object.keys(cs).sort().join(' ');r._tags=rTags(r);r._alertas=r._tags.map(function(t){return t[1]}).join(' ');r._fk=fKey(rv(r,'Fecha'))});
  return{A:A,crit:crit}}
 function rTags(r){
  var t=[],irr=rv(r,'IRREGULARIDAD'),est=rv(r,'Estado orden');
@@ -154,7 +154,7 @@ function cfVal(r,k){if(k==='_est')return[estDe(r)];if(k==='_pdf')return[PDFS[rv(
 function cfPasa(r,salta){for(var k in CF){var f=CF[k];if(!f||k===salta)continue;var vs=cfVal(r,k);
   if(f.t==='s'){if(f.v==='(vacío)'?vs.some(function(x){return x}):vs.indexOf(f.v)<0)return false}
   else{var q=f.v.toLowerCase();if(!vs.some(function(x){return x.toLowerCase().indexOf(q)>=0}))return false}}return true}
-var CF_TXT={'Hora':1,'Orden':1,'NIC':1,'TIPO DE IRRE':1,'OBSERVACION IRREGULARIDAD':1,'NOVEDAD IRREGULARIDAD':1,'Mano de obra cobrada mal':1,'Materiales cobrados mal':1,'Detalle':1};
+var CF_TXT={'Hora':1,'Orden':1,'NIC':1,'TIPO DE IRRE':1,'OBSERVACION IRREGULARIDAD':1,'NOVEDAD IRREGULARIDAD':1,'Mano de obra cobrada mal':1,'Materiales cobrados mal':1,'Detalle':1,'Motivo del cobro':1};
 function cfPintar(){
  var BASE=rTabFiltro(rBase());
  $('rTf').innerHTML=COLS.map(function(c){var k=c[0];
