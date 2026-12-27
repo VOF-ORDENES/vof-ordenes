@@ -54,7 +54,7 @@ function ab64(buf){var u=new Uint8Array(buf),s='',i;for(i=0;i<u.length;i+=32768)
 var LISTAS={};
 function srvLista(dir){var x=LISTAS[dir];if(!x||Date.now()-x.t>3000){x=LISTAS[dir]={t:Date.now(),p:srvLista0(dir)};x.p.catch(function(){delete LISTAS[dir]})}return x.p.then(function(l){return l.map(function(f){return Object.assign({},f)})})}
 async function srvLista0(dir){var j=await (await srvGet(dir+'/_lista.json')).json();
- (j.archivos||[]).forEach(function(a){LIGERO['srv:'+dir+'/'+a.nombre]={g:!!a.lig,t:a.t}});
+ (j.archivos||[]).forEach(function(a){LIGERO['srv:'+dir+'/'+a.nombre]={g:!!a.lig,t:a.t,p:a.partes,d:dir}});
  return (j.archivos||[]).map(function(a){return{id:'srv:'+dir+'/'+a.nombre,title:a.nombre,modifiedTime:new Date(a.t).toISOString(),fileSize:String(a.size||0),
   mimeType:/\.xlsx$/i.test(a.nombre)?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':/\.json$/i.test(a.nombre)?'application/json':'application/octet-stream'}})
   .sort(function(a,b){return String(b.modifiedTime).localeCompare(String(a.modifiedTime))})}
@@ -62,7 +62,18 @@ async function srvLista0(dir){var j=await (await srvGet(dir+'/_lista.json')).jso
 var LIGERO={},BYTES={};
 window.vofSrvBytes=function(id){id=String(id||'');var l=LIGERO[id];if(!l||!l.g)return srvBytes(id);   /* el mismo archivo no se baja ni se lee dos veces */
  var x=BYTES[id];if(!x||x.t!==l.t){x=BYTES[id]={t:l.t,p:srvBytes(id)};x.p.then(function(u){if(!u||!u.hojas)delete BYTES[id];else setTimeout(function(){if(BYTES[id]===x)delete BYTES[id]},60000)})}return x.p};
+/* 27/12 (idea de Yair): el acumulado va en dos partes, el unificado (fijo todo el día, queda guardado en el equipo) y lo nuevo del día (partes.py).
+   Si algo falta o no cuadra se baja completo. Lo guardado se borra al salir, sin clave o al llegar el unificado siguiente. */
+var CB='vof-unificado',UB=null;
+async function abreGz(r){return JSON.parse(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text())}
+async function unificado(dir,n){if(UB&&UB.n===n)return UB.x;var c=null,k=location.origin+'/unificado/'+n,r=null;try{c=await caches.open(CB);r=await c.match(k)}catch(e){}
+ if(!r){r=await srvGet(dir+'/partes/'+n);if(c)try{var L=await c.keys();for(var i=0;i<L.length;i++)await c.delete(L[i]);await c.put(k,r.clone())}catch(e){}}
+ try{UB={n:n,x:await abreGz(r)}}catch(e){if(c)c.delete(k);throw e}return UB.x}
+async function porPartes(l){var P=await Promise.all([unificado(l.d,l.p.b),srvGet(l.d+'/partes/'+l.p.d).then(abreGz)]),B=P[0],D=P[1],O={};if(D.b!==l.p.b)throw new Error('partes');
+ Object.keys(D.h).forEach(function(h){var F=[],b=B[h]||[];D.h[h][1].forEach(function(t){var x=t.f||b.slice(t[0],t[1]);for(var i=0;i<x.length;i++)F.push(x[i])});if(F.length!==D.h[h][0])throw new Error('partes');O[h]=F});return O}
+if(!CLAVE&&window.caches)caches.delete(CB).catch(function(){});
 async function srvBytes(id){if(id.indexOf('srv:')!==0)return null;var ruta=id.slice(4);
+ if(LIGERO[id]&&LIGERO[id].p&&window.DecompressionStream&&window.XLSX)try{var w=new Uint8Array(2);w[0]=80;w[1]=75;w.hojas=await porPartes(LIGERO[id]);return w}catch(e){UB=null}
  if(LIGERO[id]&&LIGERO[id].g&&window.DecompressionStream&&window.XLSX)try{var r=await srvGet(ruta+'.json.gz'),u=new Uint8Array(2);u[0]=80;u[1]=75;
   u.hojas=JSON.parse(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text());return u}catch(e){}
  try{return new Uint8Array(await (await srvGet(ruta)).arrayBuffer())}catch(e){return null}}
