@@ -21,19 +21,20 @@ var st=document.createElement('style');st.textContent='#tDis{max-width:1200px;ma
  '@media (max-width:760px){.dih{flex-wrap:wrap}.dih>div{flex:1 1 100%}.dih .b{flex:1}.diw thead{display:none}.diw tr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:12px 14px;border-top:1px solid var(--ln)}.diw td{border:0;padding:0}.diw td:nth-child(1){grid-column:1/-1;font-weight:600}.diw td:nth-child(3),.diw td:nth-child(5){display:none}.diw td:nth-child(4){grid-column:1;grid-row:3}.diw td:last-child{grid-column:2;grid-row:2/4;align-self:center}}';
 document.head.appendChild(st);
 function adm(){try{return sessionStorage.getItem('vof_adm')||''}catch(e){return''}}
+function pase(v){try{if(v===undefined)return localStorage.getItem('vof_dis')||'';if(v)localStorage.setItem('vof_dis',v);else localStorage.removeItem('vof_dis')}catch(e){}return''}
 function hex(s){return Array.from(new TextEncoder().encode(s)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}
 async function llama(r,d){var g='';try{g=localStorage.getItem('vof_clave_equipo')||''}catch(e){}
  var c=new AbortController(),t=setTimeout(function(){c.abort()},20000),x;
- try{x=await fetch(SRV+'/disponible/'+r,{method:d?'POST':'GET',headers:Object.assign({'X-VOF-Clave':g,'X-VOF-Coord':hex(adm())},d?{'Content-Type':'application/json'}:{}),body:d?JSON.stringify(d):undefined,cache:'no-store',signal:c.signal})}
+ try{x=await fetch(SRV+'/disponible/'+r,{method:d?'POST':'GET',headers:Object.assign({'X-VOF-Clave':g,'X-VOF-Coord':r==='pase'?hex(adm()):'','X-VOF-Pase':pase()},d?{'Content-Type':'application/json'}:{}),body:d?JSON.stringify(d):undefined,cache:'no-store',signal:c.signal})}
  catch(e){throw new Error('No hay conexión con el servidor. Revisa el internet; se intenta otra vez.')}finally{clearTimeout(t)}
  var j=null;try{j=await x.json()}catch(e){}
  if(x.status===403){var e=new Error((j&&j.error)||'');e.coord=true;throw e}
  if(x.status===404||x.status===502)throw new Error('El programa de Disponible todavía no está prendido en el servidor.');
  if(!j)throw new Error('El servidor respondió mal ('+x.status+').');if(!x.ok)throw new Error(j.error||'No se pudo.');return j}
-function pideClave(m){$('diK').hidden=false;$('diC').hidden=$('diN').hidden=$('diT').hidden=$('diP').hidden=true;$('diA').hidden=true;$('diKe').textContent=m||'';$('diI').textContent='Pide la clave de coordinador porque desde aquí se entra a las cuentas de los técnicos.'}
-async function trae(){clearTimeout(reloj);if(sec.hidden||pide)return;if(!adm()){pideClave();return}pide=true;
- try{J=await llama('lista');$('diK').hidden=true;pinta()}
- catch(e){if(e.coord){try{sessionStorage.removeItem('vof_adm')}catch(x){}pideClave(e.message)}else $('diI').textContent=e.message}
+function pideClave(m){$('diK').hidden=false;$('diC').hidden=$('diN').hidden=$('diT').hidden=$('diP').hidden=true;$('diA').hidden=true;$('diKe').textContent=m||'';$('diI').textContent='Escribe la clave de coordinador una sola vez. Este equipo queda autorizado y no la vuelve a pedir.'}
+async function trae(){clearTimeout(reloj);if(sec.hidden||pide)return;if(!pase()&&!adm()){pideClave();return}pide=true;
+ try{if(!pase())pase((await llama('pase',{})).pase);J=await llama('lista');$('diK').hidden=true;pinta()}
+ catch(e){if(e.coord){var t=pase();pase('');if(t&&adm()){pide=false;return trae()}try{sessionStorage.removeItem('vof_adm')}catch(x){}pideClave(t?'':e.message)}else $('diI').textContent=e.message}
  pide=false;clearTimeout(reloj);if(!sec.hidden&&$('diK').hidden)reloj=setTimeout(trae,J&&J.corriendo?3000:20000)}
 function cuando(f){if(!f)return'Nunca';var m=f.match(/^(\d+)-(\d+)-(\d+) (\d+):(\d+)/);if(!m)return f;var d=new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5]),h=new Date().toDateString()===d.toDateString();return(h?'Hoy':m[3]+'/'+m[2]+'/'+m[1])+', '+d.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'})}
 function pinta(){var L=J.tecnicos,n={};L.forEach(function(x){var k=x.estado==='entrando'?'cola':x.estado;n[k]=(n[k]||0)+1});

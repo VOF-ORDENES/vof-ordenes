@@ -15,15 +15,15 @@ css.textContent='html.vof-analista #tabs [data-t=aud],html.vof-analista #tabs [d
 document.head.appendChild(css);
 async function huella(k){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('vof-coord|'+String(k||'').trim()));
  return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}
-window.vofClaveCoordOk=async function(k){try{return(await huella(k))===HUELLA}catch(e){return false}};
+window.vofClaveCoordOk=async function(k){try{var ok=(await huella(k))===HUELLA;if(ok)try{sessionStorage.setItem('vof_adm',String(k).trim())}catch(e){}return ok}catch(e){return false}};
 window.vofPonerRol=function(r){try{localStorage.setItem('vof_rol',r==='coord'||r==='super'?r:'analista')}catch(e){}};
-window.vofQuitarRol=function(){try{localStorage.removeItem('vof_rol')}catch(e){}};
+window.vofQuitarRol=function(){try{localStorage.removeItem('vof_dis');sessionStorage.removeItem('vof_adm');localStorage.removeItem('vof_rol')}catch(e){}};
 /* etiqueta en la barra de abajo: muestra el rol; el analista puede pasar a coordinador con la clave */
 function etiqueta(){var bar=document.getElementById('ghBar'),sal=document.getElementById('ghSal');if(!bar||!sal){setTimeout(etiqueta,800);return}
  if(document.getElementById('ghRol'))return;
  var b=document.createElement('button');b.type='button';b.id='ghRol';b.className=window.vofEsCoord?'co':'';
  b.textContent=window.vofEsCoord?'Coordinador':window.vofEsSup?'Supervisor':'Analista';b.title=window.vofEsCoord?'Entraste como coordinador':'Clic para entrar como coordinador';
- b.onclick=async function(){if(window.vofEsCoord){if(confirm('¿Volver a entrar como analista?')){window.vofPonerRol('analista');location.reload()}return}
+ b.onclick=async function(){if(window.vofEsCoord){if(confirm('¿Volver a entrar como analista?')){window.vofQuitarRol();location.reload()}return}
   var k=prompt('Clave de coordinador:','');if(k===null)return;
   if(await window.vofClaveCoordOk(k)){window.vofPonerRol('coord');location.reload()}else alert('Esa clave de coordinador no es correcta.')};
  sal.parentNode.insertBefore(b,sal);
