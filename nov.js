@@ -127,7 +127,7 @@ var NPT=0;window.novPintar=function(){if(!NPT)NPT=setTimeout(function(){NPT=0;if
 var OBS=null,PUE='',NUM=0;
 function dibujar(fl,fila){var B=$('nvB'),PASO=innerWidth<=760?30:80,n=PASO,g=$('nvMasF');if(OBS){OBS.disconnect();OBS=null}
  if(scrollY>600&&NUM>n)n=NUM;   /* si ya bajó, al refrescarse no se le recoge la lista */
- var ht=fl.slice(0,n).map(fila).join('')||'<tr><td colspan="'+nCol()+'" class="mu">No hay novedades pendientes con estos filtros.</td></tr>';
+ var ht=fl.slice(0,n).map(fila).join('')||'<tr><td colspan="'+nCol()+'" class="mu">'+(window.rFilas&&window.rFilas().length&&window.rPdfs&&Object.keys(window.rPdfs()||{}).length?'No hay novedades pendientes con estos filtros.':'Cargando las órdenes…')+'</td></tr>';
  if(ht!==PUE){B.innerHTML=ht;PUE=ht}NUM=n;
  if(!g){g=document.createElement('div');g.id='nvMasF';g.style.height='1px';B.closest('table').after(g)}
  if(n<fl.length){OBS=new IntersectionObserver(function(e){if(!e.some(function(x){return x.isIntersecting}))return;var mas=fl.slice(n,n+PASO).map(fila).join('');B.insertAdjacentHTML('beforeend',mas);PUE+=mas;n+=PASO;NUM=n;if(n>=fl.length){OBS.disconnect();OBS=null}else{OBS.unobserve(g);OBS.observe(g)}},{rootMargin:'1200px'});OBS.observe(g)}}

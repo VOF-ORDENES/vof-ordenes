@@ -1011,7 +1011,7 @@ $('bDrv').onclick=function(){drCargar(true)};
  if(!window.claude||typeof window.claude.use!=='function')return;
  var ps=window.claude.use('sample').then(function(f){SAMPLE=typeof f==='function'?f:null;if(SAMPLE){$('bIA').hidden=false;$('cIA').hidden=false;$('vAutoL').hidden=false;$('vEcoL').hidden=false;if(V.length)vPintar()}},function(){});
  try{DBX=await window.claude.use('db')}catch(e){DBX=null}
- await dbCargar();
+ await Promise.race([dbCargar().catch(function(){}),new Promise(function(r){setTimeout(r,1500)})]);   /* 27/12: las marcas del equipo están en Google; si se demora, las órdenes no la esperan */
  try{MCP=await window.claude.use('mcp')}catch(e){MCP=null}
  if(!MCP&&DBX)MCP={_copia:true,callTool:function(){return Promise.reject({code:'server_not_connected'})}};  /* sin Drive propio: se usa la copia compartida */
  window.VOFX.listo=true;if(window.rIniciar)window.rIniciar();
@@ -1284,7 +1284,7 @@ $('moL').textContent=LISTA_MO.join(' · ');
 <script defer src="vid.js?v=20261222a"></script>
 <script defer src="chk.js?v=20261225b"></script>
 <script defer src="est.js?v=20261224a"></script>
-<script defer src="nov.js?v=20261226e"></script>
+<script defer src="nov.js?v=20261227a"></script>
 <script defer src="aud.js?v=20261226d"></script>
 <script defer src="resumen.js?v=20261222a"></script>
 <script defer src="fotos.js?v=20261222b"></script>
