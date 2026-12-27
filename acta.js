@@ -8,8 +8,10 @@
 var SRV=/(^|\.)duckdns\.org$/.test(location.hostname)?location.origin:'https://vof-ordenes.duckdns.org',MEM={},IDX=null;
 function guar(k){try{return localStorage.getItem(k)||''}catch(e){return''}}
 function claves(){var a=guar('vof_clave_equipo'),b=SRV===location.origin?'':guar('vof_srv_clave');return[b,a].filter(Boolean)}
-async function pide(ruta,sig){var C=claves(),r=null;if(!C.length)throw new Error('Primero entra a la página con la clave del equipo.');
- for(var i=0;i<C.length;i++){r=await fetch(SRV+'/RESULTADO/actas/'+ruta,{headers:{'X-VOF-Clave':C[i]},cache:'no-store',signal:sig});if(r.status!==401)return r}return r}
+/* 27/12 (Yair): las fotos de las actas (.hojas) van en su propia carpeta, aparte de los PDF */
+async function pide(ruta,sig){if(/\.hojas$/.test(ruta)){var f=await pideEn('actas_fotos/',ruta,sig);if(f.status!==404)return f}return pideEn('actas/',ruta,sig)}
+async function pideEn(dir,ruta,sig){var C=claves(),r=null;if(!C.length)throw new Error('Primero entra a la página con la clave del equipo.');
+ for(var i=0;i<C.length;i++){r=await fetch(SRV+'/RESULTADO/'+dir+ruta,{headers:{'X-VOF-Clave':C[i]},cache:'no-store',signal:sig});if(r.status!==401)return r}return r}
 function indice(){if(IDX&&Date.now()-IDX.t<60000)return IDX.p;
  IDX={t:Date.now(),p:pide('_lista.json').then(function(r){if(!r.ok)throw new Error('lista '+r.status);return r.json()})};IDX.p.catch(function(){IDX=null});return IDX.p}
 async function leer(r,avisa){var tot=+r.headers.get('Content-Length')||0;if(!r.body||!r.body.getReader)return new Uint8Array(await r.arrayBuffer());
