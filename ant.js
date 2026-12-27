@@ -1,6 +1,6 @@
 /* VOF Órdenes – pestaña ANTIGÜEDAD (26/12, Yair): tabla dinámica de las PQR abiertas en SIPREM (Administrar Órdenes > Descargar Consolidado).
    A la derecha se arma: qué va en filas, columnas, filtros y valores. Al tocar un número se ve qué órdenes son.
-   Los datos vienen de RESULTADO/vivo/antiguedad.json (consolidado.py), detrás de la clave. */
+   Los datos vienen de RESULTADO/antiguedad/antiguedad.json (consolidado.py), detrás de la clave. */
 (function(){
 var X=window.VOFX;if(!X)return;var $=X.$,esc=X.esc,toast=X.toast;
 var PA='Por asignar';
@@ -58,7 +58,7 @@ st.textContent+='html:has(#tAnt:not([hidden])) #vofRango{display:none}';document
 function leer(j){var ix={};j.campos.forEach(function(c,i){ix[c]=i});var L=j.listas,g=function(f,c){var v=f[ix[c]];return L[c]?L[c][v]:v};J=j;
  D=j.filas.map(function(f){var t=g(f,'Técnico');return{o:g(f,'Orden'),nic:g(f,'NIC'),to:g(f,'Tip_Orden'),a:g(f,'Antiguedad'),t:/^no asignado$/i.test(t)?'':t,es:g(f,'Estado'),zo:g(f,'Zona'),mu:g(f,'Municipio'),lo:g(f,'Localidad'),di:g(f,'Direccion'),ta:String(g(f,'Tarifa')||'').replace(/^RESIDENCIAL \| /,'').replace(/^NO RESIDENCIAL \| /,'No residencial, '),ss:g(f,'Estado del Servicio')}})}
 async function cargar(){if(leyendo)return;var s=window.vofServidor&&window.vofServidor();if(!s||s.estado!=='ok'){if(!sec.hidden&&!J)setTimeout(cargar,1500);return}leyendo=true;
- try{var j=JSON.parse(new TextDecoder().decode(await X.drBytes('srv:RESULTADO/vivo/antiguedad.json',[123])));if(j.t!==VT){VT=j.t;leer(j);pintar()}}
+ try{var j=JSON.parse(new TextDecoder().decode(await X.drBytes('srv:RESULTADO/antiguedad/antiguedad.json',[123]).catch(function(){return X.drBytes('srv:RESULTADO/vivo/antiguedad.json',[123])})));if(j.t!==VT){VT=j.t;leer(j);pintar()}}
  catch(e){if(!J)$('anI').textContent='No se pudo cargar el consolidado. Revisa la conexión; se intenta otra vez en un minuto.'}leyendo=false}
 
 /* ---------- cálculo ---------- */
