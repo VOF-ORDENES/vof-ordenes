@@ -39,8 +39,8 @@ async function trae(){clearTimeout(reloj);if(sec.hidden||pide)return;pide=true;
 function cuando(f){if(!f)return'Nunca';var m=f.match(/^(\d+)-(\d+)-(\d+) (\d+):(\d+)/);if(!m)return f;var d=new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5]),h=new Date().toDateString()===d.toDateString();return(h?'Hoy':m[3]+'/'+m[2]+'/'+m[1])+', '+d.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'})}
 function pinta(){var L=J.tecnicos,n={};L.forEach(function(x){var k=x.estado==='entrando'?'cola':x.estado;n[k]=(n[k]||0)+1});
  $('diC').hidden=$('diN').hidden=false;$('diT').hidden=J.corriendo;$('diP').hidden=!J.corriendo;$('diT').disabled=!L.some(function(x){return x.estado!=='disponible'});
- var va=L.filter(function(x){return x.estado==='entrando'||x.cerrando})[0];
- $('diI').textContent=J.corriendo?'Va en '+Math.min(J.hechos+1,J.total)+' de '+J.total+(va?': '+va.nombre:'')+'. Puedes cerrar la página, sigue solo.':L.length+' técnicos, '+(n.disponible||0)+' disponibles hoy.';
+ var va=L.filter(function(x){return x.estado==='entrando'||x.cerrando}).map(function(x){return x.nombre}).join(' y ');
+ $('diI').textContent=J.corriendo?'Van '+J.hechos+' de '+J.total+(va?'. Ahora: '+va:'')+'. Puedes cerrar la página, sigue solo.':L.length+' técnicos, '+(n.disponible||0)+' disponibles hoy.';
  $('diA').hidden=!J.aviso;$('diA').textContent=J.aviso||'';
  $('diF').innerHTML=[['','Todos',L.length],['disponible','Disponibles',n.disponible||0],['sin','Sin colocar',n['']||0],['error','Con error',n.error||0]].map(function(f){return'<button type="button" data-f="'+f[0]+'" aria-pressed="'+(F===f[0])+'">'+f[1]+'<b>'+f[2]+'</b></button>'}).join('');
  var q=X.nrm(Q),V=L.filter(function(x){return(!F||(F==='sin'?!x.estado:x.estado===F))&&(!q||X.nrm(x.nombre+' '+x.cedula).indexOf(q)>=0)});
