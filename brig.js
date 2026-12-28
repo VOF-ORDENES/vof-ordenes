@@ -36,9 +36,7 @@ function sAvisar(){try{localStorage.setItem('vof_supervisores',JSON.stringify({a
 function sEncima(){Object.keys(SP).forEach(function(t){if(SP[t])SM[t]=SP[t];else delete SM[t]});SPX.forEach(function(n){if(SX.indexOf(n)<0)SX.push(n)})}
 async function sBajar(){var d=X.db();if(!d)return;var r=await d.doc('cfg/supervisores').get();if(r.exists){var v=r.data()||{};SM=v.m||{};SX=v.x||[]}sEncima()}
 async function sAuto(){try{var es=function(x){return(x.title||'').toLowerCase()==='supervisores.json'},f=null;
-  /* primero Drive (no hay que esperar a que termine la corrida); si no responde, la copia del servidor */
-  if(window.vofPuente)try{f=((await window.vofPuente('listar',{carpeta:X.DR.res})).files||[]).filter(es)[0]}catch(e){}
-  if(!f)f=(await X.drLista(X.DR.res)).filter(es)[0];if(!f){if(!SL.length&&SI++<10)setTimeout(sAuto,30000);return}var fm=f.id+String(f.modifiedTime);if(fm===TS0)return;
+  f=(await X.drLista(X.DR.res)).filter(es)[0];if(!f){if(!SL.length&&SI++<10)setTimeout(sAuto,30000);return}var fm=f.id+String(f.modifiedTime);if(fm===TS0)return;
   var j=JSON.parse(new TextDecoder().decode(await X.drBytes(f.id,[123])));SA={};Object.keys(j.tec||{}).forEach(function(t){SA[k(t)]=j.tec[t];SN[k(t)]=t});SL=j.sup||[];TS0=fm;sAvisar()}catch(e){if(!SL.length&&SI++<10)setTimeout(sAuto,30000)}}
 function sCargar(n){if(!X.db()||!X.mcp()){if((n||0)<30)setTimeout(function(){sCargar((n||0)+1)},2000);return}sAuto();cola=cola.then(sBajar).then(sAvisar,function(){})}
 sCargar();setInterval(function(){if(!document.hidden&&X.mcp())sAuto()},600000);
