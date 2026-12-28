@@ -35,17 +35,17 @@ function pideClave(){$('diK').hidden=false;$('diC').hidden=$('diN').hidden=$('di
 async function trae(){clearTimeout(reloj);if(sec.hidden||pide)return;pide=true;
  try{if(!pase())pase((await llama('pase',{})).pase);J=await llama('lista');$('diK').hidden=true;pinta()}
  catch(e){if(e.coord){var t=pase();pase('');if(t){pide=false;return trae()}pideClave()}else $('diI').textContent=e.message}
- pide=false;clearTimeout(reloj);if(!sec.hidden&&$('diK').hidden)reloj=setTimeout(trae,J&&J.corriendo?3000:20000)}
+ pide=false;clearTimeout(reloj);if(!sec.hidden&&$('diK').hidden)reloj=setTimeout(trae,J&&J.corriendo?2000:20000)}
 function cuando(f){if(!f)return'Nunca';var m=f.match(/^(\d+)-(\d+)-(\d+) (\d+):(\d+)/);if(!m)return f;var d=new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5]),h=new Date().toDateString()===d.toDateString();return(h?'Hoy':m[3]+'/'+m[2]+'/'+m[1])+', '+d.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'})}
 function pinta(){var L=J.tecnicos,n={};L.forEach(function(x){var k=x.estado==='entrando'?'cola':x.estado;n[k]=(n[k]||0)+1});
  $('diC').hidden=$('diN').hidden=false;$('diT').hidden=J.corriendo;$('diP').hidden=!J.corriendo;$('diT').disabled=!L.some(function(x){return x.estado!=='disponible'});
- var va=L.filter(function(x){return x.estado==='entrando'})[0];
+ var va=L.filter(function(x){return x.estado==='entrando'||x.cerrando})[0];
  $('diI').textContent=J.corriendo?'Va en '+Math.min(J.hechos+1,J.total)+' de '+J.total+(va?': '+va.nombre:'')+'. Puedes cerrar la página, sigue solo.':L.length+' técnicos, '+(n.disponible||0)+' disponibles hoy.';
  $('diA').hidden=!J.aviso;$('diA').textContent=J.aviso||'';
  $('diF').innerHTML=[['','Todos',L.length],['disponible','Disponibles',n.disponible||0],['sin','Sin colocar',n['']||0],['error','Con error',n.error||0]].map(function(f){return'<button type="button" data-f="'+f[0]+'" aria-pressed="'+(F===f[0])+'">'+f[1]+'<b>'+f[2]+'</b></button>'}).join('');
  var q=X.nrm(Q),V=L.filter(function(x){return(!F||(F==='sin'?!x.estado:x.estado===F))&&(!q||X.nrm(x.nombre+' '+x.cedula).indexOf(q)>=0)});
- $('diB').innerHTML=V.map(function(x){var e=EST[x.estado]||EST[''],oc=x.estado==='cola'||x.estado==='entrando';
-  return'<tr><td>'+esc(x.nombre||'Sin nombre')+'</td><td class="nu">'+esc(x.cedula)+'</td><td class="nu">'+esc(x.empresa)+'</td><td><span class="dic '+e[1]+'">'+e[0]+(x.turno?' ('+x.turno+')':'')+'</span>'+(x.detalle?'<small>'+esc(x.detalle.charAt(0).toUpperCase()+x.detalle.slice(1))+'</small>':!x.clave?'<small>Le falta la contraseña</small>':'')+'</td><td class="nu">'+esc(cuando(x.fecha))+'</td><td><button class="b" type="button" data-c="'+esc(x.cedula)+'"'+(oc||!x.clave?' disabled':'')+'>'+(x.estado==='disponible'?'Colocar otra vez':x.estado==='error'?'Reintentar':'Colocar disponible')+'</button></td></tr>'}).join('')||'<tr><td colspan="6" class="mu">No hay técnicos con ese filtro.</td></tr>'}
+ $('diB').innerHTML=V.map(function(x){var e=EST[x.estado]||EST[''],oc=x.estado==='cola'||x.estado==='entrando'||x.cerrando;
+  return'<tr><td>'+esc(x.nombre||'Sin nombre')+'</td><td class="nu">'+esc(x.cedula)+'</td><td class="nu">'+esc(x.empresa)+'</td><td><span class="dic '+e[1]+'">'+e[0]+(x.turno?' ('+x.turno+')':'')+'</span>'+(x.cerrando?'<small>Cerrando su sesión…</small>':x.detalle?'<small>'+esc(x.detalle.charAt(0).toUpperCase()+x.detalle.slice(1))+'</small>':!x.clave?'<small>Le falta la contraseña</small>':'')+'</td><td class="nu">'+esc(cuando(x.fecha))+'</td><td><button class="b" type="button" data-c="'+esc(x.cedula)+'"'+(oc||!x.clave?' disabled':'')+'>'+(x.estado==='disponible'?'Colocar otra vez':x.estado==='error'?'Reintentar':'Colocar disponible')+'</button></td></tr>'}).join('')||'<tr><td colspan="6" class="mu">No hay técnicos con ese filtro.</td></tr>'}
 async function hacer(r,d,b){if(b)b.disabled=true;try{var j=await llama(r,d);await trae();return j}catch(e){if(e.coord)pideClave(e.message);else toast(e.message,true);if(b)b.disabled=false}}
 $('diKs').onclick=function(){var b=$('ghSal');if(b)b.click()};
 $('diQ').oninput=function(){Q=this.value;if(J)pinta()};
