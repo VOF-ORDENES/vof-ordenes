@@ -1,5 +1,5 @@
 /* VOF Órdenes – pestaña DISPONIBLE (27/12, Yair): entra a Siprem Sol con cada técnico y lo deja disponible.
-   Coordinador y analista (28/12); crear usuarios, solo el coordinador.
+   Coordinador y analista (28/12); los dos crean usuarios; cambiarle los datos a uno que ya está, solo el coordinador.
    Habla con disponible/servicio.py en el servidor (/disponible/*): pide la clave del equipo y la de coordinador. La página nunca recibe contraseñas. */
 (function(){
 var X=window.VOFX;if(!X||window.vofEsSup)return;var $=X.$,esc=X.esc,toast=X.toast;
@@ -42,7 +42,7 @@ async function trae(){clearTimeout(reloj);if(sec.hidden||pide)return;pide=true;
 function cuando(f){if(!f)return'Nunca';var m=f.match(/^(\d+)-(\d+)-(\d+) (\d+):(\d+)/);if(!m)return f;var d=new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5]),h=new Date().toDateString()===d.toDateString();return(h?'Hoy':m[3]+'/'+m[2]+'/'+m[1])+', '+d.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'})}
 function A0(J){var a=J.androids||[];return a.indexOf('prendiendo')>=0&&a.indexOf('trabajando')<0}
 function pinta(){var L=J.tecnicos,n={};L.forEach(function(x){var k=x.estado==='entrando'?'cola':x.estado;n[k]=(n[k]||0)+1});
- $('diC').hidden=false;$('diN').hidden=!window.vofEsCoord;$('diT').hidden=J.corriendo;$('diP').hidden=!J.corriendo;$('diT').disabled=!L.some(function(x){return x.estado!=='disponible'});
+ $('diC').hidden=false;$('diN').hidden=false;$('diT').hidden=J.corriendo;$('diP').hidden=!J.corriendo;$('diT').disabled=!L.some(function(x){return x.estado!=='disponible'});
  var va=L.filter(function(x){return x.estado==='entrando'||x.cerrando}).map(function(x){return x.nombre}).join(' y ');
  $('diI').textContent=J.corriendo?(A0(J)?'Prendiendo, demora un poco. ':'')+'Van '+J.hechos+' de '+J.total+(va?'. Ahora: '+va:'')+'. Puedes cerrar la página, sigue solo.':L.length+' técnicos, '+(n.disponible||0)+' disponibles hoy.';
  var A=J.androids||[],AN={apagado:['Apagado','of'],prendiendo:['Prendiendo…','pr'],prendido:['Activo','on'],trabajando:['Trabajando','on']};
