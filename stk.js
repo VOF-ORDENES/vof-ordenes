@@ -214,8 +214,8 @@ async function hiBajar(){if(HI.e||!window.vofSrvGet)return;HI.e=1;sePintar();
  try{var x=await(await window.vofSrvGet(HD+'indice.json')).json();HI.P=x.p;HI.T=x.anos;
   for(var i=0;i<x.anos.length;i++){var a=x.anos[i],g=await hiGz(a.d+'/series.json.gz');HI.Y.push({a:a,mat:g.mat,s:g.s,k:g.s.toUpperCase()});sePintar()}HI.e=2;sePintar()}
  catch(e){HI.e=0;if(!HI.Y.length&&/404/.test(e&&e.message||'')){HI.e=3;if(SV&&!SVl){SVl=1;sePintar();seViejas().catch(function(){SVl=0}).then(sePintar)}}else{HI.Y=[];HI.err=1;sePintar()}}}
-function hiDet(a,o){var k=a.d+'/'+(+o%HI.P);if(!HI.D[k])HI.D[k]=hiGz(k+'.json.gz').then(function(j){HI.R[k]=j;return j}).catch(function(e){delete HI.D[k];throw e});return HI.D[k]}
-function hiYa(a,o){var j=HI.R[a.d+'/'+(+o%HI.P)];return j&&j[o]}
+function hiDet(a,o){var k=a.d+'/'+(Math.abs(+o)%HI.P);if(!HI.D[k])HI.D[k]=hiGz(k+'.json.gz').then(function(j){HI.R[k]=j;return j}).catch(function(e){delete HI.D[k];throw e});return HI.D[k]}
+function hiYa(a,o){var j=HI.R[a.d+'/'+(Math.abs(+o)%HI.P)];return j&&j[o]}
 /* ¿lo que se escribió es el nombre de un material? (bolsa, sello, medidor…) */
 function seMats(L,t){var m={},h=0;if(/^[A-Z ]{4,}$/.test(t))L.forEach(function(x,i){if(n(x).toUpperCase().indexOf(t)>=0){m[i]=1;h=1}});return h?m:null}
 var TOPE=1500;
