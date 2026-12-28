@@ -1,6 +1,6 @@
 /* VOF Órdenes – ROLES (21/12/2026, pedido de Yair)
-   · Analista (clave de grupo): ve todo MENOS Auditoría y Criterios.
-   · Supervisor (clave de grupo, 24/12): Novedades, Videos, Resumen, Liberadas, Producción y Stock de técnico; no marca verificadas.
+   · Analista (clave de grupo): ve todo MENOS Auditoría, Criterios y Stock. Disponible sí (28/12), sin crear usuarios.
+   · Supervisor (clave de grupo, 24/12): Novedades, Videos, Resumen, Liberadas, Producción, Buscador, Antigüedad y Stock de técnico; no marca verificadas.
    · Coordinador (clave de grupo + clave de coordinador): ve todo.
    El rol queda en este navegador hasta "Salir". La clave de coordinador no está escrita aquí: solo su huella. */
 (function(){
@@ -10,7 +10,7 @@ window.vofEsCoord=R==='coord';window.vofEsSup=R==='super';
 document.documentElement.classList.toggle('vof-super',window.vofEsSup);
 document.documentElement.classList.toggle('vof-analista',!window.vofEsCoord);
 var css=document.createElement('style');
-css.textContent='html.vof-analista #tabs [data-t=aud],html.vof-analista #tabs [data-t=cri],html.vof-analista #tabs [data-t=dis],html.vof-analista #tAud,html.vof-analista #tCri,html.vof-analista:not(.vof-super) #tabs [data-t=stk],html.vof-super #tabs [data-t=his],html.vof-super #tabs [data-t=leg]{display:none!important}'+
+css.textContent='html.vof-analista #tabs [data-t=aud],html.vof-analista #tabs [data-t=cri],html.vof-super #tabs [data-t=dis],html.vof-analista #tAud,html.vof-analista #tCri,html.vof-analista:not(.vof-super) #tabs [data-t=stk],html.vof-super #tabs [data-t=his],html.vof-super #tabs [data-t=leg]{display:none!important}'+
  '#ghRol{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:rgba(127,127,127,.18);cursor:pointer;border:0;color:inherit}#ghRol.co{background:#7c3aed;color:#fff}';
 document.head.appendChild(css);
 async function huella(k){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('vof-coord|'+String(k||'').trim()));
