@@ -14,33 +14,33 @@ r.innerHTML='<div class="rq"><button type="button" class="b" data-q="hoy">Hoy</b
 top.appendChild(r);
 function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 var PARES=[['rDes','rHas'],['hDes','hHas'],['lbDes','lbHas'],['vDes','vHas'],['rsD','rsH'],['kDes','kHas'],['rvDes','rvHas']];
-var LOC=null;   /* 26/12 (Yair): Auditoría siempre abre en 7 días y filtra sola; al salir vuelve el rango que tenían las otras pestañas */
+/* 27/12 (Yair): cada pestaña abre siempre con su fecha y el botón queda marcado, para saber qué días se ven.
+   Si se cambia a mano, esa pestaña la conserva hasta que se vuelva a abrir la página. Auditoría filtra sola, no toca las demás */
+var DEF={nov:'hoy',pro:'hoy',aud:'7',vid:'mes',his:'mes',rsm:'mes',lib:'todo'},P={},K='',DIA='';
+function calc(q){var t=new Date(),y=new Date(t);if(q==='hoy')return{d:iso(t),h:iso(t)};if(q==='ayer'){y.setDate(y.getDate()-1);return{d:iso(y),h:iso(y)}}
+ if(q==='7'){y.setDate(y.getDate()-6);return{d:iso(y),h:iso(t)}}if(q==='mes')return{d:iso(new Date(t.getFullYear(),t.getMonth(),1)),h:iso(t)};return{d:'',h:''}}
+function act(){var b=tabs.querySelector('[aria-selected=true]');return b?b.getAttribute('data-t'):''}
+function marcar(q){r.querySelectorAll('.rq button').forEach(function(b){var s=b.getAttribute('data-q')===q;b.classList.toggle('on',s);b.setAttribute('aria-pressed',s?'true':'false')})}
+/* a qué botón corresponden unas fechas puestas a mano */
+function cual(d,h){return['hoy','ayer','7','mes','todo'].filter(function(q){var g=calc(q);return g.d===d&&g.h===h})[0]||''}
 function aplicar(){
- var d=$('gDes').value,h=$('gHas').value;
- if(d&&h&&d>h){var t=d;d=h;h=t;$('gDes').value=d;$('gHas').value=h}      // siempre de menor a mayor
- $('gHas').min=d||'';$('gDes').max=h||'';
- if(LOC){document.documentElement.classList.remove('m-fec');window.VOF_RANGO_AUD={d:d,h:h};r.querySelectorAll('.rq button').forEach(function(b){b.classList.remove('on')});if(window.audRango)window.audRango(d,h);document.dispatchEvent(new Event('change'));return}
- try{localStorage.setItem('vof_rango',JSON.stringify({d:d,h:h}))}catch(e){}
- window.VOF_RANGO={d:d,h:h};
+ if(!K)return;var p=P[K],g=p.q?calc(p.q):p,d=g.d,h=g.h;DIA=iso(new Date());
+ $('gDes').min=$('gHas').max='';$('gDes').value=d;$('gHas').value=h;$('gHas').min=d||'';$('gDes').max=h||'';marcar(p.q);
+ if(K==='aud'){window.VOF_RANGO_AUD={d:d,h:h};if(window.audRango)window.audRango(d,h);document.dispatchEvent(new Event('change'));return}
+ window.VOF_RANGO_AUD=null;window.VOF_RANGO={d:d,h:h};
  PARES.forEach(function(p){var a=$(p[0]),b=$(p[1]);if(!a||!b)return;a.value=d;b.value=h||d;
   ['input','change'].forEach(function(ev){a.dispatchEvent(new Event(ev,{bubbles:true}));b.dispatchEvent(new Event(ev,{bubbles:true}))})});
  if(window.novRango)window.novRango((d||'').replace(/-/g,''),(h||'').replace(/-/g,''));
  if(window.fotRango)window.fotRango(d,h);
  document.dispatchEvent(new CustomEvent('vofrango',{detail:{d:d,h:h}}));
- r.querySelectorAll('.rq button').forEach(function(b){b.classList.remove('on')});
 }
-$('gDes').onchange=$('gHas').onchange=aplicar;
-r.querySelector('.rq').onclick=function(e){var b=e.target.closest('button');if(!b)return;var q=b.getAttribute('data-q'),t=new Date(),d='',h='';
- if(q==='hoy'){d=h=iso(t)}else if(q==='ayer'){var y=new Date(t);y.setDate(y.getDate()-1);d=h=iso(y)}else if(q==='7'){var a=new Date(t);a.setDate(a.getDate()-6);d=iso(a);h=iso(t)}
- else if(q==='mes'){d=iso(new Date(t.getFullYear(),t.getMonth(),1));h=iso(t)}
- $('gDes').value=d;$('gHas').value=h;aplicar();b.classList.add('on')};
+function pestana(){var k=act();if(!k||k===K)return;K=k;if(!P[k])P[k]={q:DEF[k]||'hoy'};aplicar()}
+$('gDes').onchange=$('gHas').onchange=function(){if(!K)return;var d=$('gDes').value,h=$('gHas').value;if(d&&h&&d>h){var t=d;d=h;h=t}P[K]={d:d,h:h,q:cual(d,h)};aplicar();document.documentElement.classList.remove('m-fec')};
+r.querySelector('.rq').onclick=function(e){var b=e.target.closest('button');if(!b||!K)return;P[K]={q:b.getAttribute('data-q')};aplicar();document.documentElement.classList.remove('m-fec')};
+try{localStorage.removeItem('vof_rango')}catch(e){}
+new MutationObserver(pestana).observe(tabs,{subtree:true,attributes:true,attributeFilter:['aria-selected']});pestana();
 // cuando cada pestaña termina de armar sus filtros, se le vuelve a poner el rango
-var sv={};try{sv=JSON.parse(localStorage.getItem('vof_rango')||'{}')}catch(e){}
-function reaplicar(){if(LOC)return;if($('gDes').value||$('gHas').value)aplicar()}
-if(sv.d||sv.h){$('gDes').value=sv.d||'';$('gHas').value=sv.h||'';setTimeout(reaplicar,1500)}
-tabs.addEventListener('click',function(){setTimeout(reaplicar,400)});
-window.vofRangoAud=function(si){if(si===!!LOC)return;
- if(si){var on=r.querySelector('.rq .on');LOC={d:$('gDes').value,h:$('gHas').value,q:on&&on.getAttribute('data-q')};r.querySelector('[data-q="7"]').click();return}
- var g=LOC;LOC=null;window.VOF_RANGO_AUD=null;$('gDes').min=$('gDes').max=$('gHas').min='';$('gDes').value=g.d;$('gHas').value=g.h;aplicar();var b=g.q&&r.querySelector('[data-q="'+g.q+'"]');if(b)b.classList.add('on')};
-var ta=$('tAud');if(ta){new MutationObserver(function(){window.vofRangoAud(!ta.hidden)}).observe(ta,{attributes:true,attributeFilter:['hidden']});if(!ta.hidden)window.vofRangoAud(true)}
+setTimeout(aplicar,1500);tabs.addEventListener('click',function(){setTimeout(aplicar,400)});
+// si la página se queda abierta y cambia el día, "Hoy" pasa al día nuevo
+setInterval(function(){if(K&&P[K].q&&DIA!==iso(new Date()))aplicar()},60000);
 })();

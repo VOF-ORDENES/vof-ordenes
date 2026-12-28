@@ -68,7 +68,7 @@ document.addEventListener('vofbrigadas',function(){if(window.novPintar)window.no
 /* ---------- Stock de técnico (24/12, Yair: legible hasta en el celular, por supervisor o por técnico, y exportar como foto) ---------- */
 var CARP='15VtXoRfVCENQN6k5TAhoSV1iy3e-wlfZ';
 var c2=document.createElement('style');c2.textContent=
- '#tStk{max-width:1500px;margin:0 auto}.skb{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 14px}'+
+ 'html:has(#tStk:not([hidden])) #vofRango{display:none}#tStk{max-width:1500px;margin:0 auto}.skb{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 14px}'+
  '#tStk #skQ{flex:1 1 340px;min-width:0;height:52px;box-sizing:border-box;font-size:17px;padding:0 16px;border-radius:12px}'+
  '.sks{display:flex;border:1px solid var(--ln);border-radius:12px;overflow:hidden;height:52px}.sks button{border:0;background:transparent;color:inherit;font:600 15px inherit;font-family:inherit;padding:0 16px;cursor:pointer}.sks button[aria-pressed=true]{background:var(--ac);color:var(--skon,#fff)}#tStk button.skp,#skF button.skp{background:var(--ac)!important;color:var(--skon,#fff)!important;border-color:var(--ac)!important}'+
  '.skh{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center;margin:0 0 14px}.skh h2{font-size:24px;line-height:1.2;margin:0;font-weight:700}.skh p{margin:2px 0 0;font-size:14px;color:var(--mu)}.skh>div:first-child{flex:1 1 260px;min-width:0}'+
