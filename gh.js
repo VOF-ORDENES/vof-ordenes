@@ -124,7 +124,7 @@ window.claude={use:async function(n){await LISTO;if(!ESTADO.ok)return null;
 /* ---- barra de arriba y ventanas ---- */
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function pintaSrv(){var b=document.getElementById('ghSrv');if(!b)return;
- var t={ok:['● Servidor','ghok','Datos rápidos desde el servidor propio'],caido:['● Servidor caído','ghmal','No responde: se usa el Drive (más lento)'],
+ var t={ok:['● Servidor','ghok','Datos rápidos desde el servidor propio'],caido:['● Servidor caído','ghmal','No responde: se usa la copia de respaldo (más lento)'],
   clave:['● Clave del servidor mal','ghmal','La clave del servidor no es correcta: clic para cambiarla'],sin:['Servidor: poner clave','','Clic para poner la clave del servidor (datos más rápidos)'],
   '':['● Servidor…','','Probando el servidor']}[SRV_EST]||['Servidor','',''];
  b.textContent=t[0];b.className=t[1];b.title=t[2]}
@@ -174,7 +174,7 @@ document.addEventListener('DOMContentLoaded',async function(){
   else if(IR_PANEL){document.documentElement.classList.remove('vof-tapa');setTimeout(volverTab,0)}}   /* después del ir('nov') con que arranca index.html */
  var bar=document.createElement('div');bar.id='ghBar';
  bar.innerHTML=ESTADO.ok?
-  '<button type="button" id="ghIni">Inicio</button><span class="ghok">● Conectado al Drive de VOF CAMP</span><button type="button" id="ghCla">Claves de IA</button><span id="ghIA"></span><button type="button" id="ghSrv">Servidor</button><button type="button" id="ghSal" class="ghsal">Salir</button>':
+  '<button type="button" id="ghIni">Inicio</button><span class="ghok">● Conectado</span><button type="button" id="ghCla">Claves de IA</button><span id="ghIA"></span><button type="button" id="ghSrv">Servidor</button><button type="button" id="ghSal" class="ghsal">Salir</button>':
   '<b>Clave del equipo</b><input type="password" id="ghClave" placeholder="Escribe la clave del equipo" autocomplete="current-password"><button type="button" id="ghEnt">Entrar</button>';
  bar.innerHTML+='<div id="ghAviso" hidden><span></span></div>';
  document.body.insertBefore(bar,document.body.firstChild);

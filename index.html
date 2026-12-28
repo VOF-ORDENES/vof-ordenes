@@ -15,7 +15,7 @@ function vofGira(){vofSvg.then(function(b){document.querySelectorAll("img[data-g
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="VOF Órdenes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script src="app.js?v=20261226d"></script>
 <script src="config.js"></script>
-<script src="gh.js?v=20261227a"></script>
+<script src="gh.js?v=20261227g"></script>
 <script src="rol.js?v=20261227b"></script>
 <script src="portada.js?v=20261226b"></script>
 <script src="srv.js?v=20261220c"></script>
@@ -216,7 +216,7 @@ textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(
 </section>
 <section id="tVal" hidden>
  <div class="card" style="margin-top:0"><div class="tb">
-  <button class="b" id="bDrv" type="button" hidden>Actualizar desde Drive</button>
+  <button class="b" id="bDrv" type="button" hidden>Actualizar</button>
   <button class="b s" id="bDir" type="button">Abrir carpeta del computador</button>
   <button class="b s" id="bIA" type="button" hidden>Validar con IA las mostradas</button>
   <button class="b s" id="bIAx" type="button" hidden>Detener IA</button>
@@ -258,7 +258,7 @@ textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(
 
 <section id="tHis" hidden>
  <div class="card" style="margin-top:0"><div class="tb">
-  <button class="b" id="hDrv" type="button" hidden>Actualizar desde Drive</button>
+  <button class="b" id="hDrv" type="button" hidden>Actualizar</button>
   <button class="b s" id="hDir" type="button">Abrir carpeta del computador</button>
   <span class="mu" id="hInfo">Excel cambios_realizados.xlsx de la carpeta CAMBIOS REALIZADOS</span>
  </div></div>
@@ -818,7 +818,7 @@ function vTarjeta(r){
  else if(DE[r.orden])acta='<h5 class="sp">En el acta</h5><div class="vln mu">'+esc(DE[r.orden])+'</div>';
 
  return'<article class="vc '+cl+(MK[r.orden]?' hecha':'')+'" data-o="'+esc(r.orden)+'"><div class="vl"><div class="vos">OS<b>'+esc(r.orden)+'</b></div>'+
-  '<a class="vbx" href="'+esc(d?d.url:URL_ACTA+encodeURIComponent(r.orden))+'" target="_blank" rel="noopener" aria-label="Abrir en otra pestaña el acta de la orden '+esc(r.orden)+'">'+ICO+'<span>Abrir orden &#x2197;</span><small>'+(d?'Drive':'SIPREM')+'</small></a>'+
+  '<a class="vbx" href="'+esc(d?d.url:URL_ACTA+encodeURIComponent(r.orden))+'" target="_blank" rel="noopener" aria-label="Abrir en otra pestaña el acta de la orden '+esc(r.orden)+'">'+ICO+'<span>Abrir orden &#x2197;</span><small>'+(d?'Acta':'SIPREM')+'</small></a>'+
   (f||d?'<button class="b s vin" type="button" data-ver="'+esc(r.orden)+'"><span>Ver aquí</span></button>':'<span class="mu" style="font-size:11px">Sin PDF en ORDENES</span>')+
   (d?'<a class="vsl" href="'+URL_ACTA+encodeURIComponent(r.orden)+'" target="_blank" rel="noopener">Ver en SIPREM &#x2197;</a>':'')+
   (SAMPLE?'<button class="b vin" type="button" data-ia="'+esc(r.orden)+'">Validar con IA</button>':'')+
@@ -983,13 +983,13 @@ async function drCargar(manual){
   vLim=60;
   var cola=V.filter(function(r){return(r.res==='NO CUMPLE'||r.res==='REVISAR')&&DF[r.orden]&&!O.some(function(o){return o.orden===r.orden})}).map(function(r){return r.orden});
   cola.sort(function(a,b){return DF[a].size-DF[b].size});cola.forEach(function(o){DQ[o]=1});
-  vMontar();if(manual)toast('Cargado desde Drive: '+V.length+' órdenes');
+  vMontar();if(manual)toast('Cargado: '+V.length+' órdenes');
   var resto=function(){return drActas(cola.filter(function(o){return!O.some(function(x){return x.orden===o})}),run)};
   if(SAMPLE&&iaAuto())iaLote(iaPend().sort(function(a,b){return((DF[a]||{}).size||0)-((DF[b]||{}).size||0)}),true,run).then(function(){if(run===drRun)resto()});
   else resto();
  }catch(e){
   $('vInfo').textContent='Drive: '+drMsg(e)+'. Puedes reintentar o abrir la carpeta desde el computador.';
-  if(manual||V.length)toast('Drive: '+drMsg(e),true);
+  if(manual||V.length)toast('No se pudo cargar: '+drMsg(e),true);
  }
  drBusy=false;$('bDrv').disabled=false;
 }
@@ -1247,7 +1247,7 @@ async function hCargar(manual){
   hPon(hFilas(await drBytes(xl[0].id,[80,75])),xl[0].title,new Date(xl[0].modifiedTime),true);
   if(manual)toast('Historial cargado: '+HC.length+' registros');
  }catch(e){var m=e&&e.message==='sinhist'?'todavía no hay cambios_realizados.xlsx en la carpeta CAMBIOS REALIZADOS':e&&e.message==='lib'?'no se pudo cargar el lector de Excel':drMsg(e);
-  $('hInfo').textContent='Drive: '+m+'.';if(manual)toast('Drive: '+m,true)}
+  $('hInfo').textContent='Drive: '+m+'.';if(manual)toast('No se pudo cargar: '+m,true)}
  hBusy=false;$('hDrv').disabled=false}
 $('hDrv').onclick=function(){hCargar(true)};
 $('hDir').onclick=function(){$('fd').click()};
@@ -1281,14 +1281,14 @@ $('moL').textContent=LISTA_MO.join(' · ');
 <!-- defer: se descargan en paralelo mientras carga la página y se ejecutan en orden al terminar -->
 <script defer src="tarjetas.js?v=20261222a"></script>
 <script defer src="motivo.js?v=20261225a"></script>
-<script defer src="res.js?v=20261225b"></script>
-<script defer src="vid.js?v=20261222a"></script>
-<script defer src="chk.js?v=20261225b"></script>
+<script defer src="res.js?v=20261227g"></script>
+<script defer src="vid.js?v=20261227g"></script>
+<script defer src="chk.js?v=20261227g"></script>
 <script defer src="est.js?v=20261224a"></script>
-<script defer src="nov.js?v=20261227a"></script>
+<script defer src="nov.js?v=20261227g"></script>
 <script defer src="aud.js?v=20261226d"></script>
 <script defer src="resumen.js?v=20261222a"></script>
-<script defer src="fotos.js?v=20261222b"></script>
+<script defer src="fotos.js?v=20261227g"></script>
 <script defer src="leg.js?v=20261224a"></script>
 <script defer src="brig.js?v=20261226b"></script>
 <script defer src="prod.js?v=20261226a"></script>

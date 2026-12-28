@@ -80,7 +80,7 @@ async function cargar(manual){if(busy||!X.mcp())return;busy=true;
    RES={'Actas sin instalación de medidor (no aplica)':NA};
    meta={id:firma,mod:fs.map(function(f){return String(f.modifiedTime)}).sort().pop()};pintar();if(manual)toast('Fotos al día')}
   $('fInfo').textContent='Última vuelta del robot: '+new Date(meta.mod).toLocaleString('es-CO',{dateStyle:'short',timeStyle:'short'})+' · '+fs.length+' archivo(s) de robots · se revisa cada 30 min';
- }catch(e){$('fInfo').textContent='Drive: '+drMsg(e);if(manual)toast('Drive: '+drMsg(e),true)}
+ }catch(e){$('fInfo').textContent='No se pudo cargar: '+drMsg(e);if(manual)toast('No se pudo cargar: '+drMsg(e),true)}
  busy=false}
 window.fotMostrar=function(){if(!arr){arr=true;var M={};Object.keys(CF).forEach(function(k){(CF[k].f||[]).forEach(function(r){M[rv(r,'Orden')]=r})});
  if(Object.keys(M).length){A=Object.keys(M).map(function(o){return M[o]});pintar();$('fInfo').textContent='Mostrando lo último guardado… actualizando'}

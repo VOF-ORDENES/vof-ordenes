@@ -114,7 +114,7 @@ async function drive(manual){
    var A=leer(await conTiempo(drBytes(f.id,[80,75]),60000));V.id=f.id;V.mod=String(f.modifiedTime);poner(A,f.title,new Date(f.modifiedTime));
    if(nuevo||manual)toast(nuevo?'Videos actualizados':'Videos al día')}
   else info()}
- catch(e){$('vInfo').textContent='Drive: '+drMsg(e)+'. Se vuelve a intentar en 2 minutos.';if(manual)toast('Drive: '+drMsg(e),true)}
+ catch(e){$('vInfo').textContent='No se pudo cargar: '+drMsg(e)+'. Se vuelve a intentar en 2 minutos.';if(manual)toast('No se pudo cargar: '+drMsg(e),true)}
  busy=false;$('vAct').disabled=false}
 var arr=false;
 function iniciar(){if(arr)return;arr=true;nvCargar();

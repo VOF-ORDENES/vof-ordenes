@@ -238,7 +238,7 @@ async function rDrive(manual){
    if(nuevo||manual)toast(nuevo?'Resultado actualizado: '+f.title:'Cuadro al día');
    if(pdfMod!==RS.mod||manual){pdfMod=RS.mod;if(pdfYa&&!manual)pdfYa=false;else rPdfs()}
   }else rEstado();
- }catch(e){$('rInfo').textContent='Drive: '+drMsg(e)+'. Se vuelve a intentar en 2 minutos.';if(manual)toast('Drive: '+drMsg(e),true)}
+ }catch(e){$('rInfo').textContent='No se pudo cargar: '+drMsg(e)+'. Se vuelve a intentar en 2 minutos.';if(manual)toast('No se pudo cargar: '+drMsg(e),true)}
  rBusy=false;$('rAct').disabled=false}
 function rIniciar(){
  if(!X.mcp()){$('rInfo').textContent='Google Drive no está conectado: abre el Excel de resultado desde el computador.';return}

@@ -198,11 +198,11 @@ async function cargarOrden(E){var o=E.o,k=kk(o);
   if(v&&v.fotos&&v.fotos.length){E.fotos=v.fotos.map(urlDe);if(v.acta&&v.av===AV)E.acta=urlDe(v.acta);E.fuente='navegador';
    if(v.drive)SUBE[o]=SUBE[o]||{ok:1};else encolarSubida(o);avisar(E)}
   /* 2. Drive (VOF CAMP/FOTOS/<orden>) */
-  else if(window.vofPuente&&/^\d{6,12}$/.test(o)){E.estado='Buscando las fotos en Drive…';avisar(E);var j=null;
+  else if(window.vofPuente&&/^\d{6,12}$/.test(o)){E.estado='Buscando las fotos…';avisar(E);var j=null;
    try{j=await window.vofPuente('fotos_listar',{orden:o})}catch(e){E.avisoDrive=(e&&e.message)||''}
    if(j&&j.fotos&&j.fotos.length){E.fuente='drive';var L=j.fotos,i;
     for(i=0;i<L.length;i+=3){var r=await window.vofPuente('foto_bajar',{ids:L.slice(i,i+3).map(function(x){return x.id})});
-     (r.fotos||[]).forEach(function(f){E.fotos.push(urlDe(b64aBlob(f.blob)))});E.estado='Bajando fotos de Drive: '+E.fotos.length+' de '+L.length+'…';avisar(E)}
+     (r.fotos||[]).forEach(function(f){E.fotos.push(urlDe(b64aBlob(f.blob)))});E.estado='Bajando fotos: '+E.fotos.length+' de '+L.length+'…';avisar(E)}
     if(j.acta&&j.actaNom===ACTA_NOM){try{var ra=await window.vofPuente('foto_bajar',{ids:[j.acta]});E.acta=urlDe(b64aBlob(ra.fotos[0].blob));avisar(E)}catch(e){}}
     SUBE[o]={ok:1};await idbPut(o,{fotos:E.fotos.map(function(f){return f.b}),acta:E.acta?E.acta.b:null,av:AV,drive:!!E.acta})}}}
  /* 3. el PDF del acta: fotos (si no estaban), acta recortada y datos */
@@ -218,16 +218,16 @@ var AV=2,ACTA_NOM='acta2.jpg';     /* versión del acta recortada: pruebas solo 
 
 /* ---------- subida a Drive: en fila, una foto por llamada ---------- */
 var SQ=[],SQon=false,SUBE={};
-function encolarSubida(o){if(!window.vofPuente||!/^\d{6,12}$/.test(o))return;if(SQ.indexOf(o)<0)SQ.push(o);SUBE[o]={txt:'En fila para guardar en Drive…'};corrSub()}
+function encolarSubida(o){if(!window.vofPuente||!/^\d{6,12}$/.test(o))return;if(SQ.indexOf(o)<0)SQ.push(o);SUBE[o]={txt:'En fila para guardar…'};corrSub()}
 function refrescaSub(o){if(CUR&&CUR.o===o)pintarCab()}
 async function conReintento(fn){for(var n=0;;n++){try{return await fn()}catch(e){if(n>=2||(e&&e.codigo==='clave'))throw e;await new Promise(function(r){setTimeout(r,2500*(n+1))})}}}
 async function corrSub(){if(SQon)return;SQon=true;
- while(SQ.length){var o=SQ.shift(),st=SUBE[o]={txt:'Guardando en Drive…'};refrescaSub(o);
+ while(SQ.length){var o=SQ.shift(),st=SUBE[o]={txt:'Guardando…'};refrescaSub(o);
   try{var v=await idbGet(o);if(!v||!v.fotos||!v.fotos.length){delete SUBE[o];continue}
    var j=await conReintento(function(){return window.vofPuente('fotos_listar',{orden:o})}),hay={};(j.fotos||[]).forEach(function(x){hay[x.nombre]=1});
    var T=v.fotos.map(function(b,i){return{nombre:nombreFoto(i),b:b}}).filter(function(x){return!hay[x.nombre]});
    if(v.acta&&v.av===AV&&j.actaNom!==ACTA_NOM)T.push({nombre:ACTA_NOM,b:v.acta});
-   for(var i=0;i<T.length;i++){st.txt='Guardando en Drive: '+(i+1)+' de '+T.length+'…';refrescaSub(o);
+   for(var i=0;i<T.length;i++){st.txt='Guardando: '+(i+1)+' de '+T.length+'…';refrescaSub(o);
     var b64=await blobA64(T[i].b),nom=T[i].nombre;
     await conReintento(function(){return window.vofPuente('fotos_subir',{orden:o,fotos:[{nombre:nom,blob:b64}]})})}
    v.drive=!!v.acta;await idbPut(o,v);SUBE[o]={ok:1}}
@@ -248,7 +248,7 @@ async function filaPrecarga(gen){if(!CUR)return;
 
 /* ---------- PDF ---------- */
 async function pdfDe(o){
- if(!X.mcp())throw new Error('No hay conexión con el Drive: escribe la clave del equipo arriba, o usa "Abrir PDF del computador".');
+ if(!X.mcp())throw new Error('No hay conexión: escribe la clave del equipo arriba, o usa "Abrir PDF del computador".');
  if(!DRV||Date.now()-DRV.t>300000){var l=await X.drLista(X.DR.ord);DRV={t:Date.now(),m:{}};l.forEach(function(f){DRV.m[String(f.title||'').replace(/\.pdf$/i,'')]=f})}
  var f=DRV.m[o];if(!f)throw new Error('No está el PDF '+o+'.pdf en la carpeta ORDENES.');
  return X.drBytes(f.id,[37,80,68,70])}
@@ -393,9 +393,9 @@ function pintarPronto(){if(tPin)return;tPin=setTimeout(function(){tPin=0;
  var ae=document.activeElement;if(ae&&$('kDet').contains(ae)&&/INPUT|TEXTAREA/.test(ae.tagName)){pintarCab();pintarPronto();return}
  pintar();if(LBabierto())lbRefrescar()},180)}
 function fuenteTxt(E){var s=SUBE[CUR.o]||{};
- var de=E.fuente==='navegador'?'Fotos de este navegador':E.fuente==='drive'?'Fotos de Drive':E.fuente==='pdf'?'Fotos sacadas del PDF':'';
- var dr=s.err?'<span class="kerr">⚠ No se guardaron en Drive: '+esc(s.err)+' <button type="button" class="b s" id="kReSub">Reintentar</button></span>':
-  s.txt?'<span class="mu sm">'+esc(s.txt)+'</span>':s.ok?'<span class="kok">Guardadas en Drive ✓</span>':'';
+ var de=E.fuente==='navegador'?'Fotos de este navegador':E.fuente==='drive'?'Fotos guardadas':E.fuente==='pdf'?'Fotos sacadas del PDF':'';
+ var dr=s.err?'<span class="kerr">⚠ No se guardaron: '+esc(s.err)+' <button type="button" class="b s" id="kReSub">Reintentar</button></span>':
+  s.txt?'<span class="mu sm">'+esc(s.txt)+'</span>':s.ok?'<span class="kok">Guardadas ✓</span>':'';
  return(de?'<span class="mu sm">'+de+'</span>':'')+dr}
 function cabecera(){var x=CUR.x,k=K[CUR.o]||{},e=est(CUR.o),E=E_();
  return'<div id="kCabW"><div class="kch" id="kCab"><b>Orden '+esc(x.o)+'</b><span class="mu">NIC '+esc(x.nic)+' · '+esc(x.tec)+' · '+esc(x.fecha)+' '+esc(x.hora)+'</span>'+
