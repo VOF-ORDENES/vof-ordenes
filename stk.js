@@ -97,7 +97,7 @@ sec.innerHTML='<div class="skb"><input type="search" id="skQ" placeholder="Busca
  '<div class="sks" role="group" aria-label="Forma de ver el stock" id="skS"><button type="button" data-ve="tec" aria-pressed="true">Por técnico</button><button type="button" data-ve="gen" aria-pressed="false">General</button></div><button type="button" class="b skp" id="skBS">Buscar serie</button></div><div id="skB"></div>'+
  '<dialog id="skF" aria-label="Foto del stock"><div class="fi"></div><div class="fb"><button type="button" class="b skp" data-f="c">Compartir</button><button type="button" class="b s" data-f="g">Guardar</button><button type="button" class="b s" data-f="x">Cerrar</button></div></dialog>'+
  '<dialog id="skD" aria-labelledby="skDt"><div class="sdh"><h2 id="skDt">Buscar serie</h2><button type="button" class="b s" data-x="1">Cerrar</button></div>'+
- '<input type="search" id="skDq" placeholder="Escribe la serie o una parte" aria-label="Serie o parte de la serie" autocomplete="off" autocapitalize="characters" spellcheck="false"><div class="sdf" id="skDf" role="group" aria-label="Filtrar resultados"></div><div class="sdr" id="skDr" aria-live="polite"></div></dialog>';
+ '<input type="search" id="skDq" placeholder="Escribe la serie, una parte o el material" aria-label="Serie o parte de la serie" autocomplete="off" autocapitalize="characters" spellcheck="false"><div class="sdf" id="skDf" role="group" aria-label="Filtrar resultados"></div><div class="sdr" id="skDr" aria-live="polite"></div></dialog>';
 var G=[],VER='tec',meta='',metaG='',mod='',info='',busy=false,re=0,VISTA=null;
 function num(v){v=String(v==null?'':v).trim();if(v!==''&&isFinite(+v))return+v;v=v.replace(/\./g,'').replace(',','.');return v!==''&&isFinite(+v)?+v:null}
 function fmt(x){return(Math.round(x*100)/100).toLocaleString('es-CO')}
@@ -194,7 +194,7 @@ async function cargar(){if(busy||!VE)return;if(!X.mcp()||typeof XLSX==='undefine
 $('skS').onclick=function(e){var b=e.target.closest('[data-ve]');if(!b||b.getAttribute('data-ve')===VER)return;VER=b.getAttribute('data-ve');G=[];meta='';info='';pintar();cargar()};
 var tq;$('skQ').oninput=function(){clearTimeout(tq);tq=setTimeout(pintar,150)};
 /* ---------- buscar serie: series.json.gz lo arma el robot (series.py). Se baja al abrir el buscador por primera vez ---------- */
-var SE=null,seId='',seOc=null,EST={I:'Instalada',T:'La tiene un técnico',B:'En bodega',E:'Encontrada en una visita'},seF='',seN=60;
+var SE=null,seId='',seOc=null,EST={I:'Instalada',T:'La tiene un técnico',B:'En bodega',E:'Encontrada en una visita'},seF='',seN=30;
 async function seBajar(){var l=await X.drLista(CARP),f=l.filter(function(x){return/^series\.json\.gz$/i.test(x.title||'')}).sort(function(a,b){return String(b.modifiedTime).localeCompare(String(a.modifiedTime))})[0];
  var fa=l.filter(function(x){return/^series_antes\.json\.gz$/i.test(x.title||'')})[0];if(!f)throw new Error('falta');SV=fa||null;if(SE&&seId===f.id+f.modifiedTime)return;var j=await seLeer(f);SE=j;seId=f.id+f.modifiedTime;SVl=0}
 /* lo instalado antes del acumulado de mano de obra viene en otro archivo: se baja solo cuando se pide */
@@ -205,25 +205,52 @@ async function seLeer(f){var u=await X.drBytes(f.id,[]),j=JSON.parse(await new R
  j.k=j.s.map(function(x){return n(x[0]).replace(/[^A-Z0-9]/g,'')});return j}
 function seFecha(x){var m=/^(\d{4})-(\d\d)-(\d\d)/.exec(x||'');return m?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):''}
 function seMarca(s,q){var i=0,j=0,a=-1,b=-1,t=n(s),p=t.replace(/[^A-Z0-9]/g,'').indexOf(q);if(p<0||t.length!==s.length)return esc(s);for(;i<s.length;i++){if(!/[A-Z0-9]/.test(t[i]))continue;if(j===p)a=i;if(j===p+q.length-1){b=i;break}j++}return esc(s.slice(0,a))+'<mark>'+esc(s.slice(a,b+1))+'</mark>'+esc(s.slice(b+1))}
-function seFila(i,q){var x=SE.s[i],e=x[2],o=SE.o[x[3]],h='',d=[];
- if(e==='T'){var t=SE.tec[x[3]]||'Sin nombre';h='<p><b>'+esc(nom(t))+'</b> la tiene y todavía no la ha instalado. '+(supDe(t)?'Supervisor: '+esc(sup(supDe(t))):'No tiene supervisor asignado')+'.</p>'}
+/* ---------- histórico (27/12, Yair): lo de antes del acumulado, por años (historico.py). De cada año se baja la lista de series como un solo
+   texto (serie|material|estado|orden) y los detalles de la orden solo cuando se van a ver, así el celular no carga todo ---------- */
+var HI={e:0,Y:[],P:150,D:{},R:{}},HD='RESULTADO/stock/historico/';
+async function hiGz(ruta){var u=new Uint8Array(await(await window.vofSrvGet(HD+ruta)).arrayBuffer());
+ return JSON.parse(u[0]===31&&u[1]===139?await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text():new TextDecoder().decode(u))}
+async function hiBajar(){if(HI.e||!window.vofSrvGet)return;HI.e=1;sePintar();
+ try{var x=await(await window.vofSrvGet(HD+'indice.json')).json();HI.P=x.p;HI.T=x.anos;
+  for(var i=0;i<x.anos.length;i++){var a=x.anos[i],g=await hiGz(a.d+'/series.json.gz');HI.Y.push({a:a,mat:g.mat,s:g.s,k:g.s.toUpperCase()});sePintar()}HI.e=2;sePintar()}
+ catch(e){HI.e=0;if(!HI.Y.length&&/404/.test(e&&e.message||'')){HI.e=3;if(SV&&!SVl){SVl=1;sePintar();seViejas().catch(function(){SVl=0}).then(sePintar)}}else{HI.Y=[];HI.err=1;sePintar()}}}
+function hiDet(a,o){var k=a.d+'/'+(+o%HI.P);if(!HI.D[k])HI.D[k]=hiGz(k+'.json.gz').then(function(j){HI.R[k]=j;return j}).catch(function(e){delete HI.D[k];throw e});return HI.D[k]}
+function hiYa(a,o){var j=HI.R[a.d+'/'+(+o%HI.P)];return j&&j[o]}
+/* ¿lo que se escribió es el nombre de un material? (bolsa, sello, medidor…) */
+function seMats(L,t){var m={},h=0;if(/^[A-Z ]{4,}$/.test(t))L.forEach(function(x,i){if(n(x).toUpperCase().indexOf(t)>=0){m[i]=1;h=1}});return h?m:null}
+var TOPE=1500;
+function seBusca(q,t){var o=[],c={},g={},pon=function(z,m,e,r,y){c[e]=(c[e]||0)+1;var k=z.length<=t.length+3?n(z).replace(/[^A-Z0-9]/g,''):z.toUpperCase(),p=k===q?0:k.indexOf(q)===0?1:2;if(p){g[e]=(g[e]||0)+1;if(g[e]>TOPE)return}o.push({z:z,m:m,e:e,r:r,y:y,p:p,i:o.length})};
+ var M=seMats(SE.mat,t),i;for(i=0;i<SE.k.length;i++){var x=SE.s[i];if(SE.k[i].indexOf(q)>=0||M&&M[x[1]])pon(x[0],SE.mat[x[1]]||'',x[2],x[3],null)}
+ HI.Y.forEach(function(Y){var K=Y.k,S=Y.s,F=function(a,b){var l=S.slice(a,b).split('|');pon(l[0],Y.mat[+l[1]]||'',l[2],l[3],Y.a)},M=seMats(Y.mat,t),a,b,p,h=-2;
+  if(M){for(a=0;a<K.length;a=b+1){b=K.indexOf('\n',a);if(b<0)b=K.length;p=K.indexOf('|',a);if(h!==-1&&h<a)h=K.indexOf(q,a);if(M[+K.slice(p+1,K.indexOf('|',p+1))]||h>=0&&h<p)F(a,b)}return}
+  var Q=t.replace(/ /g,'');[q].concat(Q!==q&&Q.length>2?[Q]:[]).forEach(function(w){for(p=K.indexOf(w);p>=0;p=K.indexOf(w,b)){a=K.lastIndexOf('\n',p)+1;b=K.indexOf('\n',p);if(b<0)b=K.length;if(K.lastIndexOf('|',p)<a&&p+w.length<=K.indexOf('|',a))F(a,b)}})});
+ var ord={I:0,T:1,B:2,E:3};o.sort(function(a,b){return a.p-b.p||ord[a.e]-ord[b.e]||(a.y?+a.y.a:9999)*-1+(b.y?+b.y.a:9999)||(a.z<b.z?-1:a.z>b.z?1:a.i-b.i)});return{L:o,c:c}}
+function seOrden(r,f,dir,bar,nic,tec,tra,mat,q){var d=[['Orden',r]];if(f)d.push(['Día',seFecha(f)]);if(dir)d.push(['Dirección',dir]);if(bar)d.push(['Barrio',nom(bar)]);if(nic)d.push(['NIC',nic]);if(tec)d.push(['Técnico',nom(tec)]);if(tra)d.push(['Trabajo',tra.charAt(0)+tra.slice(1).toLowerCase()]);if(mat)d.push(['Material instalado',mat]);
+ return'<dl>'+d.map(function(y){return'<dt>'+y[0]+'</dt><dd>'+esc(y[1])+'</dd>'}).join('')+'</dl>'+(q?'<p><b>Qué pasó:</b> '+esc(q)+'</p>':dir?'':'<p class="mu">SIPREM no dio la dirección de esta orden.</p>')}
+function hiHtml(x){var o=hiYa(x.y,x.r);return o?seOrden(x.r,o[0],o[1],o[2],o[3],o[4],o[5],o[7],o[6]):''}
+function seFila(x,q){var e=x.e,h='';
+ if(x.y)h='<div data-hi="'+x.y.d+'|'+x.r+'">'+(hiHtml(x)||'<p class="mu">Orden '+x.r+'. Cargando qué se hizo…</p>')+'</div>';
+ else if(e==='T'){var t=SE.tec[x.r]||'Sin nombre';h='<p><b>'+esc(nom(t))+'</b> la tiene y todavía no la ha instalado. '+(supDe(t)?'Supervisor: '+esc(sup(supDe(t))):'No tiene supervisor asignado')+'.</p>'}
  else if(e==='B')h='<p>Está en la bodega principal, sin entregar a ningún técnico.</p>';
- else if(o){d.push(['Orden',x[3]]);if(o[0])d.push(['Día',seFecha(o[0])]);if(o[1])d.push(['Dirección',o[1]]);if(o[2]>=0)d.push(['Barrio',nom(SE.bar[o[2]])]);if(o[3])d.push(['NIC',o[3]]);if(o[4]>=0)d.push(['Técnico',nom(SE.tec[o[4]])]);if(o[5])d.push(['Trabajo',o[5].charAt(0)+o[5].slice(1).toLowerCase()]);
-  h='<dl>'+d.map(function(y){return'<dt>'+y[0]+'</dt><dd>'+esc(y[1])+'</dd>'}).join('')+'</dl>'+(o[6]?'<p><b>Qué pasó:</b> '+esc(o[6])+'</p>':o[1]?'':'<p class="mu">SIPREM no dio la dirección de esta orden.</p>')}
- return'<article class="sdc"><div><div><h3>'+seMarca(x[0],q)+'</h3><p class="m">'+esc(SE.mat[x[1]]||'')+'</p></div><span class="sde">'+EST[e]+'</span></div>'+h+'</article>'}
-function sePintar(){var R=$('skDr'),q=n($('skDq').value).replace(/[^A-Z0-9]/g,'');if(!SE){$('skDf').innerHTML='';return}
- if(q.length<3){$('skDf').innerHTML='';R.innerHTML='<p class="skv">Escribe por lo menos 3 números o letras. Busca medidores, sellos y bolsas: '+SE.s.length.toLocaleString('es-CO')+' series'+(SE.desde?' desde '+new Date(SE.desde.slice(0,4)<'2026'?'2026-01-01T12:00':SE.desde+'T12:00').toLocaleDateString('es-CO',{month:'long',year:'numeric'}):'')+', actualizadas el '+new Date(SE.t).toLocaleString('es-CO',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}).replace(/\.$/,'')+'.</p>';return}
- var L=[],c={};for(var i=0;i<SE.k.length;i++)if(SE.k[i].indexOf(q)>=0){L.push(i);c[SE.s[i][2]]=(c[SE.s[i][2]]||0)+1}
- if(seF&&!c[seF])seF='';var ord={I:0,T:1,B:2,E:3};
- L.sort(function(a,b){return(SE.k[a]===q?0:1)-(SE.k[b]===q?0:1)||(SE.k[a].indexOf(q)?1:0)-(SE.k[b].indexOf(q)?1:0)||ord[SE.s[a][2]]-ord[SE.s[b][2]]||(SE.k[a]<SE.k[b]?-1:1)});
- $('skDf').innerHTML=L.length?[['','Todas',L.length]].concat(['I','T','B','E'].filter(function(e){return c[e]}).map(function(e){return[e,{I:'Instaladas',T:'Con técnicos',B:'En bodega',E:'Encontradas'}[e],c[e]]})).map(function(x){return'<button type="button" data-e="'+x[0]+'" aria-pressed="'+(seF===x[0])+'">'+x[1]+' '+x[2].toLocaleString('es-CO')+'</button>'}).join(''):'';
- var V=seF?L.filter(function(i){return SE.s[i][2]===seF}):L;
- R.innerHTML=V.length?V.slice(0,seN).map(function(i){return seFila(i,q)}).join('')+(V.length>seN?'<button type="button" class="b s" data-mas="1">Ver más ('+(V.length-seN).toLocaleString('es-CO')+')</button>':''):'<p class="skv">Ninguna serie tiene '+esc($('skDq').value.trim())+'. Revisa el número o escribe solo una parte.</p>';
- R.insertAdjacentHTML('beforeend',SV&&SVl<2?'<button type="button" class="b s" data-vj="1" style="width:100%;margin-top:8px"'+(SVl?' disabled':'')+'>'+(SVl?'Buscando en meses anteriores…':'Buscar también en meses anteriores')+'</button>':'')}
+ else{var o=SE.o[x.r];if(o)h=seOrden(x.r,o[0],o[1],o[2]>=0?SE.bar[o[2]]:'',o[3],o[4]>=0?SE.tec[o[4]]:'',o[5],'',o[6])}
+ return'<article class="sdc"><div><div><h3>'+seMarca(x.z,q)+'</h3><p class="m">'+esc(x.m)+'</p></div><span class="sde">'+EST[e]+'</span></div>'+h+'</article>'}
+/* los detalles que falten de lo que está en pantalla */
+function hiTraer(V){V.forEach(function(x){if(x.y&&!hiYa(x.y,x.r))hiDet(x.y,x.r).then(function(){return hiHtml(x)||'<p class="mu">Orden '+x.r+'.</p>'},function(){return'<p class="mu">Orden '+x.r+'. No se pudo cargar el detalle; vuelve a buscar.</p>'}).then(function(h){
+  [].forEach.call($('skDr').querySelectorAll('[data-hi="'+x.y.d+'|'+x.r+'"]'),function(d){d.innerHTML=h})})})}
+function mesTx(m){return new Date(m+'-15T12:00').toLocaleDateString('es-CO',{month:'long',year:'numeric'})}
+function hiPie(){return HI.e===1?'<p class="skv">Buscando también en los años anteriores…</p>':HI.err&&!HI.e?'<button type="button" class="b s" data-hr="1" style="width:100%;margin-top:8px">No cargaron los años anteriores. Intentar otra vez</button>':''}
+function sePintar(){var R=$('skDr'),t=n($('skDq').value).toUpperCase().trim(),q=t.replace(/[^A-Z0-9]/g,'');if(!SE){$('skDf').innerHTML='';return}
+ if(q.length<3){$('skDf').innerHTML='';var tot=SE.s.length,de=SE.desde?SE.desde.slice(0,7):'';HI.Y.forEach(function(Y){tot+=Y.a.n;if(!de||Y.a.de<de)de=Y.a.de});
+  R.innerHTML='<p class="skv">Escribe por lo menos 3 números o letras de la serie, o el material: bolsa, sello, medidor. Hay '+tot.toLocaleString('es-CO')+' series'+(de?' desde '+mesTx(de):'')+', actualizadas el '+new Date(SE.t).toLocaleString('es-CO',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}).replace(/\.$/,'')+'.</p>'+hiPie();return}
+ var B=seBusca(q,t),c=B.c,tt=0;Object.keys(c).forEach(function(e){tt+=c[e]});if(seF&&!c[seF])seF='';
+ $('skDf').innerHTML=tt?[['','Todas',tt]].concat(['I','T','B','E'].filter(function(e){return c[e]}).map(function(e){return[e,{I:'Instaladas',T:'Con técnicos',B:'En bodega',E:'Encontradas'}[e],c[e]]})).map(function(x){return'<button type="button" data-e="'+x[0]+'" aria-pressed="'+(seF===x[0])+'">'+x[1]+' '+x[2].toLocaleString('es-CO')+'</button>'}).join(''):'';
+ var V=seF?B.L.filter(function(x){return x.e===seF}):B.L,W=V.slice(0,seN);
+ R.innerHTML=(V.length?W.map(function(x){return seFila(x,q)}).join('')+(V.length>seN?'<button type="button" class="b s" data-mas="1">Ver más</button>':(seF?c[seF]:tt)>V.length?'<p class="skv">Son muchas. Escribe más números para encontrar la que buscas.</p>':''):HI.e===1?'':'<p class="skv">Ninguna serie tiene '+esc($('skDq').value.trim())+'. Revisa el número o escribe solo una parte.</p>')+hiPie()+
+  (SV&&SVl===1?'<p class="skv">Buscando en meses anteriores…</p>':'');hiTraer(W)}
 $('skBS').onclick=async function(){var d=$('skD');d.showModal();$('skDq').focus();if(!SE)$('skDr').innerHTML='<p class="skv">Cargando las series…</p>';sePintar();
- try{await(seOc=seOc||seBajar());sePintar();if(SV&&!SVl){SVl=1;sePintar();seViejas().catch(function(){SVl=0}).then(sePintar)}}catch(e){if(!SE)$('skDr').innerHTML='<p class="skv">'+(e&&e.message==='falta'?'Las series todavía no han llegado. El robot las baja en la próxima corrida.':'No se pudieron cargar las series. Cierra y vuelve a abrir el buscador.')+'</p>'}seOc=null};
-var tse;$('skDq').oninput=function(){clearTimeout(tse);tse=setTimeout(function(){seN=60;$('skDr').scrollTop=0;sePintar()},180)};
-$('skD').addEventListener('click',function(e){var b=e.target.closest('button');if(!b){if(e.target===this)this.close();return}if(b.hasAttribute('data-x'))this.close();else if(b.hasAttribute('data-e')){seF=b.getAttribute('data-e');seN=60;sePintar();$('skDr').scrollTop=0}else if(b.hasAttribute('data-vj')){SVl=1;sePintar();seViejas().catch(function(){SVl=0;toast('No se pudo cargar lo anterior. Intenta otra vez.',true)}).then(sePintar)}else if(b.hasAttribute('data-mas')){seN+=60;sePintar()}});
+ try{await(seOc=seOc||seBajar());sePintar();hiBajar()}catch(e){if(!SE)$('skDr').innerHTML='<p class="skv">'+(e&&e.message==='falta'?'Las series todavía no han llegado. El robot las baja en la próxima corrida.':'No se pudieron cargar las series. Cierra y vuelve a abrir el buscador.')+'</p>'}seOc=null};
+var tse;$('skDq').oninput=function(){clearTimeout(tse);tse=setTimeout(function(){seN=30;$('skDr').scrollTop=0;sePintar()},220)};
+$('skD').addEventListener('click',function(e){var b=e.target.closest('button');if(!b){if(e.target===this)this.close();return}if(b.hasAttribute('data-x'))this.close();else if(b.hasAttribute('data-e')){seF=b.getAttribute('data-e');seN=30;sePintar();$('skDr').scrollTop=0}else if(b.hasAttribute('data-hr')){HI.err=0;hiBajar()}else if(b.hasAttribute('data-mas')){seN+=30;var y=$('skDr').scrollTop;sePintar();$('skDr').scrollTop=y}});
 var t0=null;window.stkMostrar=function(){pintar();cargar();clearInterval(t0);t0=setInterval(function(){if(!sec.hidden&&!document.hidden)cargar()},5*60*1000)};
 if(window.novPintar)window.novPintar();if(SEL)setTimeout(aPro,0);
 })();

@@ -60,6 +60,7 @@ async function srvLista0(dir){var j=await (await srvGet(dir+'/_lista.json')).jso
   .sort(function(a,b){return String(b.modifiedTime).localeCompare(String(a.modifiedTime))})}
 /* archivo del servidor directo, sin pasarlo a base64; si es un Excel con copia liviana (.json.gz) se entrega ya leído (ver lig.js) */
 var LIGERO={},BYTES={};
+window.vofSrvGet=srvGet;
 window.vofSrvBytes=function(id){id=String(id||'');var l=LIGERO[id];if(!l||!l.g)return srvBytes(id);   /* el mismo archivo no se baja ni se lee dos veces */
  var x=BYTES[id];if(!x||x.t!==l.t){x=BYTES[id]={t:l.t,p:srvBytes(id)};x.p.then(function(u){if(!u||!u.hojas)delete BYTES[id];else setTimeout(function(){if(BYTES[id]===x)delete BYTES[id]},60000)})}return x.p};
 /* 27/12 (idea de Yair): el acumulado va en dos partes, el unificado (fijo todo el día, queda guardado en el equipo) y lo nuevo del día (partes.py).
