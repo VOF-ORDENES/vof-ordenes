@@ -34,6 +34,7 @@ async function llama(r,d){var g='';try{g=localStorage.getItem('vof_clave_equipo'
  if(x.status===403){var e=new Error((j&&j.error)||'');e.coord=true;throw e}
  if(x.status===404||x.status===502)throw new Error('El programa de Disponible todavía no está prendido en el servidor.');
  if(!j)throw new Error('El servidor respondió mal ('+x.status+').');if(!x.ok)throw new Error(j.error||'No se pudo.');return j}
+window.vofDisp=async function(r,d){for(var i=0;;i++){try{if(!pase()&&window.vofEsCoord)pase((await llama('pase',{})).pase);return await llama(r,d)}catch(e){if(!e.coord||i||!pase())throw e;pase('')}}};   /* la usa CORD. CALIDAD (cal.js) */
 function pideClave(){$('diK').hidden=false;$('diC').hidden=$('diN').hidden=$('diT').hidden=$('diP').hidden=true;$('diA').hidden=true;$('diI').textContent=''}
 async function trae(){clearTimeout(reloj);if(sec.hidden||pide)return;pide=true;
  try{if(!pase()&&window.vofEsCoord)pase((await llama('pase',{})).pase);J=await llama('lista');$('diK').hidden=true;pinta()}
