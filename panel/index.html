@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<style>*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}</style>
 <script>
 /* VOF · lectura de Google Drive con el login de Google de cada persona (solo lectura) */
 window.VOF_GCLIENT='820347888889-os8fa7bj0ufpq7drl4pfhj7327cihv7o.apps.googleusercontent.com';
 (function(){
- const SC='https://www.googleapis.com/auth/drive.readonly',TK='vof_gtok';
+ const SC='https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file',TK='vof_gtok2';
  let tok=null,exp=0,tc=null,loginP=null,gis=null;
  try{const o=JSON.parse(localStorage.getItem(TK)||'null');if(o&&o.exp>Date.now()+60000){tok=o.t;exp=o.exp}}catch(e){}
  const loadGis=()=>gis||(gis=new Promise((ok,no)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return ok();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>ok();s.onerror=()=>no(new Error('No pude cargar el login de Google.'));document.head.appendChild(s)}));
@@ -20,7 +21,15 @@ window.VOF_GCLIENT='820347888889-os8fa7bj0ufpq7drl4pfhj7327cihv7o.apps.googleuse
  async function api(u,opt,raw){const h=await H(),r=await fetch('https://www.googleapis.com/drive/v3/'+u,{headers:h,...(opt||{})});if(r.status===401){tok=null;try{localStorage.removeItem(TK)}catch(e){}throw new Error('La sesión de Google venció. Recarga la página y vuelve a entrar.')}if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw new Error('Drive respondió '+r.status+(m?': '+m:''))}return raw?r.arrayBuffer():r.json()}
  const b64=buf=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
  const trq=q=>String(q||'').replace(/parentId\s*=\s*'([^']+)'/g,"'$1' in parents").replace(/\btitle\s*=\s*'/g,"name = '");
- window.VOF_GAPI={async callTool(s,t,a){
+ async function up(file,parent){const t=await tkn(),mt=file.type||'application/octet-stream',hd={Authorization:'Bearer '+t};
+  let id=null;try{const j=await api('files?'+new URLSearchParams({q:"name = '"+file.name.replace(/'/g,"\\'")+"' and '"+parent+"' in parents and trashed = false",fields:'files(id,capabilities/canEdit)',supportsAllDrives:'true',includeItemsFromAllDrives:'true'}));const f=(j.files||[]).find(x=>x.capabilities&&x.capabilities.canEdit);if(f)id=f.id}catch(e){}
+  const go=async(upd)=>{const u=upd?'https://www.googleapis.com/upload/drive/v3/files/'+id+'?uploadType=resumable&supportsAllDrives=true':'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true';
+   const r=await fetch(u,{method:upd?'PATCH':'POST',headers:{...hd,'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':mt},body:JSON.stringify(upd?{}:{name:file.name,parents:[parent]})});
+   if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw new Error('Drive no dejó guardar ('+r.status+(m?': '+m:'')+'). Pide acceso de Editor a la carpeta.')}
+   const loc=r.headers.get('Location');if(!loc)throw new Error('Drive no dio la dirección de subida');
+   const p=await fetch(loc,{method:'PUT',headers:{'Content-Type':mt},body:file});if(!p.ok)throw new Error('Falló la subida a Drive ('+p.status+')');return p.json()};
+  try{return await go(!!id)}catch(e){if(id)return go(false);throw e}}
+ window.VOF_GAPI={upload:up,async callTool(s,t,a){
   if(t==='search_files'){const p=new URLSearchParams({q:trq(a.query),pageSize:String(Math.min(+a.pageSize||50,100)),orderBy:a.orderBy||'modifiedTime desc',fields:'files(id,name,mimeType,size,modifiedTime,parents)',supportsAllDrives:'true',includeItemsFromAllDrives:'true',corpora:'allDrives'});
    const j=await api('files?'+p);return{payload:{files:(j.files||[]).map(f=>({id:f.id,title:f.name,mimeType:f.mimeType,fileSize:f.size||'0',modifiedTime:f.modifiedTime,parentId:(f.parents||[])[0]}))}}}
   if(t==='download_file_content'){const u=a.exportMimeType?'files/'+a.fileId+'/export?mimeType='+encodeURIComponent(a.exportMimeType):'files/'+a.fileId+'?alt=media&supportsAllDrives=true';return{payload:{buf:await api(u,null,true)}}}
@@ -40,7 +49,7 @@ window.VOF_GCLIENT='820347888889-os8fa7bj0ufpq7drl4pfhj7327cihv7o.apps.googleuse
 :root{--bg:#eef4fb;--card:#fff;--tx:#14233f;--mu:#5d6b85;--ln:#dbe5f3;--ac:#1e6fe8;--ok:#1fa971;--wn:#f59e0b;--pu:#6d5ce7;--nv:#0a3a8a;--ch:#eaf2ff;--er:#c0392b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1524;--card:#162036;--tx:#e6ecf8;--mu:#9aa8c4;--ln:#28344f;--ac:#5b9bff;--ch:#1d2a45;--nv:#0b2a66;--er:#ff8a7a;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#0e1524;--card:#162036;--tx:#e6ecf8;--mu:#9aa8c4;--ln:#28344f;--ac:#5b9bff;--ch:#1d2a45;--nv:#0b2a66;--er:#ff8a7a;color-scheme:dark}
-*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;display:grid;grid-template-columns:210px 1fr;min-height:100%}
 aside{background:linear-gradient(180deg,#0a3a8a,#1b6fe0);color:#fff;padding:22px 14px}
 aside .lg{text-align:center;font-weight:800;font-size:34px;letter-spacing:1px}aside .lg small{display:block;font-size:12px;font-weight:500;letter-spacing:0}
@@ -828,6 +837,12 @@ function twRows(buf,name,want){const pick=a=>{const hr=a.findIndex((r,i)=>i<25&&
 const TWP='vof_tw_hojas';const twPref=k=>{try{return(JSON.parse(localStorage.getItem(TWP)||'{}')||{})[k]||''}catch(e){return''}};
 const twSetPref=(k,v)=>{try{const o=JSON.parse(localStorage.getItem(TWP)||'{}')||{};o[k]=v;localStorage.setItem(TWP,JSON.stringify(o))}catch(e){}};
 function twParse(e){const t=twRows(e.buf,e.pname||e.file,twPref(twKey(e.file)));e.sheets=t.sheets;e.sheet=t.sheet;e.H=t.H;e.R=t.R;e.err=t.err;e.big=false;return e}
+let TWK=null,TWKQ=new Map(),TWKN=0;
+function twWorker(){if(TWK!==null)return TWK;try{const src='importScripts("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js");const norm='+String(norm)+';const htmlRows=function(buf){const t=new TextDecoder("utf-8").decode(new Uint8Array(buf).subarray(0,400));if(/^\\s*(<\\?xml[^>]*>\\s*)?<(html|!doctype|table)/i.test(t))throw new Error("__HTML__");return null};'+String(twRows)+';onmessage=function(m){const d=m.data;try{postMessage({n:d.n,t:twRows(d.buf,d.name,d.want)})}catch(e){postMessage({n:d.n,e:String(e&&e.message||e)})}}';
+ TWK=new Worker(URL.createObjectURL(new Blob([src],{type:'application/javascript'})));TWK.onmessage=m=>{const d=m.data,q=TWKQ.get(d.n);if(!q)return;TWKQ.delete(d.n);d.e?q.no(new Error(d.e)):q.ok(d.t)};TWK.onerror=()=>{TWK=false;TWKQ.forEach(q=>q.no(new Error('__W__')));TWKQ.clear()}}catch(e){TWK=false}return TWK}
+async function twParseA(e){const w=twWorker();if(w){try{const n=++TWKN,b=e.buf.slice(0),t=await new Promise((ok,no)=>{TWKQ.set(n,{ok,no});w.postMessage({n,buf:b,name:e.pname||e.file,want:twPref(twKey(e.file))},[b])});
+  e.sheets=t.sheets;e.sheet=t.sheet;e.H=t.H;e.R=t.R;e.err=t.err;e.big=false;return e}catch(er){if(!/__HTML__|__W__/.test(String(er&&er.message)))throw er}}
+ return twParse(e)}
 // ---- cargados a mano: quedan guardados en la página (db), visibles en cualquier equipo
 let TDB;const tdb=async()=>{if(TDB!==undefined)return TDB;try{TDB=(window.claude&&await claude.use('db'))||null}catch(e){TDB=null}return TDB};
 const twEnc=v=>v==null?'':(v instanceof Date?dk(v):String(v)).replace(/[\t\n\r]+/g,' ');
@@ -856,11 +871,11 @@ const twKey=t=>norm(String(t).replace(/\.(xlsx|xls|xlsm|xlsb|csv)$/i,''));
 function twTI(H2){let i=['codtraf','codtrafo','codigotrafo','codtrf','numerotrafo','nrotrafo','trafo','traf','codtransformador','transformador'].map(k=>H2.indexOf(k)).find(i=>i>=0);if(i==null)i=H2.findIndex(h=>h.includes('traf'));return i}
 function twCompact0(t){const h=t.H.map(norm),iN=h.indexOf('nic'),iB=h.indexOf('barrio'),iM=h.indexOf('municipio');return{H:['NIC','BARRIO','MUNICIPIO'],R:t.R.map(r=>[r[iN],iB>=0?r[iB]:null,iM>=0?r[iM]:null])}}
 async function twLocal(files,target){await xr();for(const f of files){toast('Leyendo '+f.name+'…');await new Promise(r=>setTimeout(r,30));
- try{const mod=new Date(f.lastModified).toISOString(),e=twParse({id:'man:'+twDid(f.name),did:twDid(f.name),name:f.name.replace(/\.(xlsx|xls|xlsm|xlsb|csv)$/i,'').replace(/\s+/g,' ').trim(),file:f.name,mod,buf:await f.arrayBuffer(),man:'guardando'});
+ try{const mod=new Date(f.lastModified).toISOString(),e=await twParseA({id:'man:'+twDid(f.name),did:twDid(f.name),name:f.name.replace(/\.(xlsx|xls|xlsm|xlsb|csv)$/i,'').replace(/\s+/g,' ').trim(),file:f.name,mod,buf:await f.arrayBuffer(),man:'guardando'});
   TW.files=TW.files||[];let i=target?TW.files.findIndex(x=>x.id===target):-1;if(i<0)i=TW.files.findIndex(x=>twKey(x.file)===twKey(f.name));
   if(i>=0){const dr=TW.files[i];e.drv=dr.man?dr.drv:dr;TW.files[i]=e}else TW.files.push(e);if(!e.H||!e.R)e.err=e.err||'no encontré una columna NIC en las primeras filas de la hoja «'+(e.sheet||'?')+'»'+(e.sheets&&e.sheets.length>1?' (hojas: '+e.sheets.join(', ')+')':'');twRender();
   if(e.err){e.man='';e.pendMan=1;twRender();toast(f.name+': '+e.err,1);continue}
-  try{await twSave(e);e.man=new Date().toISOString();toast(f.name+' · hoja «'+e.sheet+'»: '+nf(e.R.length)+' filas guardadas en la página')}
+  try{if(!(await tdb())&&window.VOF_GAPI){toast('Subiendo '+f.name+' a la carpeta compartida de Drive…');await window.VOF_GAPI.upload(f,TWF);e.man=new Date().toISOString();toast(f.name+': '+nf(e.R.length)+' filas · subido a Drive, lo ven todos al recargar')}else{await twSave(e);e.man=new Date().toISOString();toast(f.name+' · hoja «'+e.sheet+'»: '+nf(e.R.length)+' filas guardadas en la página')}}
   catch(err){e.man='';e.unsaved=1;toast('Se leyó '+f.name+' pero no quedó guardado: '+((err&&err.message)||err),1)}}
  catch(err){console.error(err);toast('No pude leer '+f.name+': '+((err&&err.message)||err)+((err&&err.stack)?' ['+String(err.stack).split('\n').slice(1,3).map(x=>x.trim().replace(/\(.*[\/\\]/,'(')).join(' < ')+']':''),1)}}
  twRender()}
@@ -869,6 +884,7 @@ async function twLoad(){if(TW.loading)return;TW.loading=true;TW.err='';twRender(
   const s=await m.callTool(G,'search_files',{query:"parentId = '"+TWF+"' and trashed = false",orderBy:'modifiedTime desc',pageSize:100,excludeContentSnippets:true},{cache:false});
   const SH='application/vnd.google-apps.spreadsheet';
   const fs=((s&&s.payload&&s.payload.files)||[]).filter(f=>(/\.(xlsx|xls|xlsm|xlsb|csv)$/i.test(f.title)||f.mimeType===SH)&&!/^[~.]/.test(f.title));
+  {const seen=new Map();fs.forEach(f=>{const k=twKey(f.title),o=seen.get(k);if(!o||String(f.modifiedTime)>String(o.modifiedTime))seen.set(k,f)});const keep=new Set(seen.values());for(let i=fs.length-1;i>=0;i--)if(!keep.has(fs[i]))fs.splice(i,1)}
   fs.sort((x,y)=>(+x.fileSize||0)-(+y.fileSize||0));
   await xr();TW.sig=fs.map(f=>f.id+':'+(f.modifiedTime||'')).sort().join('|');const out=[];
   const res=new Array(fs.length);let nxt=0,hechos=0;const tmo=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('Google Drive tardó más de '+Math.round(ms/1000)+' s en entregar el archivo. Pulsa «Releer carpeta» para reintentar.')),ms))]);
@@ -877,7 +893,7 @@ async function twLoad(){if(TW.loading)return;TW.loading=true;TW.err='';twRender(
     try{ing.add(f.title);say();const pk='tp3:'+f.id+':'+JSON.stringify(twPref(twKey(f.title))||''),pc=await IDB.get(pk);
      if(pc&&pc.mod===(f.modifiedTime||'')&&pc.t&&pc.t.H){ing.delete(f.title);res[i]=Object.assign({id:f.id,name:nm,file:f.title,pname:f.title,mod:f.modifiedTime||'',big:false},pc.t)}
      else{const bf=await tmo(dlBuf(m,f),90000);ing.delete(f.title);say('Procesando '+f.title+'…');await new Promise(r=>setTimeout(r,40));
-     res[i]=twParse({id:f.id,name:nm,file:f.title,pname:f.mimeType===SH?f.title+'.xlsx':f.title,mod:f.modifiedTime||'',buf:bf});
+     res[i]=await twParseA({id:f.id,name:nm,file:f.title,pname:f.mimeType===SH?f.title+'.xlsx':f.title,mod:f.modifiedTime||'',buf:bf});
      if(!res[i].err)IDB.set(pk,{mod:f.modifiedTime||'',t:{sheets:res[i].sheets,sheet:res[i].sheet,H:res[i].H,R:res[i].R,err:res[i].err}}).catch(()=>0)}}
     catch(e){const msg=(e&&e.message)||String(e),big=/too large|10 ?MB|limit/i.test(msg);
      res[i]={id:f.id,name:nm,file:f.title,big,err:big?'pesa más de 10 MB y Google Drive no deja bajarlo por la conexión de la página.':msg}}
@@ -1152,7 +1168,7 @@ $('#twG').addEventListener('change',async e=>{const tpi=e.target.dataset&&e.targ
  const id=e.target.dataset&&e.target.dataset.sh;if(!id)return;const f=TW.files.find(x=>x.id===id);if(!f)return;
  twSetPref(twKey(f.file),e.target.value);
  if(!f.buf){toast('Para cambiar de hoja, vuelve a cargar este archivo manual.',1);twTgt=f.id;$('#twFi').value='';$('#twFi').click();return}
- toast('Leyendo la hoja «'+e.target.value+'»…');await new Promise(r=>setTimeout(r,30));try{twParse(f);if((f.man||f.pendMan)&&!f.err){f.man='guardando';twRender();try{await twSave(f);f.man=new Date().toISOString();f.unsaved=0;f.pendMan=0}catch(er2){f.man='';f.unsaved=1}}}catch(err){f.err=(err&&err.message)||String(err)}
+ toast('Leyendo la hoja «'+e.target.value+'»…');await new Promise(r=>setTimeout(r,30));try{await twParseA(f);if((f.man||f.pendMan)&&!f.err){f.man='guardando';twRender();try{await twSave(f);f.man=new Date().toISOString();f.unsaved=0;f.pendMan=0}catch(er2){f.man='';f.unsaved=1}}}catch(err){f.err=(err&&err.message)||String(err)}
  twRender();if(!f.err)toast(f.name+' · hoja «'+f.sheet+'»: '+nf(f.R.length)+' filas')});
 $('#twG').addEventListener('click',async e=>{if(e.target.closest('.tw-h'))return;
  const fb=e.target.closest('[data-fin]');if(fb){e.stopPropagation();const f=TW.files.find(x=>x.id===fb.dataset.fin);if(f){twFinSet(f);twRender();toast(twFin(f)?'«'+f.name+'» finalizado: pasó al final de la lista.':'«'+f.name+'» reabierto.')}return}const dl=e.target.closest('[data-del]');
