@@ -813,8 +813,8 @@ async function drvU(auto){try{const m=await conn();if(!auto)toast('Leyendo la ca
  const fs=((s&&s.payload&&s.payload.files)||[]).filter(f=>/\.(xlsx|xls|csv)$/i.test(f.title)&&!/^[~.]/.test(f.title));
  if(!fs.length)throw new Error('No hay ningún Excel o CSV en la carpeta UNIFICADO DIARIO.');
  const f=fs[0];if(auto&&R.length&&UPD.mod&&f.modifiedTime&&UPD.name===f.title&&new Date(f.modifiedTime)<=new Date(UPD.mod)){if(UPD.cache){UPD.cache=0;setUpd()}return}
- const d=await m.callTool(G,'download_file_content',{fileId:f.id},{cache:false}),b=atob(d.payload.content),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
- await load(u.buffer,f.title,f.modifiedTime,auto&&R.length>0);if(fs.length>1&&!auto)setTimeout(()=>toast('Hay '+fs.length+' archivos en UNIFICADO DIARIO; usé el más reciente: «'+f.title+'». Deja solo uno.',1),2800)}catch(e){if(auto){console.warn(e);setTimeout(()=>{try{drvU(1)}catch(_){}},20000)}else dErr(e)}}
+ const bfU=await dlBuf(m,f,false);
+ await load(bfU,f.title,f.modifiedTime,auto&&R.length>0);if(fs.length>1&&!auto)setTimeout(()=>toast('Hay '+fs.length+' archivos en UNIFICADO DIARIO; usé el más reciente: «'+f.title+'». Deja solo uno.',1),2800)}catch(e){if(auto){console.warn(e);setTimeout(()=>{try{drvU(1)}catch(_){}},20000)}else dErr(e)}}
 async function drvF(){try{const m=await conn();toast('Buscando lo más reciente de FOCALIZADO y PCI…');const q=id=>"parentId = '"+id+"' and mimeType = '"+XM+"' and trashed = false",a=await latest(m,q(FOC),'FOCALIZADO'),b=await latest(m,q(PCIF),'PCI');
  toast('Combinando «'+a.name+'» y «'+b.name+'»…');setTimeout(async()=>{try{await xr();UPD={name:'FOCALIZADO + PCI',mod:''};put(combo(parseWb(a.buf),parseWb(b.buf)),'FOCALIZADO + PCI')}catch(e){toast('No pude combinar los archivos: '+(e&&e.message||e),1)}},30)}catch(e){dErr(e)}}
 async function exp(all,name){try{await xr();const rows=all?R:V.map(i=>R[i]),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([H].concat(rows),{cellDates:true}),'Producción');
@@ -1499,7 +1499,8 @@ async function cgFolder(m,nombre){if(cgIds[nombre])return cgIds[nombre];
 async function cgNewest(m,nombre,prev,force){const id=await cgFolder(m,nombre),s=await m.callTool(G,'search_files',{query:"parentId = '"+id+"' and trashed = false",orderBy:'modifiedTime desc',pageSize:20,excludeContentSnippets:true},{cache:false}),
  fs=((s&&s.payload&&s.payload.files)||[]).filter(f=>/\.(xlsx|xls|csv)$/i.test(f.title));if(!fs.length)throw new Error('no hay ningún Excel en '+nombre);
  const f=fs[0];if(!force&&prev&&prev.mod&&prev.mod===(f.modifiedTime||'')&&prev.name===f.title)return prev;
- const bf=await dlBuf(m,f,force);await xr();return{name:f.title,mod:f.modifiedTime||'',rows:tabla(bf,f.title)}}
+ const ck='cg3:'+f.id,cc=force?null:await IDB.get(ck);if(cc&&cc.mod===(f.modifiedTime||'')&&cc.rows)return{name:f.title,mod:cc.mod,rows:cc.rows};
+ const bf=await dlBuf(m,f,force);await xr();await new Promise(r=>setTimeout(r,20));const rows=tabla(bf,f.title);IDB.set(ck,{mod:f.modifiedTime||'',rows}).catch(()=>0);return{name:f.title,mod:f.modifiedTime||'',rows}}
 async function drvC(force){let m;try{m=await conn()}catch(e){if(!(CG&&(CG.foc||CG.pci)))$('#cgi').textContent=(e&&e.message)||'No pude conectarme a Drive.';return}
  const old=CG||{},nw={foc:null,pci:null,err:[]};if(!(old.foc||old.pci))$('#cgi').textContent='Leyendo UNIFICADO CARGADO…';
  let uni=null,uerr='';try{uni=await cgNewest(m,'UNIFICADO CARGADO',old.uni,force)}catch(e){uerr=(e&&e.message)||String(e)}
