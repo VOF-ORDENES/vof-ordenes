@@ -5,7 +5,9 @@ var KEY='vof_letra',KT='vof_letra_tam',st=document.createElement('style');st.id=
 function cargar(f){if(!f||document.querySelector('link[data-letra="'+f+'"]'))return;var l=document.createElement('link');l.rel='stylesheet';l.dataset.letra=f;
  l.href='https://fonts.googleapis.com/css2?family='+encodeURIComponent(f).replace(/%20/g,'+')+':wght@400;600;700&display=swap';document.head.appendChild(l)}
 function aplicar(f,t){cargar(f);t=+t||100;
- st.textContent=(f?'body,body *:not(i):not(.material-icons){font-family:"'+f+'",system-ui,sans-serif!important;letter-spacing:normal!important}':'')+(t!==100?'body{zoom:'+(t/100)+'}':'');
+ st.textContent=(f?'body,body *:not(i):not(.material-icons){font-family:"'+f+'",system-ui,sans-serif!important;letter-spacing:normal!important}':'')+(t!==100?'body{zoom:'+(t/100)+'}':'')+
+  /* 29/12: con la letra agrandada las ventanas también crecen; se limitan para que nunca se salgan de la pantalla */
+  (t>100?'dialog[open]{max-height:calc('+(1e4/t)+'dvh - 20px)!important;max-width:calc('+(1e4/t)+'vw - 16px)!important}':'');
  try{localStorage.setItem(KEY,f);localStorage.setItem(KT,String(t))}catch(e){}}
 var f0='',t0=100;try{f0=localStorage.getItem(KEY)||'';t0=+localStorage.getItem(KT)||100}catch(e){}
 aplicar(f0,t0);
