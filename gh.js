@@ -41,10 +41,12 @@ var SRV_ID={},SRV_OFF=0,SRV_EST=SRV_CLAVE?'':'sin';   /* SRV_ID: nombre de carpe
 Object.keys(SRV_DIR).forEach(function(k){SRV_ID[SRV_DIR[k]]=k});
 async function srvGet(ruta){
  if(!SRV_CLAVE||Date.now()<SRV_OFF)throw new Error('srv');
- var ctl=new AbortController(),t=setTimeout(function(){ctl.abort()},20000),r;
- try{r=await fetch(SRV+'/'+ruta.split('/').map(encodeURIComponent).join('/'),{headers:{'X-VOF-Clave':SRV_CLAVE},cache:'no-store',signal:ctl.signal})}
- catch(e){SRV_OFF=Date.now()+120000;SRV_EST='caido';pinta();throw e}
- finally{clearTimeout(t)}
+ /* 30/12: un parpadeo de la conexión ya no apaga el servidor 2 minutos: se intenta 3 veces y, si no se pudo, se vuelve a probar a los 10 segundos */
+ var r=null;for(var i=0;;i++){var ctl=new AbortController(),t=setTimeout(function(){ctl.abort()},20000),lento=false,ini=Date.now();
+  try{r=await fetch(SRV+'/'+ruta.split('/').map(encodeURIComponent).join('/'),{headers:{'X-VOF-Clave':SRV_CLAVE},cache:'no-store',signal:ctl.signal});if(r.status<502||r.status>504||i>1)break}
+  catch(e){lento=Date.now()-ini>15000;if(i>1||lento){SRV_OFF=Date.now()+10000;SRV_EST='caido';pinta();throw e}}
+  finally{clearTimeout(t)}
+  await new Promise(function(z){setTimeout(z,i?1800:500)})}
  if(r.status===401){SRV_EST=SRV_PROPIA?'clave':'sin';SRV_OFF=Date.now()+3600000;pinta();throw new Error('clave')}
  if(!r.ok)throw new Error('srv '+r.status);
  if(SRV_EST!=='ok'){SRV_EST='ok';pinta()}

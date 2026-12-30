@@ -17,7 +17,7 @@ var ANCHO=COLS.reduce(function(a,c){return a+c[2]},0);
 var sec=document.createElement('section');sec.id='tVid';sec.hidden=true;
 var ref=$('tCri')||$('tHis');ref.parentNode.insertBefore(sec,ref);
 sec.innerHTML=
- '<div class="vhd"><span class="dot" id="vDot"></span><b>Videos de anomalías</b><span class="mu" id="vInfo">Buscando el consolidado en VOF CAMP/VIDEOS…</span><span style="flex:1"></span>'+
+ '<div class="vhd"><span class="dot" id="vDot"></span><b>Videos de anomalías</b><span class="mu" id="vdInfo">Buscando el consolidado en VOF CAMP/VIDEOS…</span><span style="flex:1"></span>'+
  '<button class="b s" id="vAct" type="button">Actualizar</button><button class="b s" id="vXls" type="button">⬇ Exportar Excel</button><button class="b s" id="vAbr" type="button">Abrir Excel del computador</button><input type="file" id="vFi" accept=".xlsx" hidden></div>'+
  '<div class="vf"><div class="vseg" id="vPer" role="group" aria-label="Periodo"><button type="button" data-p="gen" class="on">General</button><button type="button" data-p="hoy">Hoy</button><button type="button" data-p="ayer">Ayer</button><button type="button" data-p="dia">Día</button><button type="button" data-p="mes">Mes</button></div>'+
   '<input type="date" id="vDia" aria-label="Día" hidden><select id="vMes" aria-label="Mes" hidden></select>'+'<span class="fdr"><label>Desde <input type="date" id="vDes"></label><label>Hasta <input type="date" id="vHas"></label></span>'+
@@ -55,7 +55,7 @@ function poner(A,nombre,fecha){
  info();pintar()}
 function info(){
  var f=V.fecha?V.fecha.toLocaleString('es-CO',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'';
- $('vInfo').textContent=(V.A.length?V.A.length+' órdenes que piden video. ':'')+(f?'Actualizado por el script: '+f.replace(/\.$/,'')+'. ':'')+(X.mcp()?'Se refresca solo cada 2 minutos desde Drive.':'Cargado desde el computador.');
+ $('vdInfo').textContent=(V.A.length?V.A.length+' órdenes que piden video. ':'')+(f?'Actualizado por el script: '+f.replace(/\.$/,'')+'. ':'')+(X.mcp()?'Se refresca solo cada 2 minutos desde Drive.':'Cargado desde el computador.');
  $('vDot').classList.toggle('vivo',!!X.mcp())}
 function enPer(r){
  if(F.p==='gen')return true;var h=new Date();
@@ -104,21 +104,22 @@ function conTiempo(p,ms){return Promise.race([p,new Promise(function(_,no){setTi
 async function buscarArchivo(){
  var l=await conTiempo(X.drLista(DR_VID),45000);
  return l.filter(function(f){return /^videos_consolidado\.xlsx$/i.test(f.title||'')}).sort(function(a,b){return String(b.modifiedTime).localeCompare(String(a.modifiedTime))})[0]||null}
+var PR=0;function pronto(){if(!V.A.length&&!PR)PR=setTimeout(function(){PR=0;if(document.hidden||sec.hidden)return pronto();drive(false)},12000)}   /* si no hay nada en pantalla no espera los 2 minutos */
 async function drive(manual){
  if(!X.mcp()||busy)return;busy=true;$('vAct').disabled=true;
  try{var f=await buscarArchivo();
-  if(!f){$('vInfo').textContent='Drive: todavía no está videos_consolidado.xlsx en VOF CAMP/VIDEOS. Se vuelve a buscar en 2 minutos.';$('vVac').hidden=!!V.A.length}
+  if(!f){$('vdInfo').textContent='No se encontró la lista de videos. Se vuelve a buscar en unos segundos.';pronto();$('vVac').hidden=!!V.A.length}
   else if(manual||f.id!==V.id||String(f.modifiedTime)!==V.mod||!V.A.length){
-   if(!V.A.length)$('vInfo').textContent='Descargando el consolidado de videos…';
+   if(!V.A.length)$('vdInfo').textContent='Descargando el consolidado de videos…';
    var nuevo=V.A.length&&String(f.modifiedTime)!==V.mod;
    var A=leer(await conTiempo(drBytes(f.id,[80,75]),60000));V.id=f.id;V.mod=String(f.modifiedTime);poner(A,f.title,new Date(f.modifiedTime));
    if(nuevo||manual)toast(nuevo?'Videos actualizados':'Videos al día')}
   else info()}
- catch(e){$('vInfo').textContent='No se pudo cargar: '+drMsg(e)+'. Se vuelve a intentar en 2 minutos.';if(manual)toast('No se pudo cargar: '+drMsg(e),true)}
+ catch(e){$('vdInfo').textContent='No se pudo cargar: '+drMsg(e)+'. Se vuelve a intentar en unos segundos.';pronto();if(manual)toast('No se pudo cargar: '+drMsg(e),true)}
  busy=false;$('vAct').disabled=false}
 var arr=false;
 function iniciar(){if(arr)return;arr=true;nvCargar();
- if(!X.mcp()){$('vInfo').textContent='Google Drive no está conectado: abre videos_consolidado.xlsx desde el computador.';return}
+ if(!X.mcp()){$('vdInfo').textContent='Google Drive no está conectado: abre videos_consolidado.xlsx desde el computador.';return}
  drive(false);timer=setInterval(function(){if(!document.hidden)drive(false)},120000)}
 /* eventos */
 $('vPer').onclick=function(e){var b=e.target.closest('button');if(!b)return;F.p=b.getAttribute('data-p');[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});
@@ -145,7 +146,7 @@ $('vLim').onclick=function(){F.p='gen';F.ana='';F.tec='';F.q='';F.nov='';$('vNov
 $('vAct').onclick=function(){if(X.mcp())drive(true);else $('vFi').click()};
 $('vAbr').onclick=function(){$('vFi').click()};
 $('vFi').onchange=async function(){var f=this.files[0];this.value='';if(!f)return;
- try{poner(leer(new Uint8Array(await f.arrayBuffer())),f.name,new Date(f.lastModified));$('vInfo').textContent='Cargado desde el computador ('+f.name+').'}catch(e){toast('No pude leer ese Excel.',true)}};
+ try{poner(leer(new Uint8Array(await f.arrayBuffer())),f.name,new Date(f.lastModified));$('vdInfo').textContent='Cargado desde el computador ('+f.name+').'}catch(e){toast('No pude leer ese Excel.',true)}};
 window.vMostrar=function(){iniciar();pintar();setTimeout(alto,30)};
 document.addEventListener('click',function(e){if(!e.target||e.target.id!=='vXls')return;var T=window._vT||[];if(!T.length){VOFX.toast&&VOFX.toast('No hay filas para exportar');return}
  var h=COLS.map(function(k){return k[0]==='_nov'?'Novedad':k[0]==='LO SUBIÓ AL APLICATIVO'?'Subió video':k[1]});
