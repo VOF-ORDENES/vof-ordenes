@@ -21,9 +21,13 @@ async function puente(accion,datos){
 
 window.vofPuente=puente;
 /* ---- conexión: se prueba la clave una vez al cargar ---- */
+var GOO=null;
 var LISTO=(async function(){
  if(!URL_P||!CLAVE)return;
- try{var j=await puente('ping');ESTADO.ok=true;ESTADO.ia=j.ia}
+ GOO=puente('ping').then(function(j){ESTADO.ok=true;ESTADO.ia=j.ia});GOO.catch(function(){});
+ /* 30/12: en el servidor propio la clave la confirma el mismo servidor, sin esperar a Google (que tarda unos 3 segundos o a veces no contesta) */
+ if(/(^|\.)duckdns\.org$/.test(location.hostname))try{await Promise.any([GOO,fetch('/ping.json',{headers:{'X-VOF-Clave':CLAVE},cache:'no-store'}).then(function(r){if(!r.ok)throw 0;ESTADO.ok=true})]);return}catch(e){}
+ try{await GOO}
  catch(e){ESTADO.err=e.codigo==='clave'?'La clave del equipo no es correcta.':(e.message||'No se pudo conectar con el puente.')}
 })();
 
@@ -122,7 +126,7 @@ window.vofAviso=function(a,d){try{if(URL_P&&CLAVE)fetch(URL_P,{method:'POST',kee
 window.vofListo=function(){return LISTO.then(function(){return ESTADO.ok})};
 window.vofIA=function(){return hayIA()};
 window.claude={use:async function(n){await LISTO;if(!ESTADO.ok)return null;
- if(n==='mcp')return MCP;if(n==='db')return DB;if(n==='sample')return hayIA()?sample:null;return null}};
+ if(n==='mcp')return MCP;if(n==='db')return DB;if(n==='sample'){try{await GOO}catch(e){}return hayIA()?sample:null}return null}};
 
 /* ---- barra de arriba y ventanas ---- */
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}

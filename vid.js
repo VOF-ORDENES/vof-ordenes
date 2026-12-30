@@ -117,10 +117,11 @@ async function drive(manual){
   else info()}
  catch(e){$('vdInfo').textContent='No se pudo cargar: '+drMsg(e)+'. Se vuelve a intentar en unos segundos.';pronto();if(manual)toast('No se pudo cargar: '+drMsg(e),true)}
  busy=false;$('vAct').disabled=false}
-var arr=false;
-function iniciar(){if(arr)return;arr=true;nvCargar();
- if(!X.mcp()){$('vdInfo').textContent='Google Drive no está conectado: abre videos_consolidado.xlsx desde el computador.';return}
- drive(false);timer=setInterval(function(){if(!document.hidden)drive(false)},120000)}
+var arr=false,ESP=0,NE=0;
+function iniciar(){if(arr)return;
+ /* 30/12: si la página todavía se está conectando, espera; antes se rendía y la pestaña quedaba vacía */
+ if(!X.mcp()){if(!ESP)ESP=setTimeout(function(){ESP=0;iniciar()},NE++<40?250:2000);$('vdInfo').textContent=NE<40?'Cargando…':'Google Drive no está conectado: abre videos_consolidado.xlsx desde el computador.';return}
+ arr=true;nvCargar();drive(false);timer=setInterval(function(){if(!document.hidden)drive(false)},120000)}
 /* eventos */
 $('vPer').onclick=function(e){var b=e.target.closest('button');if(!b)return;F.p=b.getAttribute('data-p');[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});
  $('vDia').hidden=F.p!=='dia';$('vMes').hidden=F.p!=='mes';if(F.p==='dia'&&!F.dia){var h=new Date();F.dia=h.getFullYear()+'-'+('0'+(h.getMonth()+1)).slice(-2)+'-'+('0'+h.getDate()).slice(-2);$('vDia').value=F.dia}lim=300;pintar()};
@@ -143,7 +144,7 @@ $('vTh').onclick=function(e){var t=e.target.closest('th');if(!t)return;var c=t.g
 $('vMas').onclick=function(){lim+=300;pintar()};
 $('vLim').onclick=function(){F.p='gen';F.ana='';F.tec='';F.q='';F.nov='';$('vNov').value='';$('vQ').value='';if($('vAna'))$('vAna').value='';$('vTec').value='';$('vDia').hidden=$('vMes').hidden=true;
  [].forEach.call($('vPer').children,function(x){x.classList.toggle('on',x.getAttribute('data-p')==='gen')});ponEst('')};
-$('vAct').onclick=function(){if(X.mcp())drive(true);else $('vFi').click()};
+$('vAct').onclick=function(){if(X.mcp())drive(true);else if(window.vofSrvModo)iniciar();else $('vFi').click()};
 $('vAbr').onclick=function(){$('vFi').click()};
 $('vFi').onchange=async function(){var f=this.files[0];this.value='';if(!f)return;
  try{poner(leer(new Uint8Array(await f.arrayBuffer())),f.name,new Date(f.lastModified));$('vdInfo').textContent='Cargado desde el computador ('+f.name+').'}catch(e){toast('No pude leer ese Excel.',true)}};

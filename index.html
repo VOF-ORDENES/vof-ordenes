@@ -15,7 +15,7 @@ function vofGira(){vofSvg.then(function(b){document.querySelectorAll("img[data-g
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="VOF Órdenes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script src="app.js?v=20261229a"></script>
 <script src="config.js"></script>
-<script src="gh.js?v=20261230a"></script>
+<script src="gh.js?v=20261230b"></script>
 <script src="rol.js?v=20261229a"></script>
 <script src="portada.js?v=20261226b"></script>
 <script src="srv.js?v=20261220c"></script>
@@ -1014,13 +1014,13 @@ $('bDrv').onclick=function(){drCargar(true)};
  if(!window.claude||typeof window.claude.use!=='function')return;
  var ps=window.claude.use('sample').then(function(f){SAMPLE=typeof f==='function'?f:null;if(SAMPLE){$('bIA').hidden=false;$('cIA').hidden=false;$('vAutoL').hidden=false;$('vEcoL').hidden=false;if(V.length)vPintar()}},function(){});
  try{DBX=await window.claude.use('db')}catch(e){DBX=null}
+ try{MCP=await window.claude.use('mcp')}catch(e){MCP=null}   /* 30/12: antes de esperar a Google, para que las pestañas carguen de una */
  await Promise.race([dbCargar().catch(function(){}),new Promise(function(r){setTimeout(r,1500)})]);   /* 27/12: las marcas del equipo están en Google; si se demora, las órdenes no la esperan */
- try{MCP=await window.claude.use('mcp')}catch(e){MCP=null}
  if(!MCP&&DBX)MCP={_copia:true,callTool:function(){return Promise.reject({code:'server_not_connected'})}};  /* sin Drive propio: se usa la copia compartida */
  window.VOFX.listo=true;if(window.rIniciar)window.rIniciar();
  if(!MCP)return;
  $('bDrv').hidden=false;$('hDrv').hidden=false;if(TAB==='his'&&!HC.archivo)hCargar(false);$('vEt').textContent='La página carga sola el resultado y las actas desde Google Drive';
- try{await ps}catch(e){}
+ if(!window.vofSrvModo)try{await ps}catch(e){}
  if(!V.length)drCargar(false);
 })();
 
@@ -1284,7 +1284,7 @@ $('moL').textContent=LISTA_MO.join(' · ');
 <script defer src="tarjetas.js?v=20261222a"></script>
 <script defer src="motivo.js?v=20261225a"></script>
 <script defer src="res.js?v=20261227g"></script>
-<script defer src="vid.js?v=20261230a"></script>
+<script defer src="vid.js?v=20261230b"></script>
 <script defer src="chk.js?v=20261227g"></script>
 <script defer src="est.js?v=20261224a"></script>
 <script defer src="nov.js?v=20261230a"></script>
