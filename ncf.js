@@ -20,7 +20,20 @@ async function trae(di){var h=new Date(),d={desde:dia(new Date(h.getFullYear(),h
  if(r.entrar){di('Marca el captcha en la ventanita de ForMap y toca Ingresar. Se cierra sola.');await pide('entrar');
   for(var i=0;;i++){await new Promise(function(z){setTimeout(z,1200)});var e=await pide('estado');if(e.dentro)break;if(e.cerrada||i>400)throw new Error('No se entró a ForMap. Toca “Buscar NC” otra vez cuando quieras.')}
   di('Trayendo las NC…');r=await pide('traer',d);if(r.entrar)throw new Error('ForMap volvió a pedir el ingreso. Intenta otra vez.')}
- var vis={},L=[].concat.apply([],r.paginas.map(lee)).filter(function(x){return!vis[x.nc]&&(vis[x.nc]=1)});
+ return junta(r)}
+/* Sin extensión: un marcador "Traer NC" que se toca en la pestaña de ForMap que abrió VOF. Lee el listado con la sesión de la persona y se lo pasa a esta página. */
+function marcador(){(async function(){var V='https://vof-ordenes.duckdns.org',t=document.title;
+ if(location.host!=='formap.co')return alert('Este botón se toca en la pestaña de ForMap. En VOF toca Buscar NC.');
+ if(!window.opener)return alert('Abre ForMap desde VOF, con el botón Buscar NC.');
+ try{document.title='Trayendo las NC…';var r=await fetch('/NoConformidad/index',{cache:'no-store'});if(/account\/login/i.test(r.url)){document.title=t;return alert('Primero entra a ForMap. Después toca Traer NC.')}
+  if(!r.ok)throw 0;var d=new DOMParser().parseFromString(await r.text(),'text/html'),g=function(i){var e=d.getElementById(i);return e?e.value:''},h=new Date(),f=function(x){return('0'+x.getDate()).slice(-2)+'-'+('0'+(x.getMonth()+1)).slice(-2)+'-'+x.getFullYear()},P=[],n=0,T=0;
+  do{n++;r=await fetch('/NoConformidad/IndexPartial',{method:'POST',headers:{'X-Requested-With':'XMLHttpRequest'},body:new URLSearchParams({FechaInicio:f(new Date(h.getFullYear(),h.getMonth()-1,1))+' 00:00',FechaFin:f(h)+' 23:59',ContratistaId:g('ContratistaId'),EsNC:g('EsNC'),respuestaId:g('respuestaId'),CantidadMostrar:100,page:n})});if(!r.ok)throw 0;var x=await r.text();P.push(x);T=+(/un total de\s+(\d+)/i.exec(x)||[])[1]||0}while(n*100<T&&n<20);
+  window.opener.postMessage({vofNc:'marca',paginas:P,total:T},V);document.title=t}catch(e){document.title=t;alert('ForMap no contestó. Intenta otra vez.')}})()}
+function junta(r){var vis={},L=[].concat.apply([],r.paginas.map(lee)).filter(function(x){return!vis[x.nc]&&(vis[x.nc]=1)});
  if(L.length!==r.total)throw new Error('ForMap dice que hay '+r.total+' NC y se leyeron '+L.length+'. No se guardó nada.');return L}
-W.vofNC={hay:hay,trae:trae,lee:lee};
+/* v: la pestaña de ForMap, abierta en el mismo clic para que el navegador no la bloquee */
+function espera(v){return new Promise(function(ok,mal){var t=setInterval(function(){if(v.closed){fin();mal(new Error('Se cerró ForMap antes de traer las NC. Toca “Buscar NC” otra vez cuando quieras.'))}},1000);
+ function oye(e){if(e.origin!=='https://formap.co'||e.source!==v||!e.data||e.data.vofNc!=='marca'||!Array.isArray(e.data.paginas))return;fin();try{v.close();W.focus()}catch(x){}try{ok(junta(e.data))}catch(x){mal(x)}}
+ function fin(){clearInterval(t);W.removeEventListener('message',oye)}W.addEventListener('message',oye)})}
+W.vofNC={hay:hay,trae:trae,lee:lee,espera:espera,enlace:'javascript:'+encodeURIComponent('('+marcador.toString()+')()')};
 })();
