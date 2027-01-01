@@ -113,9 +113,9 @@ async function buscaNC(ya){if(leyendo||!J||$('caD').open||!window.vofNC)return;i
  catch(e){aviso(r+(e.coord?'Este equipo ya no está autorizado. Sal y vuelve a entrar como coordinador.':e.message||'No se pudo.'),true)}
  if(P)P.cierra();leyendo=false;b.disabled=$('caP').disabled=false;b.textContent='Buscar NC'}
 /* Solo los que faltan, de a 4; si se corta, la próxima vez sigue donde quedó */
-async function archivos(P){var C=[],n=0,mal=0,T,tope=null;Object.keys(J.nc).forEach(function(i){(J.nc[i].arch||[]).forEach(function(a){if(!a.ok)C.push([i,a])})});T=C.length;if(!T)return{n:0,mal:0};
- function di(){$('caM').textContent='Trayendo fotos y PDF: '+n+' de '+T+'. No cierres la pestaña de ForMap, se cierra sola.'}di();
- async function uno(){for(var x;!tope&&(x=C.shift());){try{var b=await P.archivo(x[1].u);await window.vofDispArchivo('calidad/archivo',b,{'X-VOF-NC':x[0],'X-VOF-Archivo':encodeURIComponent(x[1].f)});var y=J.nc[x[0]];(y&&y.arch||[]).forEach(function(a){if(a.f===x[1].f)a.ok=1});n++;di();repinta(x[0])}catch(e){if(e.fin||e.coord){tope=e;return}mal++}}}
+async function archivos(P){var C=[],n=0,mal=0,seg=0,T,tope=null;Object.keys(J.nc).forEach(function(i){(J.nc[i].arch||[]).forEach(function(a){if(!a.ok)C.push([i,a])})});T=C.length;if(!T)return{n:0,mal:0};
+ function di(){$('caM').textContent='Trayendo fotos y PDF: '+(n+mal)+' de '+T+(mal?' ('+mal+' con error)':'')+'. No cierres la pestaña de ForMap, se cierra sola.'}di();
+ async function uno(){for(var x;!tope&&(x=C.shift());){try{var b=await P.archivo(x[1].u);await window.vofDispArchivo('calidad/archivo',b,{'X-VOF-NC':x[0],'X-VOF-Archivo':encodeURIComponent(x[1].f)});var y=J.nc[x[0]];(y&&y.arch||[]).forEach(function(a){if(a.f===x[1].f)a.ok=1});n++;seg=0;di();repinta(x[0])}catch(e){if(tope)return;if(e.fin||e.coord){tope=e;return}mal++;di();if(++seg>=12){tope=new Error('Van 12 archivos seguidos con error y se paró: '+e.message);return}}}}
  await Promise.all([uno(),uno(),uno(),uno()]);if(tope){if(n)tope.message='Se trajeron '+n+' de '+T+' archivos. '+tope.message;throw tope}return{n:n,mal:mal}}
 function repinta(i){var t=$('caL').querySelector('article[data-i="'+i+'"]');if(t&&J.nc[i]){var d=document.createElement('div');d.innerHTML=tarj(J.nc[i]);t.replaceWith(d.firstChild);minis()}}
 /* Fotos, videos y PDF de cada NC */
