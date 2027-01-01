@@ -27,7 +27,7 @@ function adm(){try{return sessionStorage.getItem('vof_adm')||''}catch(e){return'
 function pase(v){try{if(v===undefined)return localStorage.getItem('vof_dis')||'';if(v)localStorage.setItem('vof_dis',v);else localStorage.removeItem('vof_dis')}catch(e){}return''}
 function hex(s){return Array.from(new TextEncoder().encode(s)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}
 async function llama(r,d){var g='';try{g=localStorage.getItem('vof_clave_equipo')||''}catch(e){}
- var c=new AbortController(),t=setTimeout(function(){c.abort()},r==='calidad/leer'?170000:20000),x;
+ var c=new AbortController(),t=setTimeout(function(){c.abort()},r==='calidad/leer'?170000:r==='calidad/formap'?60000:20000),x;
  try{x=await fetch(SRV+'/disponible/'+r,{method:d?'POST':'GET',headers:Object.assign({'X-VOF-Clave':g,'X-VOF-Coord':r==='pase'?hex(adm()):'','X-VOF-Pase':pase()},d?{'Content-Type':'application/json'}:{}),body:d?JSON.stringify(d):undefined,cache:'no-store',signal:c.signal})}
  catch(e){throw new Error('No hay conexión con el servidor. Revisa el internet; se intenta otra vez.')}finally{clearTimeout(t)}
  var j=null;try{j=await x.json()}catch(e){}
@@ -35,6 +35,11 @@ async function llama(r,d){var g='';try{g=localStorage.getItem('vof_clave_equipo'
  if(x.status===404||x.status===502)throw new Error('El programa de Disponible todavía no está prendido en el servidor.');
  if(!j)throw new Error('El servidor respondió mal ('+x.status+').');if(!x.ok)throw new Error(j.error||'No se pudo.');return j}
 window.vofDisp=async function(r,d){for(var i=0;;i++){try{if(!pase()&&window.vofEsCoord)pase((await llama('pase',{})).pase);return await llama(r,d)}catch(e){if(!e.coord||i||!pase())throw e;pase('')}}};   /* la usa CORD. CALIDAD (cal.js) */
+/* Lo mismo para archivos: manda uno tal cual (dato=ArrayBuffer, cab=encabezados) o recibe uno (dato=objeto) y devuelve el Blob */
+async function crudo(r,d,cab){var g='';try{g=localStorage.getItem('vof_clave_equipo')||''}catch(e){}var b=d instanceof ArrayBuffer,x;
+ try{x=await fetch(SRV+'/disponible/'+r,{method:'POST',headers:Object.assign({'X-VOF-Clave':g,'X-VOF-Coord':'','X-VOF-Pase':pase(),'Content-Type':b?'application/octet-stream':'application/json'},cab||{}),body:b?d:JSON.stringify(d),cache:'no-store'})}catch(e){throw new Error('No hay conexión con el servidor.')}
+ if(x.ok)return x.blob();var j=null;try{j=await x.json()}catch(e){}var e=new Error((j&&j.error)||'El servidor respondió mal ('+x.status+').');e.coord=x.status===403;throw e}
+window.vofDispArchivo=crudo;
 function pideClave(){$('diK').hidden=false;$('diC').hidden=$('diN').hidden=$('diT').hidden=$('diP').hidden=true;$('diA').hidden=true;$('diI').textContent=''}
 async function trae(){clearTimeout(reloj);if(sec.hidden||pide)return;pide=true;
  try{if(!pase()&&window.vofEsCoord)pase((await llama('pase',{})).pase);J=await llama('lista');$('diK').hidden=true;pinta()}
