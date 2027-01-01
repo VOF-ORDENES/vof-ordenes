@@ -28,11 +28,12 @@ function puente(v){var n=0,esp={},html='',mu=null;return new Promise(function(ok
  function cierra(){clearInterval(t);W.removeEventListener('message',oye);try{if(!v.closed)v.close()}catch(e){}}
  function pide(u,c,ms){return new Promise(function(si,no){if(mu)return no(mu);var id=++n,r=setTimeout(function(){delete esp[id];no(new Error('ForMap se demoró en contestar.'))},ms);
   esp[id]=[function(d){clearTimeout(r);if(d.sale)no(new Error('La sesión de ForMap se venció. Toca “Buscar NC” otra vez.'));else if(d.est!==200)no(new Error('ForMap no entregó lo que se pidió.'));else si(d)},function(e){clearTimeout(r);no(e)}];v.postMessage({vofNc:'pide',id:id,u:u,c:c},F)})}
- /* Desde el primero del mes pasado: así también se actualizan las respuestas de las que ya estaban */
- async function lista(){var d=docu(html),g=function(i){var e=d.getElementById(i);return e?e.value:''},h=new Date(),L=[],vis={},T=0,p=0;
-  do{p++;var x=(await pide('/NoConformidad/IndexPartial',{FechaInicio:dia(new Date(h.getFullYear(),h.getMonth()-1,1))+' 00:00',FechaFin:dia(h)+' 23:59',ContratistaId:g('ContratistaId'),EsNC:g('EsNC'),respuestaId:g('respuestaId'),CantidadMostrar:'100',page:String(p)},120000)).t;
-   T=+(/un total de\s+(\d+)/i.exec(x)||[])[1]||0;lee(x).forEach(function(y){if(!vis[y.nc]){vis[y.nc]=1;L.push(y)}})}while(p*100<T&&p<20);
-  if(L.length!==T)throw new Error('ForMap dice que hay '+T+' NC y se leyeron '+L.length+'. No se guardó nada.');return L}
+ /* Mes por mes (ForMap se demora mucho con rangos largos), desde n meses atrás; cada mes se compara con el total que dice ForMap */
+ async function lista(n,di){var d=docu(html),g=function(i){var e=d.getElementById(i);return e?e.value:''},h=new Date(),L=[],vis={};
+  for(var k=n;k>=0;k--){var a=new Date(h.getFullYear(),h.getMonth()-k,1),b=new Date(a.getFullYear(),a.getMonth()+1,0),T=0,p=0,c=0;di(a);
+   do{p++;var x=(await pide('/NoConformidad/IndexPartial',{FechaInicio:dia(a)+' 00:00',FechaFin:dia(b)+' 23:59',ContratistaId:g('ContratistaId'),EsNC:g('EsNC'),respuestaId:g('respuestaId'),CantidadMostrar:'100',page:String(p)},120000)).t;
+    T=+(/un total de\s+(\d+)/i.exec(x)||[])[1]||0;lee(x).forEach(function(y){c++;if(!vis[y.nc]){vis[y.nc]=1;L.push(y)}})}while(p*100<T&&p<20);
+   if(c!==T)throw new Error('ForMap dice que en '+('0'+(a.getMonth()+1)).slice(-2)+'/'+a.getFullYear()+' hay '+T+' NC y se leyeron '+c+'. No se guardó nada.')}return L}
  function oye(e){if(e.origin!==F||e.source!==v||!e.data)return;var d=e.data;if(d.vofNc==='listo'&&typeof d.html==='string'){html=d.html;ok({lista:lista,archivo:function(u){return pide(u,null,180000).then(function(x){return x.b})},cierra:cierra});return}
   if(d.vofNc==='da'&&esp[d.id]){var q=esp[d.id];delete esp[d.id];q[0](d)}}
  W.addEventListener('message',oye)})}
