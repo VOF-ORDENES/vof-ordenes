@@ -27,7 +27,7 @@ function adm(){try{return sessionStorage.getItem('vof_adm')||''}catch(e){return'
 function pase(v){try{if(v===undefined)return localStorage.getItem('vof_dis')||'';if(v)localStorage.setItem('vof_dis',v);else localStorage.removeItem('vof_dis')}catch(e){}return''}
 function hex(s){return Array.from(new TextEncoder().encode(s)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}
 async function llama(r,d){var g='';try{g=localStorage.getItem('vof_clave_equipo')||''}catch(e){}
- var c=new AbortController(),t=setTimeout(function(){c.abort()},r==='calidad/leer'?170000:r==='calidad/formap'?60000:20000),x;
+ var c=new AbortController(),t=setTimeout(function(){c.abort()},r==='calidad/leer'?170000:r==='calidad/formap'||r==='calidad/auditar'?90000:20000),x;
  try{x=await fetch(SRV+'/disponible/'+r,{method:d?'POST':'GET',headers:Object.assign({'X-VOF-Clave':g,'X-VOF-Coord':r==='pase'?hex(adm()):'','X-VOF-Pase':pase()},d?{'Content-Type':'application/json'}:{}),body:d?JSON.stringify(d):undefined,cache:'no-store',signal:c.signal})}
  catch(e){throw new Error('No hay conexión con el servidor. Revisa el internet; se intenta otra vez.')}finally{clearTimeout(t)}
  var j=null;try{j=await x.json()}catch(e){}
